@@ -4,12 +4,22 @@ from __future__ import annotations
 import os
 import re
 import sqlite3
+import sys
 import threading
 import time
 from typing import Any, Dict, List, Optional
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+
+
+def _data_dir() -> str:
+    """PyInstaller ile paketlendiginde veri klasoru yazilabilir olmali."""
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(sys.executable), "data")
+    return os.path.join(BASE_DIR, "data")
+
+
+DATA_DIR = _data_dir()
 DB_PATH = os.path.join(DATA_DIR, "jarvis.db")
 
 SCHEMA = """

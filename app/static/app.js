@@ -43,6 +43,14 @@
     historyDrawer: $('history-drawer'),
     historyList: $('history-list'),
     btnHistoryClose: $('btn-history-close'),
+    btnFiles: $('btn-files'),
+    filesDrawer: $('files-drawer'),
+    filesRoots: $('fs-roots'),
+    filesPath: $('fs-path'),
+    filesList: $('fs-list'),
+    filesPreview: $('fs-preview'),
+    btnFilesClose: $('btn-files-close'),
+    btnFilesUp: $('fs-up'),
     toast: $('toast')
   };
 
@@ -565,6 +573,131 @@
     });
   }
 
+
+  // =========================================================
+  // Dosya kontrol paneli (salt okunur)
+  // =========================================================
+  var fsState = { path: '', parent: '', selected: null };
+
+  function fsIconSvg(type) {
+    if (type === 'dir') {
+      return '<svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h3.1a1.7 1.7 0 0 1 1.3.6l1 1.2h7.2a1.7 1.7 0 0 1 1.7 1.7v7.3a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    }
+    return '<svg class="fs-icon file" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7l5 5v12H6Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 3.5v5h5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  }
+
+  function fsFormatSize(n) {
+    if (!n) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+
+  function loadFsRoots() {
+    if (!el.filesRoots) return;
+    return apiGet('/api/fs/roots').then(function (d) {
+      el.filesRoots.innerHTML = '';
+      (d.items || []).forEach(function (r) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fs-chip';
+        b.textContent = r.label;
+        b.title = r.path;
+        b.addEventListener('click', function () { listDir(r.path); });
+        el.filesRoots.appendChild(b);
+      });
+    }).catch(function () { /* yok sayilir */ });
+  }
+
+  function listDir(path) {
+    if (!el.filesList) return Promise.resolve();
+    var url = '/api/fs/list' + (path ? '?path=' + encodeURIComponent(path) : '');
+    return apiGet(url).then(function (d) {
+      if (!d.ok) {
+        el.filesList.innerHTML = '';
+        var err = document.createElement('div');
+        err.className = 'empty-note';
+        err.textContent = d.error || 'Klasor okunamadi.';
+        el.filesList.appendChild(err);
+        el.filesPath.textContent = path || '';
+        fsState.path = '';
+        fsState.parent = '';
+        return;
+      }
+      fsState.path = d.path;
+      fsState.parent = d.parent || '';
+      el.filesPath.textContent = d.path;
+      el.filesPath.title = d.path;
+      el.filesList.innerHTML = '';
+      if (!d.items.length) {
+        var e0 = document.createElement('div');
+        e0.className = 'empty-note';
+        e0.textContent = 'Bu klasör boş.';
+        el.filesList.appendChild(e0);
+        return;
+      }
+      d.items.forEach(function (it) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'fs-row';
+        row.title = it.path;
+        row.innerHTML = fsIconSvg(it.type) +
+          '<span class="fs-name"></span>' +
+          '<span class="fs-size"></span>';
+        row.querySelector('.fs-name').textContent = it.name;
+        row.querySelector('.fs-size').textContent = it.type === 'dir' ? '' : fsFormatSize(it.size);
+        row.addEventListener('click', function () {
+          if (it.type === 'dir') {
+            listDir(it.path);
+          } else {
+            fsState.selected = it.path;
+            Array.prototype.forEach.call(el.filesList.querySelectorAll('.fs-row'), function (x) {
+              x.classList.remove('active');
+            });
+            row.classList.add('active');
+            previewFile(it.path);
+          }
+        });
+        el.filesList.appendChild(row);
+      });
+    }).catch(function () {
+      el.filesList.innerHTML = '';
+      var err = document.createElement('div');
+      err.className = 'empty-note';
+      err.textContent = 'Sunucuya ulasilamadi.';
+      el.filesList.appendChild(err);
+    });
+  }
+
+  function previewFile(path) {
+    if (!el.filesPreview) return;
+    apiGet('/api/fs/read?path=' + encodeURIComponent(path)).then(function (d) {
+      el.filesPreview.hidden = false;
+      el.filesPreview.innerHTML = '';
+      var head = document.createElement('div');
+      head.className = 'fs-preview-title';
+      var t = document.createElement('span');
+      t.textContent = path;
+      var openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'ghost-btn small';
+      openBtn.textContent = 'Varsayilan programda ac';
+      openBtn.addEventListener('click', function () {
+        apiPost('/api/fs/open', { path: path }).then(function (r) {
+          if (!r.ok) toast(r.error || 'Acildi.');
+          else toast('Dosya aciliyor...');
+        });
+      });
+      head.appendChild(t);
+      head.appendChild(openBtn);
+      el.filesPreview.appendChild(head);
+      var pre = document.createElement('pre');
+      pre.textContent = d.ok ? d.text : (d.error || 'Okunamadi.');
+      el.filesPreview.appendChild(pre);
+    }).catch(function () { /* yoksay */ });
+  }
+
   function toggleDrawer(drawer, btn) {
     if (!drawer) return;
     var open = drawer.hidden;
@@ -572,14 +705,17 @@
     if (open) {
       el.memoryDrawer.hidden = true;
       el.historyDrawer.hidden = true;
+      el.filesDrawer.hidden = true;
       el.btnMemory.setAttribute('aria-expanded', 'false');
       el.btnHistory.setAttribute('aria-expanded', 'false');
+      el.btnFiles.setAttribute('aria-expanded', 'false');
     }
     drawer.hidden = !open;
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) {
       if (drawer === el.memoryDrawer) searchMemory(el.memorySearch ? el.memorySearch.value : '');
-      else loadHistory(100);
+      else if (drawer === el.historyDrawer) loadHistory(100);
+      else if (drawer === el.filesDrawer) { loadFsRoots(); listDir(fsState.path || ''); }
     }
   }
 
@@ -973,6 +1109,18 @@
       el.historyDrawer.hidden = true;
       el.btnHistory.setAttribute('aria-expanded', 'false');
     });
+    el.btnFiles.addEventListener('click', function () {
+      toggleDrawer(el.filesDrawer, el.btnFiles);
+    });
+    el.btnFilesClose.addEventListener('click', function () {
+      el.filesDrawer.hidden = true;
+      el.btnFiles.setAttribute('aria-expanded', 'false');
+    });
+    if (el.btnFilesUp) {
+      el.btnFilesUp.addEventListener('click', function () {
+        if (fsState.parent) listDir(fsState.parent);
+      });
+    }
 
     // Bellek arama (debounce)
     var memTimer = 0;
@@ -1001,8 +1149,10 @@
       if (e.key === 'Escape') {
         el.memoryDrawer.hidden = true;
         el.historyDrawer.hidden = true;
+        el.filesDrawer.hidden = true;
         el.btnMemory.setAttribute('aria-expanded', 'false');
         el.btnHistory.setAttribute('aria-expanded', 'false');
+        el.btnFiles.setAttribute('aria-expanded', 'false');
       }
     });
 
@@ -1045,7 +1195,14 @@
     loadHistory(100);
 
     // Periyodik metrikler
-    setInterval(loadMetrics, 3000);
+    // Metrikler: istekler yigilmasin diye ust uste binmez (onceki bitmeden
+// yenisi gonderilmez).
+var metricsBusy = false;
+setInterval(function () {
+  if (metricsBusy || state.busy) return;
+  metricsBusy = true;
+  loadMetrics().finally(function () { metricsBusy = false; });
+}, 3000);
   }
 
   if (document.readyState === 'loading') {

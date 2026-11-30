@@ -1,12 +1,30 @@
-﻿
+# Modeller ve runtime binary'leri (lodos)
 models/
 runtime/
 logs/
+
+# Python onbellek
 __pycache__/
 *.pyc
+*.pyd
+
+# Derleme ciktilari
+build/
+dist/
 *.exe
 *.dll
+
+# Veritabani (calisma aninda olusur)
 app/data/
 workspace/games/
-*.zip
+*.db
 
+# Arsivler
+*.zip
+*.rar
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

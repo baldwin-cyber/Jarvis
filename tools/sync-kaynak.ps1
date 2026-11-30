@@ -1,0 +1,41 @@
+
+$ErrorActionPreference = 'Stop'
+$SRC = 'C:\Users\WantaBlack\Desktop\Jarvis'
+$DST = 'C:\Users\WantaBlack\Desktop\Jarvis-Kaynak'
+
+# 1) Uygulama kodu (data klasoru haric - veritabani kopyalanmaz)
+Copy-Item "$SRC\app\*.py" "$DST\app\" -Force
+if (Test-Path "$DST\app\static") { Remove-Item "$DST\app\static" -Recurse -Force }
+Copy-Item "$SRC\app\static" "$DST\app\static" -Recurse -Force
+
+# 2) Yeni dosyalar
+foreach ($f in @('desktop_main.py','Jarvis.spec','run-jarvis.cmd','README.md','SISTEM-RAPORU.md')) {
+    Copy-Item "$SRC\$f" "$DST\$f" -Force
+}
+
+# 3) Klasorler
+foreach ($d in @('config','scripts','tools','workspace','assets')) {
+    if (Test-Path "$SRC\$d") {
+        if (Test-Path "$DST\$d") { Remove-Item "$DST\$d" -Recurse -Force }
+        Copy-Item "$SRC\$d" "$DST\$d" -Recurse -Force
+    }
+}
+
+# 4) Temizlik: onbellek, bos zip, test veritabani
+Get-ChildItem $DST -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+Get-ChildItem $DST -Recurse -File -Include '*.pyc','*.db' -ErrorAction SilentlyContinue | Remove-Item -Force
+$zip = "$DST\tools\ollama-portable\ollama-windows-amd64.zip"
+if (Test-Path $zip) { Remove-Item $zip -Force }
+if (Test-Path "$DST\tools\ollama-portable") { Remove-Item "$DST\tools\ollama-portable" -Recurse -Force }
+$rd = "$DST\tools\server.py.redirect.txt"
+if (Test-Path $rd) { Remove-Item $rd -Force }
+
+Write-Output '--- SENKRON TAMAM ---'
+Get-ChildItem $DST -Recurse -File -Force |
+    Where-Object { $_.FullName -notmatch '\\.git\\' } |
+    Measure-Object -Property Length -Sum |
+    ForEach-Object { "Dosya sayisi: $($_.Count), toplam: $([int]($_.Sum/1KB)) KB" }
+Get-ChildItem $DST -Recurse -File -Force |
+    Where-Object { $_.FullName -notmatch '\\.git\\' } |
+    Sort-Object Length -Descending | Select-Object -First 8 |
+    ForEach-Object { "  $($_.FullName.Replace($DST,'')) - $([int]($_.Length/1KB)) KB" }

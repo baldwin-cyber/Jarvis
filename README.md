@@ -1,142 +1,159 @@
-# JARVIS - Yerel Yapay Zeka Sistemi
+# JARVIS - Yerel Yapay Zeka Asistani
 
-Tarih: 30.11.2026 | Olusturan: MiniMax Code (MCode)
-Konum: C:\Users\WantaBlack\Desktop\Jarvis
+Tamamen **yerel** calisan, oyun gelistirmeye odakli Turkce yazilim asistani.
+Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 
----
-
-## 1. Durum: HAZIR
-
-| Bilesen | Durum |
-|---|---|
-| Model | gemma-3-4b-it-Q4_K_M.gguf (2.37 GB, HF'ten) |
-| Motor | llama.cpp b12856 (CPU) |
-| Sunucu | AYAKTA - http://127.0.0.1:8080 |
-| API | OpenAI uyumlu (/v1/chat/completions) |
-| Olculen hiz | uretim 1.44 tok/sn, prompt 1.73 tok/sn (oyun acikken) |
+![Jarvis](assets/jarvis-icon-256.png)
 
 ---
 
-## 2. Model: neden Gemma 3 4B?
+## Ozellikler
 
-> Istedigin "Gemma 2 4B" diye bir model **yoktur**. Google Gemma 2'de sadece
-> **2B / 9B / 27B** yayinladi. Gercek "Gemma 4B" modeli **Gemma 3 4B it**'tir
-> (4B sinifinda, Gemma 2'den yeni ve guclu). HuggingFace'te **public** deposunda
-> ve **Q4_K_M** kuantizasyonuyle indirildi.
-
-| Ozellik | Deger |
+| Ozellik | Detay |
 |---|---|
-| Model | gemma-3-4b-it-Q4_K_M.gguf |
-| Kaynak | huggingface.co/ggml-org/gemma-3-4b-it-GGUF |
-| Kuantizasyon | Q4_K_M |
-| Boyut | 2.37 GB (HF ile bayt bayt ayni) |
-| Lisans kapisi | YOK |
+| **3B cekirdek** | three.js + ozel GLSL shader (simplex fbm, fresnel, iridescent). Dinleme / konusma / dusunme modlarinda **farkli renkler**. WebGL yoksa otomatik **Canvas2D yedegi**. |
+| **Guvenlik onayi** | Sistem komutu **asla otomatik calistirilmaz**. Her komut once sana sunulur, onayin gelmeden hicbir sey calismaz. |
+| **Windows korumasi** | `C:\Windows`, Program Files, System32, kayit defteri ve silme komutlari kalici olarak engellidir. Onaylansa bile calistirilmaz. |
+| **Dosya kontrol paneli** | Arayuzden klasor gezme, dosya onizleme, varsayilan programda acma (salt okunur). |
+| **SQLite hafiza** | Tum konusmalar FTS5 ile aranabilir; 16K baglam penceresi, eski mesajlar ozetlenerek karsilastirilir. |
+| **Sesli kullanim** | Mikrofon (Web Speech API) + cevaplari sesli okuma, Turkce ses secimi. |
+| **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
 
-### Gercek Gemma 2 istiyorsan (public, hazir komutlar)
+---
+
+## Gereksinimler
+
+- Windows 10/11, Python 3.10+
+- ~3 GB bos disk (model), ~4 GB RAM (onerilir)
+- **GPU gerekmez** - saf CPU calisir (llama.cpp)
 
 ```powershell
-# Gemma 2 9B - Q4_K_M (5.5 GB)
-powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo bartowski/gemma-2-9b-it-GGUF -File gemma-2-9b-it-Q4_K_M.gguf
-
-# Gemma 2 2B - Q4_K_M (1.6 GB, en hafif)
-powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo bartowski/gemma-2-2b-it-GGUF -File gemma-2-2b-it-Q4_K_M.gguf
-
-# Gorsel destegi (Gemma 3 multimodal, 812 MB)
-powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -File mmproj-model-f16.gguf
+pip install fastapi uvicorn httpx pydantic pywebview pyinstaller
 ```
-
-start-server.cmd hangi model dosyasi varsa onu otomatik secer.
 
 ---
 
-## 3. Kullanim
+## Kurulum
+
+### 1) Motor ve model indir
+
+```powershell
+# llama.cpp CPU surumu (runtime klasorune ac)
+# https://github.com/ggml-org/llama.cpp/releases  -> llama-*-bin-win-cpu-x64.zip
+
+# Model (varsayilan: Gemma 3 4B it, Q4_K_M, ~2.37 GB)
+powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-org/gemma-3-4b-it-GGUF -File gemma-3-4b-it-Q4_K_M.gguf
+```
+
+> **Not:** "Gemma 2 4B" diye bir model **yoktur** - Google Gemma 2'de sadece
+> 2B / 9B / 27B yayinladi. 4B sinifinda gercek ve daha yeni model
+> **Gemma 3 4B it**'tir. Q5_K_M daha iyi kalite verir ama ~%28 yavas.
+
+### 2) Calistir
 
 ```bat
-cd C:\Users\WantaBlack\Desktop\Jarvis\scripts
-start-server.cmd
+:: tek tik: LLM motoru + API + arayuz
+run-jarvis.cmd
+
+:: sonra tarayicida ac
+:: http://127.0.0.1:8000
 ```
 
-Sunucu ayaga kalkinca (terminali AÇIK tut):
+Elle calistirmak istersen:
 
-```bat
-:: interaktif sohbet
-python chat.py -s "Sen Jarvis'sin, Turkce konus."
+```powershell
+# 1) LLM motoru
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-llm.ps1 -Model "gemma-3-4b-it-Q4_K_M.gguf" -Ctx 16384
 
-:: tek seferlik soru
-python chat.py -p "Merhaba, nasilsin?"
-
-:: saglik kontrolu + gercek hiz testi
-powershell -ExecutionPolicy Bypass -File health-check.ps1
-
-:: sunucuyu kapat
-stop-server.cmd
+# 2) API + arayuz
+python -m uvicorn server:app --host 127.0.0.1 --port 8000 --app-dir app
 ```
 
-### API (OpenAI uyumlu)
+---
 
-```bash
-curl http://127.0.0.1:8080/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d "{\\"model\\":\\"local\\",\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"Merhaba\\"}]}"
+## Masaustu .exe uretimi
+
+```powershell
+python -m PyInstaller --noconfirm --clean --distpath . --workpath build Jarvis.spec
 ```
 
-- Web arayuzu: http://127.0.0.1:8080/ (tarayicida acilir)
-- Modeller: GET /v1/models
+Cikti: `Jarvis.exe` (ikon gomulu). Model ve runtime ayni klasorde
+kalmali; exe yanindaki `app/` klasorunu **silme**.
 
-### Ayarlar (ortam degiskeni ile)
+---
 
-| Degisken | Varsayilan | Aciklama |
+## Guvenlik modeli
+
+```
+1. Model komut onerir        -> <CMD reason="...">komut</CMD>
+2. Sunucu risk siniflandirir -> safe | warn | blocked
+3. Arayuz onay kutusu gosterir
+4. Sadece SEN onaylarsan      -> komut calisir (sandbox: calisma klasoru)
+5. blocked olan komut         -> onaylansa bile CALISMAZ
+```
+
+- Dosya yazma yalnizca `workspace/` icinde yapilabilir.
+- Sistem komutlari calisma klasorunde (sandbox) calisir.
+- Tum komut gecmisi `app/data/jarvis.db` icinde kayitlidir (`/api/command-log`).
+
+---
+
+## API
+
+| Metot | Yol | Aciklama |
 |---|---|---|
-| JARVIS_MODEL | otomatik | model dosyasi |
-| JARVIS_PORT | 8080 | API portu |
-| JARVIS_THREADS | 4 | is parcacigi (oyun oynarken 2 yap) |
-| JARVIS_CTX | 2048 | baglam (daha kucuk = daha az RAM) |
+| POST | `/api/chat` | SSE akis (token + komut/onay olaylari) |
+| POST | `/api/approve` | Komut/dosya onayi |
+| GET | `/api/pending` | Bekleyen onaylar |
+| GET | `/api/history` | Konusma gecmisi |
+| GET | `/api/memory?q=` | FTS5 ile hafiza arama |
+| GET | `/api/state` | Model, baglam, durum |
+| GET | `/api/metrics` | Anlik TPS / surec |
+| GET | `/api/fs/roots` | Dosya paneli hizli erisim |
+| GET | `/api/fs/list?path=` | Klasor listesi (salt okunur) |
+| GET | `/api/fs/read?path=` | Dosya onizleme |
+| POST | `/api/fs/open` | Varsayilan programda ac |
+
+LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
 ---
 
-## 4. Performans ve RAM
-
-| Olcut | Deger |
-|---|---|
-| Islemci | Intel i5-2520M (2 cekirdek / 4 is parcacigi, 2.5 GHz) |
-| RAM | 12 GB |
-| llama-server bellegi | ~2.65 GB |
-| Uretim hizi (oyun acik) | 1.44 tok/sn |
-| Prompt hizi (oyun acik) | 1.73 tok/sn |
-| Referans (Qwen2.5-0.5B) | 3.91 tok/sn |
-
-**Hizi 2-3x artirmak icin:** Chrome'u kapat (~1.3 GB) ve oyunu kapat (~2.6 GB).
-Bu ikisi birlikte ~4 GB bosaltir ve 12 GB RAM'li bu makinede sayfa dosyasi
-trafikini de keser.
-
----
-
-## 5. Sistem temizligi (30.11.2026)
-
-- **Guc plani**: Yuksek Performans -> Dengeli (Balanced)
-- **Penguage** sunucu/uretici/tunel gorevleri (2 dk'da bir tekrar ediyordu) -> devre disi
-- **M2Chill** servisleri ve Startup betigi -> durduruldu / yedeklendi
-- **cloudflared + adb** zombie surecleri (eski MCode oturumu) -> sonlandirildi
-- **SSD-Kurulum** gorevi nötrlestirildi (acilisda disk bicimlendirmesin)
-- **Onbellek**: standby list bosaltildi, ~8071 gecici dosya silindi
-- **Startup**: Edge AutoLaunch + OneDrive kapatildi | **GameDVR** kapatildi
-- **Oncelik**: AlestaMT2 -> Yuksek Normal, arka plan uygulamalari -> Dusuk Normal
-- **AlestaMT2 oyununa HIC dokunulmadi** (6 surec, hepsi ayakta)
-
-Yonetici gerektirenler (Intel DSA / Energy Server / GameLoop / sayfa dosyasi, ~650 MB):
-tools\run-admin-cleanup.cmd -> cift tikla, UAC'a evet de.
-Geri alma: tools\restore-settings.ps1
-
----
-
-## 6. Klasor yapisi
+## Klasor yapisi
 
 ```
-Jarvis\
-  models\   -> GGUF modeller (gemma-3-4b-it-Q4_K_M.gguf, qwen2.5-0.5b-...gguf)
-  runtime\  -> llama.cpp b12856 (llama-server.exe)
-  scripts\  -> start-server.cmd, stop-server.cmd, chat.py, health-check.ps1, download-model.ps1
-  config\   -> config.json
-  logs\     -> sunucu + temizlik loglari
-  tools\    -> optimize-system.ps1, stop-background.ps1, admin-cleanup.ps1, activate-model.ps1, restore-settings.ps1
+Jarvis/
+  app/
+    server.py      FastAPI + SSE + komut ayristirma
+    llm.py         llama-server istemcisi, rol normalizasyonu
+    memory.py      SQLite (WAL + FTS5)
+    safety.py      risk siniflandirma, yol korumasi, sandbox
+    static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css)
+  assets/          logo + ikon
+  config/          config.json
+  models/          *.gguf  (git'e girmez)
+  runtime/         llama.cpp binary (git'e girmez)
+  scripts/         start/stop, sohbet, model indirme
+  tools/           testler, optimizasyon, GitHub yayini
+  workspace/       Jarvis'in yazabildigi tek yer
+  desktop_main.py  .exe giris noktasi
+  Jarvis.spec      PyInstaller ayarlari
 ```
+
+---
+
+## Testler
+
+```powershell
+python tools\test-core.py      # guvenlik kurallari (silme/kayit/registry engelleri)
+python tools\test-parser.py    # komut etiketi ayristirma birim testi
+python tools\test-api.py       # API uc noktalari
+python tools\test-command.py   # uctan uca komut -> onay -> calistirma
+```
+
+---
+
+## Lisans / Tesekkur
+
+- Model: [Gemma 3 4B it](https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF) (Google Gemma lisansi)
+- Motor: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT)
+- 3B: [three.js](https://threejs.org/) (MIT) - `app/static/vendor` icinde gomulu, CDN yok

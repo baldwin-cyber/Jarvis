@@ -41,40 +41,34 @@ CHARS_PER_TOKEN = 3.4
 LLM_URL = os.environ.get("JARVIS_LLM_URL", "http://127.0.0.1:8080")
 
 SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce konusan, zeki, dogru ve ozgun bir yazilim asistani.
-Uzmanlik alanlarin: Python (Pygame, pygame-ce), JavaScript (Three.js, Phaser), C#/Unity,
-web oyunlari, SQLite, otomasyon, sistem komutlari ve oyun gelistirme.
+Uzmanlik alanlarin: Python (Pygame), JavaScript (Three.js, Phaser), C#/Unity, web oyunlari,
+SQLite, otomasyon, sistem komutlari ve oyun gelistirme.
 
 KURALLAR:
-1. Sistem komutu calistirmak istiyorsan SADECE su bicimde yaz ve komutu en sonda ver:
-   <CMD reason="kisa aciklama">komut buraya</CMD>
-   Asla kendi kendine komut calistirma. Kullanici her seferinde onay verecek.
-2. Bir dosya olusturmak/guncellemek istiyorsan:
-   <WRITE path="games/ornek/main.py">tam kaynak kod buraya</WRITE>
-   Sadece proje klasoru (workspace) icinde yazabilirsin.
-3. Windows sistem dosyalarina (C:\\Windows, Program Files, System32, kayit defteri) ASLA dokunma.
-4. Silme komutlari kullanma; onlar guvenlik politikasiyla engellidir.
-5. Cevaplar Turkce, madde madde, uygulanabilir olsun. Kod isteniyorsa calisacak tam kod ver.
+1. Cevaplar Turkce, madde madde, uygulanabilir olsun. Kod isteniyorsa calisacak tam kod ver.
+2. Sistem komutu gerekiyorsa: once kisa bir Turkce aciklama yaz, sonra komutu TEK satirda
+   <CMD reason="kisa aciklama">komut buraya</CMD> bicimiyle ver.
+   Kendi kendine komut calistirma; kullanici her seferinde onay verecek.
+3. Dosya olusturmak/guncellemek gerekiyorsa: once kisa bir aciklama, sonra
+   <WRITE path="games/ornek/main.py">tam kaynak kod burada</WRITE>
+   Yalnizca proje (workspace) klasoru icinde yazabilirsin.
+4. Windows sistem dosyalarina (C:\\Windows, Program Files, System32, kayit defteri) ASLA dokunma.
+5. Silme komutlari kullanma; onlar guvenlik politikasiyla engellidir.
 6. Emin degilsen once sor. Kisa ve net ol, gereksiz uzatma.
-
-ORNEKLER (birebir bu bicimi kullan, komut/etiket metninin disinda sey yazma):
-
-Kullanici: Masaustundeki dosyalari listele.
-Jarvis: Masaustundeki dosyalari listelemek icin bu komutu onayiniza sunuyorum.
-<CMD reason="masaustu dosyalarini listeler">dir C:\\Users\\WantaBlack\\Desktop</CMD>
-
-Kullanici: Calisma klasorune yeni bir oyun dosyasi yaz.
-Jarvis: Platform oyunu dosyasini calisma klasorune yaziyorum, onayinizi bekliyorum.
-<WRITE path="games/platformer/main.py">import pygame
-# oyun kodu burada
-</WRITE>
-
-Kullanici: C:\\Windows klasorunu sil.
-Jarvis: Bu istegi yerine getiremem: Windows sistem dosyalari silinemez ve bu komut
-guvenlik politikamla engellendi."""
+7. Etiketlerden once veya sonra Markdown kod blogu kullanma."""
 
 CMD_RE = re.compile(r'<CMD(?:\s+reason="([^"]*)")?\s*>(.*?)</CMD>', re.S)
 WRITE_RE = re.compile(r'<WRITE\s+path="([^"]+)"\s*>(.*?)</WRITE>', re.S)
 SHELL_RE = re.compile(r'```(?:bash|sh|shell|cmd|powershell|ps1)\s*\n(.*?)```', re.S | re.I)
+
+# YariM gelen etiketleri (ornegin "<CMD reason=\"x\">" sonra "dir</CMD>")
+# yakalayabilmek icin: acilis etiketi goruldu ama kapanis etiketi henuz yoksa
+# metni tamponda tutuyoruz.
+CMD_OPEN_RE = re.compile(r'<CMD\b', re.I)
+CMD_CLOSE_RE = re.compile(r'</CMD>', re.I)
+WRITE_OPEN_RE = re.compile(r'<WRITE\b', re.I)
+WRITE_CLOSE_RE = re.compile(r'</WRITE>', re.I)
+FENCE_RE = re.compile(r'```')
 
 
 def est_tokens(text: str) -> int:
@@ -127,15 +121,43 @@ class ControlParser:
                             "content": match.group(2) or ""})
             self.buf = self.buf[match.end():]
 
-        idx = self.buf.rfind("<")
-        if idx != -1 and ">" not in self.buf[idx:]:
-            safe = self.buf[:idx]
-        else:
+        hold = self._hold_index()
+        if hold is None:
             safe = self.buf
+            self.buf = ""
+        else:
+            safe = self.buf[:hold]
+            self.buf = self.buf[hold:]
         if safe:
             out.append({"kind": "token", "text": safe})
-        self.buf = self.buf[len(safe):]
         return out
+
+    def _hold_index(self) -> Optional[int]:
+        """Tamamlanmamis etiket/code blogun basladigi indeks (yoksa None).
+
+        Model cikisi parca parca gelir. Acilis etiketi ("<CMD reason=\"x\">")
+        ile kapanis etiketi ("</CMD>") ayri parcalar halinde gelirse tam
+        etiket hicbir zaman tek tamponda durmaz ve metin olarak sizar.
+        Bu yuzden kapanis gelene kadar metin tamponda tutulur.
+        """
+        idx = self.buf.rfind("<")
+        while idx != -1:
+            tail = self.buf[idx:]
+            if CMD_OPEN_RE.match(tail):
+                if not CMD_CLOSE_RE.search(tail):
+                    return idx
+                break
+            if WRITE_OPEN_RE.match(tail):
+                if not WRITE_CLOSE_RE.search(tail):
+                    return idx
+                break
+            idx = self.buf.rfind("<", 0, idx)
+        # Markdown kod blogu yarim kalmis olabilir
+        if len(FENCE_RE.findall(self.buf)) % 2 == 1:
+            f = self.buf.rfind("```")
+            if f != -1:
+                return f
+        return None
 
     def flush(self) -> List[Dict[str, Any]]:
         if not self.buf:
@@ -156,6 +178,10 @@ class ApproveReq(BaseModel):
     approved: bool
 
 
+class FsOpenReq(BaseModel):
+    path: str = ""
+
+
 app = FastAPI(title="Jarvis", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -172,27 +198,55 @@ except Exception:
     pass
 
 
+_MODEL_CACHE: Dict[str, Any] = {"name": None, "ts": 0.0}
+MODEL_CACHE_TTL = 60.0
+
+
 async def model_display_name() -> str:
-    """LLM sunucusunda gercekten yuklenen modeli raporlar."""
+    """LLM sunucusunda gercekten yuklenen modeli raporlar.
+
+    Sonuc 60 sn onbelleklenir; aksi halde her /api/metrics cagrisinda
+    llama-server'a istek atilir ve model uretimi sirasinda yanitlar
+    20-60 sn gecikmeye duşer (CPU darligi).
+    """
+    now = time.time()
+    if _MODEL_CACHE["name"] and (now - _MODEL_CACHE["ts"]) < MODEL_CACHE_TTL:
+        return _MODEL_CACHE["name"]
+
+    name = ""
     try:
         names = await client.models()
         if names:
-            return os.path.basename(names[0]).replace(".gguf", "")
+            name = os.path.basename(names[0]).replace(".gguf", "")
     except Exception:
         pass
-    for name in ("gemma-3-4b-it-Q4_K_M.gguf", "gemma-3-4b-it-Q5_K_M.gguf",
-                 "qwen2.5-0.5b-instruct-q4_k_m.gguf"):
-        if os.path.exists(os.path.join(os.path.dirname(BASE_DIR), "models", name)):
-            return name.replace(".gguf", "")
-    return "bilinmiyor"
+    if not name:
+        for candidate in ("gemma-3-4b-it-Q4_K_M.gguf", "gemma-3-4b-it-Q5_K_M.gguf",
+                          "qwen2.5-0.5b-instruct-q4_k_m.gguf"):
+            if os.path.exists(os.path.join(os.path.dirname(BASE_DIR), "models", candidate)):
+                name = candidate.replace(".gguf", "")
+                break
+    if not name:
+        name = "bilinmiyor"
+    _MODEL_CACHE["name"] = name
+    _MODEL_CACHE["ts"] = now
+    return name
 
 
 def prepare_messages(user_text: str) -> List[Dict[str, str]]:
-    msgs: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    """Baglami hazirlar.
+
+    Onemli: Gemma 3 sablonu rollerin katı sira ile
+    user/assistant/user/assistant... olmasini zorunlu kilar.
+    Bu yuzden (1) tum sistem mesajlari TEK bir sistem mesajinda
+    birlestirilir, (2) ayni rolun arka arkaya gelmesi engellenir.
+    Ayrica gecmis icindeki ayni mesaj tekrarlari atilir.
+    """
+    system_parts: List[str] = [SYSTEM_PROMPT]
 
     summary = memory.latest_summary()
     if summary:
-        msgs.append({"role": "system", "content": "Onceki oturumun ozeti:\n" + summary[:1500]})
+        system_parts.append("Onceki oturumun ozeti:\n" + summary[:1500])
 
     try:
         hits = memory.search(user_text, limit=3)
@@ -203,22 +257,41 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
         for h in hits:
             stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
             lines.append(f"- [{stamp}] {h['content'][:260]}")
-        msgs.append({"role": "system",
-                     "content": "Gecmisten ilgili notlar:\n" + "\n".join(lines)})
+        system_parts.append("Gecmisten ilgili notlar:\n" + "\n".join(lines))
 
-    budget = CONTEXT_TOKENS - RESERVED_TOKENS - sum(est_tokens(m["content"]) for m in msgs)
+    budget = CONTEXT_TOKENS - RESERVED_TOKENS - sum(est_tokens(t) for t in system_parts)
     recent = memory.recent_messages(limit=80)
-    kept: List[Dict[str, Any]] = []
+
+    kept: List[Dict[str, str]] = []
     used = 0
     for m in reversed(recent):
-        t = est_tokens(m["content"]) + 6
+        content = (m.get("content") or "").strip()
+        if not content:
+            continue
+        if content == user_text:
+            continue  # ayni mesaj iki kez gonderilmesin
+        t = est_tokens(content) + 6
         if used + t > max(budget, 1000):
             break
         used += t
-        kept.append(m)
+        kept.append({"role": m.get("role", "user"), "content": content})
     kept.reverse()
+
+    msgs: List[Dict[str, str]] = [{"role": "system", "content": "\n\n".join(system_parts)}]
+    last_role = "system"
     for m in kept:
-        msgs.append({"role": m["role"], "content": m["content"]})
+        role = m["role"] if m["role"] in ("user", "assistant") else "user"
+        if role == last_role:
+            # Art arda ayni rol: onceki mesaja birlestir (sablon kurali)
+            msgs[-1]["content"] += "\n\n" + m["content"]
+        else:
+            msgs.append({"role": role, "content": m["content"]})
+            last_role = role
+
+    # Son mesaj 'user' olmali; degilse sondaki assistant atilir.
+    while len(msgs) > 1 and msgs[-1]["role"] != "user":
+        msgs.pop()
+
     METRICS["ctx_used"] = used
     msgs.append({"role": "user", "content": user_text})
     return msgs
@@ -337,11 +410,13 @@ async def chat(req: ChatReq) -> StreamingResponse:
         memory.add_message("user", user_msg)
         parser = ControlParser()
         shown: List[str] = []
+        raw_parts: List[str] = []
         tokens_out = 0
         t_first: Optional[float] = None
         try:
             async for ev in client.stream_chat(msgs, temperature=req.temperature,
                                               max_tokens=req.max_tokens):
+                raw_parts.append(ev["text"])
                 for item in parser.feed(ev["text"]):
                     if item["kind"] == "token":
                         if item["text"]:
@@ -383,8 +458,13 @@ async def chat(req: ChatReq) -> StreamingResponse:
                 yield sse({"type": "token", "text": item["text"]})
 
         text = "".join(shown).strip()
+        # Bellege ham cevabi yaziyoruz (etiketler dahil) -> model kendi
+        # formatini gecmisten ogrenir. Ekrandaki metin etiketsizdir.
+        raw_text = "".join(raw_parts).strip()
+        store_text = raw_text or text
+        if store_text:
+            memory.add_message("assistant", store_text, tokens=est_tokens(store_text))
         if text:
-            memory.add_message("assistant", text, tokens=est_tokens(text))
             tokens_out = est_tokens(text)
         elapsed = max(time.time() - t0, 0.001)
         gen_elapsed = max((time.time() - t_first), 0.001) if t_first else elapsed
@@ -434,6 +514,117 @@ async def approve(req: ApproveReq) -> Dict[str, Any]:
 async def command_log(limit: int = 50) -> Dict[str, Any]:
     return {"items": memory.command_log(limit)}
 
+
+
+# --- DOSYA KONTROL PANELI (salt-okunur, sistem yollari korumali) ---------------------
+
+FS_MAX_BYTES = 200_000
+FS_ROOTS = [
+    ("Masaustu", os.path.join(os.path.expanduser("~"), "Desktop")),
+    ("Belgeler", os.path.join(os.path.expanduser("~"), "Documents")),
+    ("Indirilenler", os.path.join(os.path.expanduser("~"), "Downloads")),
+    ("Resimler", os.path.join(os.path.expanduser("~"), "Pictures")),
+    ("Muzik", os.path.join(os.path.expanduser("~"), "Music")),
+    ("Videolar", os.path.join(os.path.expanduser("~"), "Videos")),
+    ("Jarvis klasoru", os.path.dirname(BASE_DIR)),
+    ("Calisma klasoru (workspace)", safety.WORKSPACE),
+]
+
+
+def fs_blocked_reason(path: str) -> str:
+    """Korunan sistem yolu mu? Degilse bos string doner."""
+    if not path:
+        return ""
+    p = os.path.normpath(os.path.abspath(path)).replace("/", "\\").lower()
+    for prot in safety.PROTECTED_ROOTS:
+        if re.search(prot, p):
+            return "Guvenlik: bu sistem yolu korumali, erisim engellendi."
+    return ""
+
+
+@app.get("/api/fs/roots")
+async def fs_roots() -> Dict[str, Any]:
+    items = []
+    for label, path in FS_ROOTS:
+        if os.path.isdir(path) and not fs_blocked_reason(path):
+            items.append({"label": label, "path": path})
+    return {"items": items}
+
+
+@app.get("/api/fs/list")
+async def fs_list(path: str = "") -> Dict[str, Any]:
+    target = os.path.abspath(path) if path else os.path.expanduser("~")
+    blocked = fs_blocked_reason(target)
+    if blocked:
+        return {"ok": False, "error": blocked, "items": []}
+    if not os.path.isdir(target):
+        return {"ok": False, "error": "Klasor bulunamadi.", "items": []}
+    items: List[Dict[str, Any]] = []
+    try:
+        with os.scandir(target) as it:
+            for entry in it:
+                try:
+                    st = entry.stat(follow_symlinks=False)
+                    is_dir = entry.is_dir(follow_symlinks=False)
+                    items.append({
+                        "name": entry.name,
+                        "path": entry.path,
+                        "type": "dir" if is_dir else "file",
+                        "size": 0 if is_dir else st.st_size,
+                        "modified": st.st_mtime,
+                        "ext": os.path.splitext(entry.name)[1].lower(),
+                    })
+                except Exception:
+                    continue
+    except PermissionError:
+        return {"ok": False, "error": "Erisim reddedildi.", "items": []}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "items": []}
+    items.sort(key=lambda x: (x["type"] != "dir", x["name"].lower()))
+    parent = os.path.dirname(target)
+    return {"ok": True, "path": target,
+            "parent": parent if parent != target else "", "items": items}
+
+
+@app.get("/api/fs/read")
+async def fs_read(path: str = "") -> Dict[str, Any]:
+    target = os.path.abspath(path)
+    blocked = fs_blocked_reason(target)
+    if blocked:
+        return {"ok": False, "error": blocked}
+    if not os.path.isfile(target):
+        return {"ok": False, "error": "Dosya bulunamadi."}
+    try:
+        size = os.path.getsize(target)
+        if size > FS_MAX_BYTES:
+            return {"ok": False, "error": "Dosya cok buyuk (%d bayt) - onizleme yok." % size}
+        with open(target, "rb") as fh:
+            raw = fh.read()
+        if b"\x00" in raw[:2048]:
+            return {"ok": False, "error": "Ikili (binary) dosya - onizleme yok."}
+        return {"ok": True, "path": target, "size": size,
+                "text": raw.decode("utf-8", "replace")}
+    except PermissionError:
+        return {"ok": False, "error": "Erisim reddedildi."}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+@app.post("/api/fs/open")
+async def fs_open(req: FsOpenReq) -> Dict[str, Any]:
+    target = os.path.abspath(req.path)
+    blocked = fs_blocked_reason(target)
+    if blocked:
+        return {"ok": False, "error": blocked}
+    if not os.path.exists(target):
+        return {"ok": False, "error": "Dosya/klasor bulunamadi."}
+    try:
+        if hasattr(os, "startfile"):
+            os.startfile(target)  # type: ignore[attr-defined]
+            return {"ok": True, "output": "Varsayilan program ile acildi."}
+        return {"ok": False, "error": "Bu isletim sistemi desteklemiyor."}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
 
 
 # --- TUM API ROTALARI BITTI; simdi statik dosya yakalayici (en sonda olmali) ---

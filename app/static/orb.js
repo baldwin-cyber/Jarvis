@@ -12,8 +12,12 @@
   var THREE = window.THREE;
   var canvas = document.getElementById('orb-canvas');
 
-  // three.js yoksa veya WebGL yoksa sessizce çık, arayüz çalışmaya devam etsin
+  // three.js yoksa veya WebGL yoksa Canvas2D yedek motoruna gec
   if (!THREE || !canvas) {
+    if (window.JarvisOrb2D && window.JarvisOrb2D.init(canvas)) {
+      window.JarvisOrb = window.JarvisOrb2D;
+      return;
+    }
     var fb = document.getElementById('stage-fallback');
     if (fb) fb.hidden = false;
     window.JarvisOrb = {
@@ -67,7 +71,7 @@
     '  vec4 p=permute(permute(permute(',
     '      i.z+vec4(0.0,i1.z,i2.z,1.0))+',
     '      i.y+vec4(0.0,i1.y,i2.y,1.0))+',
-    '      i.x+vec4(0.0,i1.x,i2.x,1.0)));',
+    '      i.x+vec4(0.0,i1.x,i2.x,1.0));',
     '  float n_=0.142857142857;',
     '  vec3 ns=n_*D.wyz-D.xzx;',
     '  vec4 j=p-49.0*floor(p*ns.z*ns.z);',
@@ -372,11 +376,19 @@
         powerPreference: 'high-performance'
       });
     } catch (e) {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.init(canvas)) {
+        window.JarvisOrb = window.JarvisOrb2D;
+        return true;
+      }
       var fb = document.getElementById('stage-fallback');
       if (fb) fb.hidden = false;
       return false;
     }
     if (!renderer.getContext()) {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.init(canvas)) {
+        window.JarvisOrb = window.JarvisOrb2D;
+        return true;
+      }
       var fb2 = document.getElementById('stage-fallback');
       if (fb2) fb2.hidden = false;
       return false;
@@ -674,14 +686,36 @@
     }
   }
 
+  // 2D yedek motora gecildiginde de ayni facade korunsun (app.js tek referans tutar)
   window.JarvisOrb = {
-    setState: setState,
-    setEnergy: setEnergy,
-    setSpeaking: setSpeaking,
-    pulse: pulse,
-    dispose: dispose,
-    getState: function () { return state; },
-    isReady: function () { return !!renderer; }
+    setState: function (m) {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { window.JarvisOrb2D.setState(m); return; }
+      return setState(m);
+    },
+    setEnergy: function (v) {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { window.JarvisOrb2D.setEnergy(v); return; }
+      return setEnergy(v);
+    },
+    setSpeaking: function (b) {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { window.JarvisOrb2D.setSpeaking(b); return; }
+      return setSpeaking(b);
+    },
+    pulse: function () {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { window.JarvisOrb2D.pulse(); return; }
+      return pulse();
+    },
+    dispose: function () {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { window.JarvisOrb2D.dispose(); return; }
+      return dispose();
+    },
+    getState: function () {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { return window.JarvisOrb2D.getState(); }
+      return state;
+    },
+    isReady: function () {
+      if (window.JarvisOrb2D && window.JarvisOrb2D.isReady()) { return true; }
+      return !!renderer;
+    }
   };
 
   if (document.readyState === 'loading') {

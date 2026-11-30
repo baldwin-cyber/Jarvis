@@ -10,9 +10,17 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 from typing import Dict, Tuple
 
-WORKSPACE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workspace")
+def _workspace_dir() -> str:
+    """PyInstaller paketinde workspace exe yaninda olmali."""
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(sys.executable), "workspace")
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workspace")
+
+
+WORKSPACE = _workspace_dir()
 TIMEOUT_SEC = 90
 MAX_OUTPUT = 4000
 
