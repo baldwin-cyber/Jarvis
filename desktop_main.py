@@ -112,7 +112,15 @@ def load_server_app():
 def start_api():
     import uvicorn
     app = load_server_app()
-    uvicorn.run(app, host=HOST, port=PORT, log_level="warning")
+    # log_config=None: uvicorn'un dictConfig tabanli log yapilandirmasi
+    # PyInstaller paketinde "Unable to configure formatter" hatasi veriyor.
+    try:
+        uvicorn.run(app, host=HOST, port=PORT, log_level="warning",
+                    log_config=None)
+    except Exception:
+        import traceback
+        log("API HATASI:\n" + traceback.format_exc())
+        raise
 
 
 def open_ui(url):

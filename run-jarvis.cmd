@@ -6,10 +6,10 @@ setlocal enabledelayedexpansion
 set "ROOT=%~dp0"
 set "MODEL=%JARVIS_MODEL%"
 if "%MODEL%"=="" (
-  if exist "%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf" (
-    set "MODEL=%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf"
-  ) else if exist "%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf" (
+  if exist "%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf" (
     set "MODEL=%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf"
+  ) else if exist "%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf" (
+    set "MODEL=%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf"
   ) else (
     set "MODEL=%ROOT%models\qwen2.5-0.5b-instruct-q4_k_m.gguf"
   )

@@ -173,6 +173,26 @@ class ChatReq(BaseModel):
     max_tokens: int = 900
 
 
+async def warmup_llm() -> None:
+    """Sistem promptunu bir kez isletip KV onbellegini doldurur.
+
+    llama.cpp ayni prefix ile gelen isteklerde onbellegi yeniden kullanir.
+    Bu ısınma olmazsa ilk gercek mesajda sistem promptu (~300 token)
+    sifirdan degerlendirilir ve cevap 1-3 dakika gecikir.
+    """
+    async def _warm() -> None:
+        try:
+            await client.stream_chat(
+                [{"role": "system", "content": SYSTEM_PROMPT},
+                 {"role": "user", "content": "hazir"}],
+                temperature=0.1, max_tokens=1)
+            METRICS["warmup"] = True
+        except Exception:
+            pass
+
+    asyncio.create_task(_warm())
+
+
 class ApproveReq(BaseModel):
     id: str
     approved: bool
@@ -184,6 +204,9 @@ class FsOpenReq(BaseModel):
 
 app = FastAPI(title="Jarvis", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+# KV onbellegi isitma olayini kaydet (app nesnesi olustuktan sonra)
+app.on_event("startup")(warmup_llm)
 
 client = LlamaClient(base_url=LLM_URL)
 memory = Memory()
