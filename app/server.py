@@ -258,6 +258,22 @@ async def model_display_name() -> str:
     return name
 
 
+def clean_prompt_text(text: str) -> str:
+    """Prompta girecek metni guvenli hale getirir.
+
+    Bellek notlari icinde <CMD>, {{, {% gibi diziler olabilir; bunlar
+    llama.cpp'nin jinja sablon cozumleyicisini bozup HTTP 400 yasatir.
+    """
+    if not text:
+        return ""
+    out = str(text)
+    out = re.sub(r"<\s*(?:CMD|WRITE)\b[^>]*>.*?<\s*/\s*(?:CMD|WRITE)\s*>",
+                  " [komut blogu] ", out, flags=re.S | re.I)
+    out = re.sub(r"<\s*/?\s*(?:CMD|WRITE)\b[^>]*>", " ", out, flags=re.I)
+    out = out.replace("{{", " ").replace("{%", " ").replace("%}", " ").replace("}}", " ")
+    return out
+
+
 def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     """Baglami hazirlar.
 
@@ -322,7 +338,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
         lines = []
         for h in hits:
             stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
-            lines.append(f"- [{stamp}] {h['content'][:260]}")
+            lines.append(f"- [{stamp}] {clean_prompt_text(h['content'])[:260]}")
         ctx.append("Gecmisten ilgili notlar:\n" + "\n".join(lines))
 
     final = ("\n\n".join(ctx) + "\n\n" + user_text) if ctx else user_text

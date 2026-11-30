@@ -62,14 +62,23 @@ def normalize_messages(messages: List[Dict]) -> List[Dict]:
 
 
 def simplify_messages(messages: List[Dict]) -> List[Dict]:
-    """400 alindiginda gecmisi kisaltir (sadece son 1-2 mesaj)."""
+    """400 alindiginda en minimal GECERLI mesaj dizisine duser.
+
+    Sadece sistem promptu + son kullanici mesaji. Bu dizi her zaman
+    Gemma 3 sablonunun kabul ettigi sekildedir.
+    """
     cleaned = normalize_messages(messages)
-    if len(cleaned) <= 2:
-        return cleaned
-    tail = cleaned[-2:]
-    if cleaned[0]["role"] == "system":
-        return [cleaned[0]] + tail
-    return tail
+    system_msg = cleaned[0] if cleaned and cleaned[0]["role"] == "system" else None
+    last_user = None
+    for m in reversed(cleaned):
+        if m["role"] == "user":
+            last_user = m
+            break
+    out: List[Dict[str, str]] = []
+    if system_msg:
+        out.append(system_msg)
+    out.append(last_user or {"role": "user", "content": "Merhaba."})
+    return out
 
 
 class LlamaClient:
