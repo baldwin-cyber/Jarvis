@@ -441,7 +441,11 @@ async def chat(req: ChatReq) -> StreamingResponse:
             yield sse({"type": "state", "mode": "idle"})
             return
 
-        memory.add_message("user", user_msg)
+        try:
+            memory.add_message("user", user_msg)
+        except Exception as exc:
+            # Veritabani hatasi akisi BOZMASIN; sadece kayit atlanir.
+            yield sse({"type": "error", "message": "Kayit hatasi: " + str(exc)})
         parser = ControlParser()
         shown: List[str] = []
         raw_parts: List[str] = []
@@ -502,8 +506,12 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # formatini gecmisten ogrenir. Ekrandaki metin etiketsizdir.
         raw_text = "".join(raw_parts).strip()
         store_text = raw_text or text
-        if store_text:
-            memory.add_message("assistant", store_text, tokens=est_tokens(store_text))
+        try:
+            if store_text:
+                memory.add_message("assistant", store_text, tokens=est_tokens(store_text))
+        except Exception as exc:
+            # ASLA akisi yarida kesme: istemci "IncompleteRead" alir.
+            yield sse({"type": "error", "message": "Kayit hatasi: " + str(exc)})
         if text:
             tokens_out = est_tokens(text)
         elapsed = max(time.time() - t0, 0.001)
