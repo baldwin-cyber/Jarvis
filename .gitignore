@@ -1,0 +1,12 @@
+﻿
+models/
+runtime/
+logs/
+__pycache__/
+*.pyc
+*.exe
+*.dll
+app/data/
+workspace/games/
+*.zip
+

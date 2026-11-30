@@ -1,0 +1,4 @@
+@echo off
+REM M2Chill 7/24 servis: lisans sunucusu + site + public link
+REM SSD degisimi veya yeniden baslatma sonrasi otomatik ayaga kalkar.
+powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\WantaBlack\Desktop\mt2ChillWanta\tools\boot_services.ps1" >> "C:\Users\WantaBlack\Desktop\mt2ChillWanta\log\boot.log" 2>&1

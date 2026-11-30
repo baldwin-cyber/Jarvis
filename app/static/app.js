@@ -1,0 +1,1056 @@
+/* =========================================================
+   Jarvis — Frontend uygulama katmanı
+   API sözleşmesi: http://127.0.0.1:8000
+   ========================================================= */
+
+(function () {
+  'use strict';
+
+  var API_BASE = 'http://127.0.0.1:8000';
+
+  // ---------------- DOM kısayolları ----------------
+  var $ = function (id) { return document.getElementById(id); };
+
+  var el = {
+    root: document.documentElement,
+    stageMode: $('stage-mode'),
+    stageHint: $('stage-hint'),
+    modeBadge: $('mode-badge'),
+    modeLabel: $('mode-label'),
+    metaModel: $('meta-model'),
+    metaCtx: $('meta-ctx'),
+    metaTps: $('meta-tps'),
+    metaUptime: $('meta-uptime'),
+    metaConn: $('meta-conn'),
+    connPill: $('conn-pill'),
+    btnMic: $('btn-mic'),
+    btnMic2: $('btn-mic-2'),
+    btnVoice: $('btn-voice'),
+    btnMemory: $('btn-memory'),
+    btnHistory: $('btn-history'),
+    btnClearLog: $('btn-clear-log'),
+    chatLog: $('chat-log'),
+    chatError: $('chat-error'),
+    thinkingRow: $('thinking-row'),
+    composer: $('composer'),
+    input: $('chat-input'),
+    btnSend: $('btn-send'),
+    memoryDrawer: $('memory-drawer'),
+    memorySearch: $('memory-search'),
+    memoryList: $('memory-list'),
+    btnMemoryClear: $('btn-memory-clear'),
+    btnMemoryClose: $('btn-memory-close'),
+    historyDrawer: $('history-drawer'),
+    historyList: $('history-list'),
+    btnHistoryClose: $('btn-history-close'),
+    toast: $('toast')
+  };
+
+  // ---------------- Uygulama durumu ----------------
+  var state = {
+    mode: 'idle',
+    model: '—',
+    context: 0,
+    backend: '—',
+    version: '—',
+    busy: false,          // istek sürüyor mu
+    listening: false,     // mikrofon açık mı
+    voice: true,          // sesli okuma açık mı
+    ttsActive: false,
+    lastFocus: null       // komut onayında odak kaymasın
+  };
+
+  var orb = window.JarvisOrb || {
+    setState: function () {}, setEnergy: function () {}, setSpeaking: function () {},
+    pulse: function () {}, dispose: function () {}
+  };
+
+  var MODE_LABELS = {
+    idle: 'Boşta',
+    listening: 'Dinliyor',
+    thinking: 'Düşünüyor',
+    speaking: 'Konuşuyor'
+  };
+
+  // =========================================================
+  // Yardımcılar
+  // =========================================================
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Basit markdown: kod blokları ve satır içi kod
+  function renderText(text) {
+    var safe = escapeHtml(text);
+    var parts = safe.split(/(```[\s\S]*?```)/g);
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p.indexOf('```') === 0) {
+        var body = p.replace(/^```[a-zA-Z0-9_+-]*\n?/, '').replace(/```$/, '');
+        out += '<pre><code>' + body + '</code></pre>';
+      } else {
+        out += p.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+      }
+    }
+    return out;
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return '';
+    var d;
+    if (typeof ts === 'number') {
+      d = new Date(ts > 1e12 ? ts : ts * 1000);
+    } else {
+      d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+    }
+    return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function fmtDuration(s) {
+    if (typeof s !== 'number' || !isFinite(s)) return '—';
+    if (s < 60) return Math.round(s) + ' sn';
+    var m = Math.floor(s / 60);
+    var sec = Math.round(s % 60);
+    if (m < 60) return m + ' dk ' + sec + ' sn';
+    return Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk';
+  }
+
+  function fmtCtx(n) {
+    if (!n) return '—';
+    if (n >= 1024 && n % 1024 === 0) return (n / 1024) + 'K';
+    return String(n);
+  }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.hidden = true; }, 3200);
+  }
+
+  function showError(msg) {
+    if (!el.chatError) return;
+    el.chatError.textContent = msg;
+    el.chatError.hidden = false;
+  }
+
+  function clearError() {
+    if (!el.chatError) return;
+    el.chatError.hidden = true;
+    el.chatError.textContent = '';
+  }
+
+  // =========================================================
+  // API katmanı
+  // =========================================================
+  function apiUrl(path) { return API_BASE + path; }
+
+  function setConn(on) {
+    if (el.connPill) {
+      el.connPill.textContent = on ? 'bağlı' : 'çevrimdışı';
+      el.connPill.setAttribute('data-state', on ? 'on' : 'off');
+    }
+    if (el.metaConn) el.metaConn.textContent = on ? 'bağlı' : 'bağlantı yok';
+  }
+
+  function apiGet(path) {
+    return fetch(apiUrl(path), { method: 'GET', headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+  }
+
+  function apiPost(path, body) {
+    return fetch(apiUrl(path), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  // GET /api/state
+  function loadState() {
+    return apiGet('/api/state').then(function (s) {
+      state.model = s.model || '—';
+      state.context = s.context || 0;
+      state.backend = s.backend || '—';
+      state.version = s.version || '—';
+      if (el.metaModel) el.metaModel.textContent = state.model;
+      if (el.metaCtx) el.metaCtx.textContent = fmtCtx(state.context);
+      if (s.mode && MODE_LABELS[s.mode]) applyMode(s.mode, false);
+      setConn(true);
+      return s;
+    }).catch(function () {
+      setConn(false);
+      throw new Error('Sunucuya ulaşılamıyor');
+    });
+  }
+
+  // GET /api/metrics (periyodik)
+  function loadMetrics() {
+    return apiGet('/api/metrics').then(function (m) {
+      if (el.metaTps) el.metaTps.textContent = (m.tps != null ? m.tps.toFixed(2) : '—');
+      if (el.metaUptime) el.metaUptime.textContent = fmtDuration(m.uptime_s);
+      if (m.ctx_used != null && el.metaCtx) el.metaCtx.textContent = fmtCtx(m.ctx_used);
+      if (m.model && el.metaModel) el.metaModel.textContent = m.model;
+      setConn(true);
+    }).catch(function () { setConn(false); });
+  }
+
+  // POST /api/chat — SSE akışı
+  function streamChat(message, handlers) {
+    return fetch(apiUrl('/api/chat'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+      body: JSON.stringify({ message: message })
+    }).then(function (resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var ctype = resp.headers.get('Content-Type') || '';
+      if (ctype.indexOf('text/event-stream') === -1) {
+        // Sunucu düz JSON döndürdüyse yine de işleyelim
+        return resp.json().then(function (data) {
+          if (data && data.type) handlers.onEvent(data);
+          else if (data && data.content) handlers.onToken(data.content);
+          if (handlers.onDone) handlers.onDone();
+        });
+      }
+      if (!resp.body || !resp.body.getReader) {
+        return resp.text().then(function (txt) {
+          parseSse(txt, handlers);
+          if (handlers.onDone) handlers.onDone();
+        });
+      }
+
+      var reader = resp.body.getReader();
+      var decoder = new TextDecoder('utf-8');
+      var buffer = '';
+
+      function pump() {
+        return reader.read().then(function (chunk) {
+          if (chunk.done) {
+            if (buffer.trim()) parseSse(buffer, handlers);
+            if (handlers.onDone) handlers.onDone();
+            return;
+          }
+          buffer += decoder.decode(chunk.value, { stream: true });
+          var idx;
+          // SSE olayları boş satır ile ayrılır
+          while ((idx = buffer.indexOf('\n\n')) !== -1) {
+            var block = buffer.slice(0, idx);
+            buffer = buffer.slice(idx + 2);
+            parseSseBlock(block, handlers);
+          }
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  function parseSse(text, handlers) {
+    var blocks = text.split(/\n\n/);
+    for (var i = 0; i < blocks.length; i++) parseSseBlock(blocks[i], handlers);
+  }
+
+  function parseSseBlock(block, handlers) {
+    var lines = block.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line.indexOf(':') === 0) continue;      // yorum satırı
+      if (line.indexOf('data:') !== 0) continue;
+      var payload = line.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      var obj;
+      try {
+        obj = JSON.parse(payload);
+      } catch (e) {
+        console.warn('[Jarvis] SSE ayrıştırılamadı:', payload);
+        continue;
+      }
+      handlers.onEvent(obj);
+    }
+  }
+
+  // POST /api/approve
+  function approve(id, approved) {
+    return apiPost('/api/approve', { id: id, approved: !!approved });
+  }
+
+  // GET /api/pending
+  function loadPending() {
+    return apiGet('/api/pending').then(function (d) {
+      var items = (d && d.items) || [];
+      items.forEach(function (c) { renderCommandCard(c); });
+      return items;
+    }).catch(function () { return []; });
+  }
+
+  // GET /api/history
+  function loadHistory(limit) {
+    return apiGet('/api/history?limit=' + (limit || 100)).then(function (d) {
+      var items = (d && d.items) || [];
+      renderHistory(items.slice(-30));
+      return items;
+    }).catch(function () { return []; });
+  }
+
+  // GET /api/memory
+  function searchMemory(q) {
+    return apiGet('/api/memory?q=' + encodeURIComponent(q || '')).then(function (d) {
+      var hits = (d && d.hits) || [];
+      renderMemory(hits);
+      return hits;
+    }).catch(function (e) {
+      renderMemory([]);
+      showError('Bellek araması başarısız: ' + e.message);
+      return [];
+    });
+  }
+
+  // POST /api/memory/clear
+  function clearMemory() {
+    return apiPost('/api/memory/clear', {}).then(function (r) {
+      toast(r && r.ok ? 'Bellek temizlendi' : 'Bellek temizlenemedi');
+      renderMemory([]);
+      return r;
+    }).catch(function (e) {
+      showError('Bellek temizlenemedi: ' + e.message);
+    });
+  }
+
+  // =========================================================
+  // Mod yönetimi (orb + arayüz eşleşmesi)
+  // =========================================================
+  function applyMode(mode, force) {
+    if (!MODE_LABELS[mode]) mode = 'idle';
+    if (state.mode === mode && !force) return;
+    state.mode = mode;
+    if (el.root) el.root.setAttribute('data-mode', mode);
+    if (el.modeBadge) el.modeBadge.setAttribute('data-mode', mode);
+    if (el.modeLabel) el.modeLabel.textContent = MODE_LABELS[mode];
+    if (el.stageMode) el.stageMode.textContent = MODE_LABELS[mode];
+    if (orb.setState) orb.setState(mode);
+    updateHint();
+  }
+
+  function updateHint() {
+    if (!el.stageHint) return;
+    var hints = {
+      idle: 'Mikrofonu açıp konuşmaya başlayabilirsiniz',
+      listening: 'Dinliyorum… konuşun',
+      thinking: 'Jarvis düşünüyor…',
+      speaking: 'Jarvis konuşuyor'
+    };
+    el.stageHint.textContent = hints[state.mode] || hints.idle;
+  }
+
+  // =========================================================
+  // Sohbet arayüzü
+  // =========================================================
+  function addMessage(role, html, stamp) {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-jarvis');
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = html;
+    wrap.appendChild(bubble);
+    var time = document.createElement('span');
+    time.className = 'stamp';
+    time.textContent = stamp || fmtTime(new Date().toISOString());
+    wrap.appendChild(time);
+    el.chatLog.appendChild(wrap);
+    scrollDown();
+    return bubble;
+  }
+
+  function scrollDown() {
+    if (el.chatLog) el.chatLog.scrollTop = el.chatLog.scrollHeight;
+  }
+
+  function setBusy(b) {
+    state.busy = b;
+    if (el.input) el.input.disabled = b;
+    if (el.btnSend) el.btnSend.disabled = b;
+    if (el.thinkingRow) el.thinkingRow.hidden = !b;
+  }
+
+  // Komut onay kartı
+  function renderCommandCard(cmd) {
+    if (!cmd || !cmd.id) return null;
+    // Aynı komut iki kez eklenmesin
+    var existing = el.chatLog.querySelector('[data-cmd-id="' + cmd.id + '"]');
+    if (existing) return existing;
+
+    var card = document.createElement('div');
+    card.className = 'cmd-card';
+    card.setAttribute('data-cmd-id', cmd.id);
+    card.setAttribute('data-risk', cmd.risk || 'safe');
+
+    var head = document.createElement('div');
+    head.className = 'cmd-head';
+    var badge = document.createElement('span');
+    badge.className = 'cmd-badge';
+    badge.textContent = (cmd.risk || 'safe').toUpperCase();
+    var title = document.createElement('span');
+    title.className = 'cmd-title';
+    title.textContent = 'Komut onayı';
+    head.appendChild(badge);
+    head.appendChild(title);
+
+    var pre = document.createElement('pre');
+    pre.className = 'cmd-text';
+    pre.textContent = cmd.command || '';
+
+    var reason = document.createElement('p');
+    reason.className = 'cmd-reason';
+    reason.textContent = cmd.reason || 'Açıklama yok.';
+
+    var actions = document.createElement('div');
+    actions.className = 'cmd-actions';
+
+    var btnOk = document.createElement('button');
+    btnOk.type = 'button';
+    btnOk.className = 'btn btn-approve';
+    btnOk.textContent = 'Onayla';
+    btnOk.setAttribute('aria-label', 'Komutu onayla ve çalıştır');
+
+    var btnNo = document.createElement('button');
+    btnNo.type = 'button';
+    btnNo.className = 'btn btn-reject';
+    btnNo.textContent = 'Reddet';
+    btnNo.setAttribute('aria-label', 'Komutu reddet');
+
+    actions.appendChild(btnOk);
+    actions.appendChild(btnNo);
+
+    var output = document.createElement('div');
+    output.className = 'cmd-output';
+    output.hidden = true;
+
+    card.appendChild(head);
+    card.appendChild(pre);
+    card.appendChild(reason);
+    card.appendChild(actions);
+    card.appendChild(output);
+    el.chatLog.appendChild(card);
+    scrollDown();
+
+    function decide(approved) {
+      btnOk.disabled = true;
+      btnNo.disabled = true;
+      actions.remove();
+      output.hidden = false;
+      output.textContent = approved ? 'Çalıştırılıyor…' : 'Reddediliyor…';
+
+      approve(cmd.id, approved).then(function (res) {
+        if (approved) {
+          var txt = (res && res.output != null) ? res.output : '(çıktı yok)';
+          var meta = [];
+          if (res && res.exit_code != null) meta.push('çıkış kodu ' + res.exit_code);
+          if (res && res.ms != null) meta.push(res.ms + ' ms');
+          output.textContent = txt + (meta.length ? '\n\n[' + meta.join(' · ') + ']' : '');
+        } else {
+          output.textContent = 'Komut reddedildi.';
+          var note = document.createElement('div');
+          note.className = 'cmd-note no';
+          note.textContent = 'Reddedildi — komut çalıştırılmadı.';
+          card.appendChild(note);
+        }
+        scrollDown();
+      }).catch(function (e) {
+        output.textContent = 'İşlem başarısız: ' + e.message;
+        btnOk.disabled = false;
+        btnNo.disabled = false;
+        actions.style.display = 'flex';
+      });
+    }
+
+    btnOk.addEventListener('click', function () { decide(true); });
+    btnNo.addEventListener('click', function () { decide(false); });
+
+    return card;
+  }
+
+  // =========================================================
+  // Bellek & geçmiş panelleri
+  // =========================================================
+  function renderMemory(hits) {
+    if (!el.memoryList) return;
+    el.memoryList.innerHTML = '';
+    if (!hits || !hits.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Sonuç bulunamadı.';
+      el.memoryList.appendChild(empty);
+      return;
+    }
+    hits.forEach(function (h) {
+      var item = document.createElement('div');
+      item.className = 'memory-item';
+      item.setAttribute('role', 'listitem');
+
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var role = document.createElement('span');
+      role.className = 'item-role';
+      role.textContent = h.role || '—';
+      var time = document.createElement('span');
+      time.className = 'item-time';
+      time.textContent = fmtTime(h.ts);
+      head.appendChild(role);
+      head.appendChild(time);
+      if (h.score != null) {
+        var score = document.createElement('span');
+        score.className = 'item-score';
+        score.textContent = ' ' + Number(h.score).toFixed(3);
+        head.appendChild(score);
+      }
+
+      var text = document.createElement('div');
+      text.className = 'item-text';
+      text.textContent = h.content || '';
+
+      item.appendChild(head);
+      item.appendChild(text);
+      el.memoryList.appendChild(item);
+    });
+  }
+
+  function renderHistory(items) {
+    if (!el.historyList) return;
+    el.historyList.innerHTML = '';
+    if (!items || !items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Henüz mesaj yok.';
+      el.historyList.appendChild(empty);
+      return;
+    }
+    items.slice().reverse().forEach(function (m) {
+      var item = document.createElement('div');
+      item.className = 'history-item';
+      item.setAttribute('role', 'listitem');
+
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var role = document.createElement('span');
+      role.className = 'item-role';
+      role.textContent = m.role === 'user' ? 'Siz' : 'Jarvis';
+      var time = document.createElement('span');
+      time.className = 'item-time';
+      time.textContent = fmtTime(m.ts);
+      head.appendChild(role);
+      head.appendChild(time);
+
+      var text = document.createElement('div');
+      text.className = 'item-text';
+      text.textContent = m.content || '';
+
+      item.appendChild(head);
+      item.appendChild(text);
+      el.historyList.appendChild(item);
+    });
+  }
+
+  function toggleDrawer(drawer, btn) {
+    if (!drawer) return;
+    var open = drawer.hidden;
+    // Aynı anda tek panel açık kalsın
+    if (open) {
+      el.memoryDrawer.hidden = true;
+      el.historyDrawer.hidden = true;
+      el.btnMemory.setAttribute('aria-expanded', 'false');
+      el.btnHistory.setAttribute('aria-expanded', 'false');
+    }
+    drawer.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      if (drawer === el.memoryDrawer) searchMemory(el.memorySearch ? el.memorySearch.value : '');
+      else loadHistory(100);
+    }
+  }
+
+  // =========================================================
+  // Mesaj gönderme akışı
+  // =========================================================
+  var speechQueue = [];
+
+  function send(text) {
+    if (state.busy) return;
+    var msg = (text || '').trim();
+    if (!msg) return;
+
+    clearError();
+    addMessage('user', renderText(msg));
+    if (el.input) {
+      el.input.value = '';
+      el.input.style.height = 'auto';
+    }
+
+    setBusy(true);
+    applyMode('thinking');
+    if (orb.pulse) orb.pulse();
+
+    var bubble = addMessage('jarvis', '');
+    var buffer = '';
+    var cmdCount = 0;
+
+    function flush() {
+      bubble.innerHTML = renderText(buffer) + '<span class="caret"></span>';
+      scrollDown();
+    }
+
+    streamChat(msg, {
+      onEvent: function (ev) {
+        if (!ev || !ev.type) return;
+        switch (ev.type) {
+          case 'state':
+            if (ev.mode && MODE_LABELS[ev.mode]) applyMode(ev.mode);
+            break;
+
+          case 'token':
+            buffer += (ev.text || '');
+            flush();
+            break;
+
+          case 'command':
+            cmdCount++;
+            renderCommandCard(ev);
+            addMessage('jarvis', renderText('Onayınızı bekleyen bir komut var: <code>' +
+              escapeHtml(ev.command || '') + '</code>'));
+            break;
+
+          case 'done':
+            if (ev.tps != null && el.metaTps) el.metaTps.textContent = Number(ev.tps).toFixed(2);
+            break;
+
+          case 'error':
+            showError(ev.message || 'Bilinmeyen bir hata oluştu.');
+            break;
+        }
+      },
+      onDone: function () {
+        bubble.innerHTML = renderText(buffer);
+        if (!buffer.trim()) {
+          bubble.innerHTML = '<span style="color:var(--txt-faint)">(yanıt alınamadı)</span>';
+        }
+        setBusy(false);
+        if (cmdCount > 0) {
+          applyMode('idle');
+        } else if (state.voice && buffer.trim()) {
+          speak(buffer);
+        } else {
+          applyMode('idle');
+          if (orb.setEnergy) orb.setEnergy(0);
+        }
+        scrollDown();
+      }
+    }).catch(function (e) {
+      bubble.innerHTML = '<span style="color:var(--blocked)">' + escapeHtml('İstek başarısız: ' + e.message) + '</span>';
+      setBusy(false);
+      showError('Sunucuya ulaşılamadı: ' + e.message);
+      applyMode('idle');
+      setConn(false);
+    });
+  }
+
+  // =========================================================
+  // Sesli okuma (TTS)
+  // =========================================================
+  var ttsVoice = null;
+
+  function pickVoice() {
+    if (!window.speechSynthesis) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var tr = voices.filter(function (v) { return (v.lang || '').toLowerCase().indexOf('tr') === 0; });
+    // Türkçe yoksa sistem varsayılanını kullan
+    return tr[0] || voices[0] || null;
+  }
+
+  function speak(text) {
+    if (!state.voice || !window.speechSynthesis || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'tr-TR';
+      if (!ttsVoice) ttsVoice = pickVoice();
+      if (ttsVoice) u.voice = ttsVoice;
+      u.rate = 1.02;
+      u.pitch = 1.0;
+
+      u.onstart = function () {
+        state.ttsActive = true;
+        applyMode('speaking');
+        if (orb.setSpeaking) orb.setSpeaking(true);
+        startSpeakingPulse();
+      };
+      u.onboundary = function (ev) {
+        // Harf sınırında enerji tazele (orb canlansın)
+        if (orb.setEnergy) orb.setEnergy(0.35 + Math.random() * 0.35);
+        if (ev.name === 'word' && orb.pulse) orb.pulse();
+      };
+      u.onend = function () {
+        state.ttsActive = false;
+        stopSpeakingPulse();
+        if (orb.setSpeaking) orb.setSpeaking(false);
+        if (orb.setEnergy) orb.setEnergy(0);
+        if (state.mode === 'speaking') applyMode('idle');
+      };
+      u.onerror = function () {
+        state.ttsActive = false;
+        stopSpeakingPulse();
+        if (orb.setSpeaking) orb.setSpeaking(false);
+        if (orb.setEnergy) orb.setEnergy(0);
+        if (state.mode === 'speaking') applyMode('idle');
+      };
+
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      console.warn('[Jarvis] Sesli okuma başarısız:', e);
+    }
+  }
+
+  // Konuşma sırasında enerji dalgalandırması
+  var speakTimer = 0;
+  function startSpeakingPulse() {
+    stopSpeakingPulse();
+    var t0 = Date.now();
+    speakTimer = setInterval(function () {
+      var phase = (Date.now() - t0) / 1000;
+      var v = 0.35 + 0.3 * Math.abs(Math.sin(phase * 3.4)) + 0.18 * Math.abs(Math.sin(phase * 7.1));
+      if (orb.setEnergy) orb.setEnergy(Math.min(1, v));
+    }, 60);
+  }
+  function stopSpeakingPulse() {
+    if (speakTimer) { clearInterval(speakTimer); speakTimer = 0; }
+  }
+
+  // =========================================================
+  // Mikrofon (Web Speech + seviye ölçümü)
+  // =========================================================
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var recognition = null;
+  var audioCtx = null, micStream = null, analyser = null, micBuf = null, micRaf = 0;
+
+  function micSupported() { return !!SR; }
+
+  function setupRecognition() {
+    if (!SR) return false;
+    try {
+      recognition = new SR();
+    } catch (e) {
+      recognition = null;
+      return false;
+    }
+    recognition.lang = 'tr-TR';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    var finalText = '';
+
+    recognition.onstart = function () {
+      state.listening = true;
+      applyMode('listening');
+      updateMicButtons();
+    };
+
+    recognition.onresult = function (event) {
+      var interim = '';
+      finalText = '';
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var res = event.results[i];
+        if (res.isFinal) finalText += res[0].transcript;
+        else interim += res[0].transcript;
+      }
+      if (el.input) {
+        // Ara sonuçları girdi kutusuna yaz, nihai metin biriktir
+        el.input.value = finalText || interim;
+        autoGrow();
+      }
+    };
+
+    recognition.onerror = function (e) {
+      if (e && e.error === 'not-allowed') {
+        showError('Mikrofon izni verilmedi.');
+        stopListening();
+      } else if (e && e.error === 'no-speech') {
+        // sessizlik, normal
+      } else if (e && e.error) {
+        showError('Mikrofon hatası: ' + e.error);
+      }
+    };
+
+    recognition.onend = function () {
+      if (state.listening) {
+        // Chrome kısa süre sonra kendini kapatabilir, yeniden başlat
+        try { recognition.start(); } catch (err) { /* zaten çalışıyor */ }
+      }
+    };
+
+    return true;
+  }
+
+  // Gerçek ses seviyesi ölçümü (AnalyserNode)
+  function startLevelMeter() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (!window.AudioContext && !window.webkitAudioContext) return;
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      micStream = navigator.mediaDevices.getUserMedia({ audio: true });
+      micStream.then(function (stream) {
+        if (!state.listening) return;
+        var src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.75;
+        src.connect(analyser);
+        micBuf = new Uint8Array(analyser.fftSize);
+        micLoop();
+      }).catch(function () { /* seviye ölçümü opsiyonel */ });
+    } catch (e) { /* yoksay */ }
+  }
+
+  function micLoop() {
+    if (!analyser || !state.listening) return;
+    micRaf = requestAnimationFrame(micLoop);
+    analyser.getByteTimeDomainData(micBuf);
+    var sum = 0;
+    for (var i = 0; i < micBuf.length; i++) {
+      var v = (micBuf[i] - 128) / 128;
+      sum += v * v;
+    }
+    var rms = Math.sqrt(sum / micBuf.length);
+    var level = Math.min(1, rms * 3.2);
+    if (orb.setEnergy) orb.setEnergy(level);
+  }
+
+  function stopLevelMeter() {
+    if (micRaf) { cancelAnimationFrame(micRaf); micRaf = 0; }
+    analyser = null;
+    if (micStream) {
+      var s = micStream;
+      micStream = null;
+      if (s && s.getTracks) s.getTracks().forEach(function (t) { t.stop(); });
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (e) { /* yoksay */ }
+      audioCtx = null;
+    }
+  }
+
+  function startListening() {
+    if (!recognition) {
+      showError('Tarayıcınız sesli girişi desteklemiyor.');
+      return;
+    }
+    try {
+      recognition.start();
+    } catch (e) { /* zaten başlamış olabilir */ }
+    state.listening = true;
+    updateMicButtons();
+    startLevelMeter();
+  }
+
+  function stopListening() {
+    state.listening = false;
+    if (recognition) {
+      try { recognition.stop(); } catch (e) { /* yoksay */ }
+    }
+    stopLevelMeter();
+    if (orb.setEnergy) orb.setEnergy(0);
+    if (state.mode === 'listening') applyMode('idle');
+    updateMicButtons();
+  }
+
+  function toggleListening() {
+    if (state.listening) stopListening();
+    else startListening();
+  }
+
+  function updateMicButtons() {
+    [el.btnMic, el.btnMic2].forEach(function (b) {
+      if (!b) return;
+      b.classList.toggle('active', state.listening);
+      b.setAttribute('aria-pressed', state.listening ? 'true' : 'false');
+      b.setAttribute('aria-label', state.listening ? 'Mikrofonu kapat' : 'Mikrofonu aç');
+      b.title = state.listening ? 'Mikrofonu kapat' : 'Mikrofonu aç';
+    });
+  }
+
+  // =========================================================
+  // Ses aç/kapat butonu (localStorage)
+  // =========================================================
+  var VOICE_KEY = 'jarvis.voice.enabled';
+
+  function loadVoicePref() {
+    var v = null;
+    try { v = localStorage.getItem(VOICE_KEY); } catch (e) { v = null; }
+    state.voice = v === null ? true : (v === '1' || v === 'true');
+  }
+
+  function saveVoicePref() {
+    try { localStorage.setItem(VOICE_KEY, state.voice ? '1' : '0'); } catch (e) { /* yoksay */ }
+  }
+
+  function updateVoiceButton() {
+    if (!el.btnVoice) return;
+    el.btnVoice.classList.toggle('active', state.voice);
+    el.btnVoice.setAttribute('aria-pressed', state.voice ? 'true' : 'false');
+    el.btnVoice.setAttribute('aria-label', state.voice ? 'Sesli okumayı kapat' : 'Sesli okumayı aç');
+    el.btnVoice.title = state.voice ? 'Sesli okuma: açık' : 'Sesli okuma: kapalı';
+  }
+
+  // =========================================================
+  // Girdi alanı yardımcıları
+  // =========================================================
+  function autoGrow() {
+    if (!el.input) return;
+    el.input.style.height = 'auto';
+    el.input.style.height = Math.min(el.input.scrollHeight, 140) + 'px';
+  }
+
+  // =========================================================
+  // Bağlantı (event listener) kurulumu
+  // =========================================================
+  function bindEvents() {
+    // Mesaj gönderme
+    el.composer.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = el.input.value;
+      send(v);
+    });
+
+    el.input.addEventListener('input', autoGrow);
+    el.input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send(el.input.value);
+      }
+    });
+
+    // Mikrofon
+    el.btnMic.addEventListener('click', toggleListening);
+    el.btnMic2.addEventListener('click', toggleListening);
+
+    // Ses aç/kapat
+    el.btnVoice.addEventListener('click', function () {
+      state.voice = !state.voice;
+      saveVoicePref();
+      updateVoiceButton();
+      if (!state.voice && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) { /* yoksay */ }
+        if (orb.setSpeaking) orb.setSpeaking(false);
+        if (state.mode === 'speaking') applyMode('idle');
+      }
+      toast(state.voice ? 'Sesli okuma açık' : 'Sesli okuma kapalı');
+    });
+
+    // Paneller
+    el.btnMemory.addEventListener('click', function () {
+      toggleDrawer(el.memoryDrawer, el.btnMemory);
+    });
+    el.btnMemoryClose.addEventListener('click', function () {
+      el.memoryDrawer.hidden = true;
+      el.btnMemory.setAttribute('aria-expanded', 'false');
+    });
+    el.btnHistory.addEventListener('click', function () {
+      toggleDrawer(el.historyDrawer, el.btnHistory);
+    });
+    el.btnHistoryClose.addEventListener('click', function () {
+      el.historyDrawer.hidden = true;
+      el.btnHistory.setAttribute('aria-expanded', 'false');
+    });
+
+    // Bellek arama (debounce)
+    var memTimer = 0;
+    el.memorySearch.addEventListener('input', function () {
+      clearTimeout(memTimer);
+      memTimer = setTimeout(function () {
+        searchMemory(el.memorySearch.value);
+      }, 280);
+    });
+
+    // Bellek temizle (onay iste)
+    el.btnMemoryClear.addEventListener('click', function () {
+      if (window.confirm('Tüm bellek kayıtları silinsin mi? Bu işlem geri alınamaz.')) {
+        clearMemory();
+      }
+    });
+
+    // Yerel log temizleme
+    el.btnClearLog.addEventListener('click', function () {
+      el.chatLog.innerHTML = '';
+      addMessage('jarvis', '<span style="color:var(--txt-faint)">Sohbet görünümü temizlendi.</span>');
+    });
+
+    // Klavye kısayolu: Escape panelleri kapatır
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        el.memoryDrawer.hidden = true;
+        el.historyDrawer.hidden = true;
+        el.btnMemory.setAttribute('aria-expanded', 'false');
+        el.btnHistory.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // TTS sesleri geç yüklenebilir
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = function () { ttsVoice = pickVoice(); };
+      ttsVoice = pickVoice();
+    }
+  }
+
+  // =========================================================
+  // Başlatma
+  // =========================================================
+  function init() {
+    loadVoicePref();
+    updateVoiceButton();
+    updateMicButtons();
+    bindEvents();
+
+    // Mikrofon desteği kontrolü
+    if (!micSupported()) {
+      [el.btnMic, el.btnMic2].forEach(function (b) {
+        if (!b) return;
+        b.disabled = true;
+        b.title = 'Tarayıcınız desteklemiyor';
+        b.setAttribute('aria-label', 'Mikrofon: tarayıcınız desteklemiyor');
+      });
+    } else {
+      setupRecognition();
+    }
+
+    applyMode('idle', true);
+
+    // İlk yükleme verileri
+    loadState().catch(function () {
+      setConn(false);
+      toast('Backend bağlantısı kurulamadı (127.0.0.1:8000)');
+    });
+    loadPending();
+    loadHistory(100);
+
+    // Periyodik metrikler
+    setInterval(loadMetrics, 3000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
