@@ -59,8 +59,8 @@ def port_open(port, host=HOST):
 
 def pick_model():
     models = os.path.join(APP_DIR, "models")
-    for name in ("gemma-3-4b-it-Q4_K_M.gguf", "gemma-3-4b-it-Q5_K_M.gguf",
-                 "qwen2.5-0.5b-instruct-q4_k_m.gguf"):
+    for name in ("Qwen2.5-1.5B-Instruct-Q4_K_M.gguf", "gemma-3-4b-it-Q4_K_M.gguf",
+                 "gemma-3-4b-it-Q5_K_M.gguf", "qwen2.5-0.5b-instruct-q4_k_m.gguf"):
         p = os.path.join(models, name)
         if os.path.exists(p):
             return p

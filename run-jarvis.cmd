@@ -6,7 +6,9 @@ setlocal enabledelayedexpansion
 set "ROOT=%~dp0"
 set "MODEL=%JARVIS_MODEL%"
 if "%MODEL%"=="" (
-  if exist "%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf" (
+  if exist "%ROOT%models\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf" (
+    set "MODEL=%ROOT%models\Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
+  ) else if exist "%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf" (
     set "MODEL=%ROOT%models\gemma-3-4b-it-Q4_K_M.gguf"
   ) else if exist "%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf" (
     set "MODEL=%ROOT%models\gemma-3-4b-it-Q5_K_M.gguf"
@@ -31,7 +33,7 @@ if not exist "%ROOT%runtime\llama-server.exe" (
 )
 taskkill /IM llama-server.exe /F >nul 2>&1
 timeout /t 2 >nul
-start "Jarvis LLM" /min "%ROOT%runtime\llama-server.exe" -m "%MODEL%" -t 4 -c %CTX% --cache-type-k q8_0 --cache-type-v q8_0 --parallel 1 --host 127.0.0.1 --port 8080 --flash-attn auto
+start "Jarvis LLM" /min "%ROOT%runtime\llama-server.exe" -m "%MODEL%" -t 4 -c %CTX% --cache-type-k q8_0 --cache-type-v q8_0 --parallel 1 --host 127.0.0.1 --port 8080 --flash-attn auto --cont-batching
 
 echo [1/2] LLM sunucusu bekleniyor...
 for /l %%i in (1,1,60) do (

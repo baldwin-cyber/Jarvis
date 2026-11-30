@@ -1,7 +1,7 @@
 {
   "project": "Jarvis",
   "created": "2026-11-30",
-  "updated": "2026-11-30 (model duzeltmesi)",
+  "updated": "2026-12-01 (Qwen2.5-1.5B aktif model)",
   "runtime": {
     "engine": "llama.cpp",
     "version": "b12856",
@@ -9,23 +9,24 @@
     "host": "127.0.0.1",
     "port": 8080,
     "threads": 4,
-    "context": 4096
+    "context": 16384
   },
   "model": {
-    "active": "gemma-3-4b-it-Q4_K_M.gguf",
-    "note": "Gemma 2'de 4B varyanti YOKTUR (Google sadece 2B/9B/27B yayinladi). 'Gemma 4B' = Gemma 3 4B it.",
-    "source": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
+    "active": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+    "note": "Aktif model Qwen2.5-1.5B-Instruct Q4_K_M (1.5B). HIZ modu: kucuk model, zayif CPU'da 4B'nin ~4-5 kati hiz. Kalite modu icin JARVIS_MODEL ortam degiskeni ile gemma-3-4b-it-Q4_K_M secilebilir.",
+    "source": "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     "quantization": "Q4_K_M",
-    "size_mb": 2374.4,
+    "size_mb": 940.5,
     "gated": false,
     "alternatives": {
-      "gemma-2-9b-it-Q4_K_M.gguf": "https://huggingface.co/bartowski/gemma-2-9b-it-GGUF/resolve/main/gemma-2-9b-it-Q4_K_M.gguf (5.5 GB - bu makinede yavas)",
-      "gemma-2-2b-it-Q4_K_M.gguf": "https://huggingface.co/bartowski/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it-Q4_K_M.gguf (1.6 GB - en hafif gercek Gemma 2)",
-      "mmproj-model-f16.gguf": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/mmproj-model-f16.gguf (812 MB - gorsel destegi icin)"
+      "gemma-3-4b-it-Q4_K_M.gguf": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf (2374 MB - kalite modu, yavas)",
+      "gemma-3-4b-it-Q5_K_M.gguf": "https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q5_K_M.gguf (2698 MB - kalite modu, daha yavas)",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf": "468 MB - en hizli, en dusuk kalite (yedek)",
+      "gemma-3-4b-it-mmproj-model-f16.gguf": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main/mmproj-model-f16.gguf (812 MB - gorsel destegi icin)"
     },
-    "fallback": "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    "fallback": "gemma-3-4b-it-Q4_K_M.gguf"
   },
-  "systemPrompt": "Sen Jarvis'sin. Turkce ve net konus. Kisa ve uygulanabilir cevaplar ver.",
+  "systemPrompt": "Sen JARVIS'sin: Turkce, kisa, zeki yazilim asistani. KURALLAR: en fazla 2 cumle; komut icin once aciklama sonra <CMD reason=\"...\">komut</CMD>; dosya icin <WRITE path=\"...\">kod</WRITE>; sistem klasorlerine dokunma.",
   "paths": {
     "models": "models",
     "runtime": "runtime",

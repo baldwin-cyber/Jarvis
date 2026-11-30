@@ -1,4 +1,4 @@
-﻿param([string]$Model = "gemma-3-4b-it-Q4_K_M.gguf", [string]$Ctx = "16384", [string]$Threads = "4")
+﻿param([string]$Model = "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf", [string]$Ctx = "16384", [string]$Threads = "4")
 $ErrorActionPreference = "Continue"
 $root = "C:\Users\WantaBlack\Desktop\Jarvis"
 $model = Join-Path $root ("models\" + $Model)

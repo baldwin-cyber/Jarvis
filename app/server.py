@@ -37,25 +37,26 @@ from memory import Memory
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 CONTEXT_TOKENS = int(os.environ.get("JARVIS_CTX", "16384"))
 RESERVED_TOKENS = 1600
-MAX_PROMPT_TOKENS = 900   # zayif CPU'da prompt degerlendirmesi pahali
-CHARS_PER_TOKEN = 3.4
+MAX_PROMPT_TOKENS = 170   # zayif CPU'da prompt degerlendirmesi pahali (her token ~63 ms)
+CHARS_PER_TOKEN = 2.8
 LLM_URL = os.environ.get("JARVIS_LLM_URL", "http://127.0.0.1:8080")
 
-SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce, kisa, zeki yazilim asistani.
-Uzmanlik: Python/Pygame, JavaScript/Three.js, C#/Unity, web oyunlari, SQLite, otomasyon.
-
-KURALLAR:
-1. Cevaplar Turkce ve KISA (en fazla ~80 kelime). Kod isteniyorsa calisacak tam kod ver.
-2. Komut gerekiyorsa: once 1 cumle Turkce aciklama yaz, sonra tek satirda
-   <CMD reason="aciklama">komut</CMD> ver. Asla onaysiz calistirma.
-3. Dosya yazacaksan once aciklama, sonra <WRITE path="games/a.py">kod</WRITE>
-   yaz. Sadece proje (workspace) klasorune yazabilirsin.
-4. C:\\Windows, Program Files, System32 ve kayit defterine ASLA dokunma.
-5. Silme komutlari kullanma. Emin degilsen sor."""
+SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce kisa yazilim asistani.
+Once en fazla 2 cumle yaz.
+Komut calistirmak icin <CMD reason="aciklama">komut</CMD> biciminde yaz.
+Dosya yazmak icin <WRITE path="dosya.py">kod</WRITE> biciminde yaz.
+Sadece proje klasorune yaz. Sistem klasorlerine dokunma. Silme yok."""
 
 CMD_RE = re.compile(r'<CMD(?:\s+reason="([^"]*)")?\s*>(.*?)</CMD>', re.S)
 WRITE_RE = re.compile(r'<WRITE\s+path="([^"]+)"\s*>(.*?)</WRITE>', re.S)
 SHELL_RE = re.compile(r'```(?:bash|sh|shell|cmd|powershell|ps1)\s*\n(.*?)```', re.S | re.I)
+# Kucuk modeller bazen etiket yerine "Komut: `dir`" gibi satir ici bicim yazar.
+INLINE_CMD_RE = re.compile(r'(?:Komut|Command)\s*:\s*`([^`\n]{1,200})`', re.I)
+INLINE_CMD_OPEN_RE = re.compile(
+    r'(?:K|Ko|Kom|Komm|Komu|Komut|C|Ca|Com|Comm|Comman|Comman|Command)'
+    r'\s*:?\s*(?:`[^`\n]*)?$', re.I)
+# Tek/ikili tirnak isareti ile baslamis yarim kod blogu ("`" veya "``")
+TICK_RE = re.compile(r"(?<!`)`{1,2}(?!`)$")
 
 # YariM gelen etiketleri (ornegin "<CMD reason=\"x\">" sonra "dir</CMD>")
 # yakalayabilmek icin: acilis etiketi goruldu ama kapanis etiketi henuz yoksa
@@ -96,8 +97,13 @@ class ControlParser:
                 cands.append((m_cmd.start(), "cmd", m_cmd))
             if m_wr:
                 cands.append((m_wr.start(), "write", m_wr))
-            if m_sh:
+            if m_sh and not (CMD_RE.search(m_sh.group(1)) or WRITE_RE.search(m_sh.group(1))):
+                # Kod blogunun ICINDE CMD/WRITE etiketi varsa etiketi tercih et
+                # (kucuk modeller etiketi kod blogunun icine koyabiliyor).
                 cands.append((m_sh.start(), "shell", m_sh))
+            m_inl = INLINE_CMD_RE.search(self.buf)
+            if m_inl:
+                cands.append((m_inl.start(), "inline", m_inl))
             if not cands:
                 break
             cands.sort(key=lambda x: x[0])
@@ -114,6 +120,11 @@ class ControlParser:
                 if komut:
                     out.append({"kind": "cmd", "command": komut,
                                 "reason": "kod blogundaki komut"})
+            elif kind == "inline":
+                komut = (match.group(1) or "").strip()
+                if komut:
+                    out.append({"kind": "cmd", "command": komut,
+                                "reason": "satir ici komut"})
             else:
                 out.append({"kind": "write",
                             "path": (match.group(1) or "").strip(),
@@ -139,6 +150,10 @@ class ControlParser:
         etiket hicbir zaman tek tamponda durmaz ve metin olarak sizar.
         Bu yuzden kapanis gelene kadar metin tamponda tutulur.
         """
+        # ONCE tamamlanmamis ACIK etiket ara (en sagdan sola), SONRA
+        # yarim etiket adi. Aksi halde metin "<CMD ...>dir<" gibi yarim
+        # kaldiginda sondaki "<" yarim etiket adi sanilip metin erkenden
+        # akisa verilir ve etiket kirilir.
         idx = self.buf.rfind("<")
         while idx != -1:
             tail = self.buf[idx:]
@@ -150,7 +165,12 @@ class ControlParser:
                 if not WRITE_CLOSE_RE.search(tail):
                     return idx
                 break
-            # Yarim etiket adi ("<", "<C", "<CM", "<W" ...)
+            idx = self.buf.rfind("<", 0, idx)
+
+        # Yarim etiket adi ("<", "<C", "<CM", "<W" ...)
+        idx = self.buf.rfind("<")
+        while idx != -1:
+            tail = self.buf[idx:]
             if PARTIAL_TAG_RE.match(tail):
                 return idx
             idx = self.buf.rfind("<", 0, idx)
@@ -159,6 +179,16 @@ class ControlParser:
             f = self.buf.rfind("```")
             if f != -1:
                 return f
+        # Satir ici komut yarim kalmis olabilir: "Komut: `dir"
+        # ONCE bakilir: tirnak kontrolu bunun oncesinde olursa "Komut: "
+        # oneki metin olarak akip gider ve satir ici komut kaybolur.
+        m_open = INLINE_CMD_OPEN_RE.search(self.buf)
+        if m_open:
+            return m_open.start()
+        # Tirnak isareti ile baslayan yarim kod blogu ("`" veya "``")
+        m_tick = TICK_RE.search(self.buf)
+        if m_tick:
+            return m_tick.start()
         return None
 
     def flush(self) -> List[Dict[str, Any]]:
@@ -288,11 +318,32 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     """
     msgs: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
 
-    budget = min(MAX_PROMPT_TOKENS, CONTEXT_TOKENS - RESERVED_TOKENS) - est_tokens(SYSTEM_PROMPT)
+    # --- Degisken baglam (ozet + bellek notlari) ONCE hesaplanir.
+    # Bu blok promptun en buyuk parcasidi; kisa tutmak ilk token suresini
+    # dogrudan belirler (bu makinede her token ~63 ms).
+    ctx: List[str] = []
+    summary = memory.latest_summary()
+    if summary:
+        ctx.append("Onceki ozet: " + summary[:120])
+    try:
+        hits = memory.search(user_text, limit=1)
+    except Exception:
+        hits = []
+    if hits:
+        lines = []
+        for h in hits:
+            stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
+            lines.append("- [" + stamp + "] " + clean_prompt_text(h["content"])[:110])
+        ctx.append("Gecmis notu: " + " ".join(lines))
+
+    total_budget = min(MAX_PROMPT_TOKENS, CONTEXT_TOKENS - RESERVED_TOKENS)
+    ctx_text = "\n\n".join(ctx)
+    budget = total_budget - est_tokens(SYSTEM_PROMPT) - est_tokens(ctx_text)
+
     # Gecmis kisitli: zayif CPU'da uzun baglam her turde yeniden
-    # degerlendirilir (yavas). 5 tur yeterli, gerekirse bellek araması
-    # eski bilgileri geri getirir.
-    recent = memory.recent_messages(limit=10)
+    # degerlendirilir (yavas). Prompt onbellegi (LCP) sayesinde sabit
+    # onek (sistem promptu) yeniden kullanilir.
+    recent = memory.recent_messages(limit=6)
 
     kept: List[Dict[str, str]] = []
     used = 0
@@ -303,7 +354,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
         if content == user_text:
             continue  # ayni mesaj iki kez gonderilmesin
         t = est_tokens(content) + 6
-        if used + t > max(budget, 1000):
+        if used + t > max(budget, 40):
             break
         used += t
         kept.append({"role": m.get("role", "user"), "content": content})
@@ -324,22 +375,6 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
         msgs.pop()
     if len(msgs) > 1 and msgs[-1]["role"] == "user":
         msgs.pop()
-
-    # Degisken baglam (ozet + bellek notlari) son user mesajinin icinde
-    ctx: List[str] = []
-    summary = memory.latest_summary()
-    if summary:
-        ctx.append("Onceki oturumun ozeti:\n" + summary[:1200])
-    try:
-        hits = memory.search(user_text, limit=3)
-    except Exception:
-        hits = []
-    if hits:
-        lines = []
-        for h in hits:
-            stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
-            lines.append(f"- [{stamp}] {clean_prompt_text(h['content'])[:260]}")
-        ctx.append("Gecmisten ilgili notlar:\n" + "\n".join(lines))
 
     final = ("\n\n".join(ctx) + "\n\n" + user_text) if ctx else user_text
     METRICS["ctx_used"] = used

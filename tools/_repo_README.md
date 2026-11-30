@@ -41,13 +41,34 @@ pip install fastapi uvicorn httpx pydantic pywebview pyinstaller
 # llama.cpp CPU surumu (runtime klasorune ac)
 # https://github.com/ggml-org/llama.cpp/releases  -> llama-*-bin-win-cpu-x64.zip
 
-# Model (varsayilan: Gemma 3 4B it, Q4_K_M, ~2.37 GB)
+# Varsayilan model: Qwen2.5-1.5B-Instruct Q4_K_M (~940 MB) -> HIZ modu
+powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo bartowski/Qwen2.5-1.5B-Instruct-GGUF -File Qwen2.5-1.5B-Instruct-Q4_K_M.gguf
+
+# Kalite modu (yavas ama daha isabetli): Gemma 3 4B it Q4_K_M (~2.37 GB)
 powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-org/gemma-3-4b-it-GGUF -File gemma-3-4b-it-Q4_K_M.gguf
 ```
 
 > **Not:** "Gemma 2 4B" diye bir model **yoktur** - Google Gemma 2'de sadece
 > 2B / 9B / 27B yayinladi. 4B sinifinda gercek ve daha yeni model
 > **Gemma 3 4B it**'tir. Q5_K_M daha iyi kalite verir ama ~%28 yavas.
+
+### Model secimi (hiz / kalite)
+
+| Model | Boyut | Ilk token | Uretim | Not |
+|---|---|---|---|---|
+| **Qwen2.5-1.5B-Instruct Q4_K_M** | 940 MB | **~4.6 sn** | ~7 tok/sn | Varsayilan. Zayif CPU icin ideal. |
+| Gemma 3 4B it Q4_K_M | 2.37 GB | ~90 sn | ~2 tok/sn | Kalite modu: `JARVIS_MODEL` ile secilir. |
+| Qwen2.5-0.5B-Instruct Q4_K_M | 469 MB | ~2 sn | ~18 tok/sn | En hizli, en dusuk kalite. |
+
+Model degistirmek icin `run-jarvis.cmd` cift tiklamadan once:
+
+```bat
+set JARVIS_MODEL=Qwen2.5-1.5B-Instruct-Q4_K_M.gguf
+run-jarvis.cmd
+```
+
+> 4B model seildiginde kalite artar ama ilk token sureyi ~20 katina cikar.
+> Zayif islemcilerde (AVX2'siz) 1.5B her zaman daha iyi bir tercihtir.
 
 ### 2) Calistir
 
@@ -63,7 +84,7 @@ Elle calistirmak istersen:
 
 ```powershell
 # 1) LLM motoru
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-llm.ps1 -Model "gemma-3-4b-it-Q4_K_M.gguf" -Ctx 16384
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\start-llm.ps1 -Model "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf" -Ctx 16384
 
 # 2) API + arayuz
 python -m uvicorn server:app --host 127.0.0.1 --port 8000 --app-dir app
@@ -146,6 +167,8 @@ Jarvis/
 ```powershell
 python tools\test-core.py      # guvenlik kurallari (silme/kayit/registry engelleri)
 python tools\test-parser.py    # komut etiketi ayristirma birim testi
+python tools\test-parser2.py   # genisletilmis ayristirma (satir ici komut, ic ice blok)
+python tools\bench-chat.py      # hiz olcumu (ilk token / toplam sure / tok-sn)
 python tools\test-api.py       # API uc noktalari
 python tools\test-command.py   # uctan uca komut -> onay -> calistirma
 ```
@@ -154,6 +177,7 @@ python tools\test-command.py   # uctan uca komut -> onay -> calistirma
 
 ## Lisans / Tesekkur
 
-- Model: [Gemma 3 4B it](https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF) (Google Gemma lisansi)
+- Model: [Qwen2.5-1.5B-Instruct](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF) (Apache-2.0) - varsayilan
+- Alternatif model: [Gemma 3 4B it](https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF) (Google Gemma lisansi)
 - Motor: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT)
 - 3B: [three.js](https://threejs.org/) (MIT) - `app/static/vendor` icinde gomulu, CDN yok
