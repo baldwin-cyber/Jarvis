@@ -33,7 +33,7 @@
 
   function buildParticles() {
     particles = [];
-    var n = 150;
+    var n = 90;
     for (var i = 0; i < n; i++) {
       particles.push({
         a: Math.random() * Math.PI * 2,
@@ -49,7 +49,10 @@
   function resize() {
     if (!canvas) return;
     var rect = canvas.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    // Yazilim-render'da (zayif iGPU) dolgu maliyeti piksel sayisiyla
+    // olcekili ve tuvalin arka plan deposu devicePixelRatio ile buyuyor.
+    // Yarim cozunurluk = ~4 kat az is; gorsel yumusak oldugu icin fark edilmez.
+    DPR = 0.5;
     W = Math.max(1, Math.round(rect.width || window.innerWidth));
     H = Math.max(1, Math.round(rect.height || window.innerHeight));
     canvas.width = Math.round(W * DPR);

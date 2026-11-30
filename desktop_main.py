@@ -83,7 +83,10 @@ def ensure_llm():
     args = [exe, "-m", model, "-t", "4", "-c", "16384",
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
             "--parallel", "1", "--host", HOST, "--port", str(LLM_PORT),
-            "--flash-attn", "auto"]
+            "--flash-attn", "auto",
+            # Surekli batching: KV onbellegi istekler arasi korunur, boylece
+            # sistem promptu + gecmis her turda yeniden degerlendirilmez.
+            "--cont-batching"]
     log("LLM sunucusu baslatiliyor: " + os.path.basename(model))
     os.makedirs(LOG_DIR, exist_ok=True)
     out = open(os.path.join(LOG_DIR, "llama-server.log"), "a", encoding="utf-8")

@@ -44,6 +44,7 @@
     historyList: $('history-list'),
     btnHistoryClose: $('btn-history-close'),
     btnFiles: $('btn-files'),
+    btnOrb: $('btn-orb'),
     filesDrawer: $('files-drawer'),
     filesRoots: $('fs-roots'),
     filesPath: $('fs-path'),
@@ -1112,6 +1113,23 @@
     el.btnFiles.addEventListener('click', function () {
       toggleDrawer(el.filesDrawer, el.btnFiles);
     });
+    // 3B <-> 2D cekirdek degistirici
+    if (el.btnOrb) {
+      el.btnOrb.addEventListener('click', function () {
+        var cur = 'off';
+        try { cur = localStorage.getItem('jarvis.orb') || 'off'; } catch (e) { /* yoksay */ }
+        var order = ['off', '2d', '3d'];
+        var next = order[(order.indexOf(cur) + 1) % order.length];
+        try { localStorage.setItem('jarvis.orb', next); } catch (e) { /* yoksay */ }
+        var labels = {
+          'off': 'Cekirdek animasyonu kapali (en hizli)',
+          '2d': '2D cekirdek aciliyor',
+          '3d': '3B cekirdek aciliyor (CPU cok artar)'
+        };
+        toast(labels[next]);
+        setTimeout(function () { location.reload(); }, 400);
+      });
+    }
     el.btnFilesClose.addEventListener('click', function () {
       el.filesDrawer.hidden = true;
       el.btnFiles.setAttribute('aria-expanded', 'false');

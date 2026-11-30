@@ -35,7 +35,7 @@
 
   --radius: 16px;
   --radius-sm: 10px;
-  --blur: blur(14px);
+  --blur: none;   /* backdrop-filter yazilim-render'da Cok pahali; paneller zaten yari saydam opak arka planli */
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
   --font: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;

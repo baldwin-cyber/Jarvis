@@ -12,6 +12,24 @@
   var THREE = window.THREE;
   var canvas = document.getElementById('orb-canvas');
 
+  // Motor secimi: '2d' = hizli (varsayilan), '3d' = kaliteli ama agir.
+  // Zayif iGPU'da 3B cekirdek fragment shader'i tek basina ~%260 CPU
+  // yiyor ve LLM'i felak ediyor; bu yuzden varsayilan 2D.
+  var ENGINE_PREF = (function () {
+    try { return localStorage.getItem('jarvis.orb') || 'off'; } catch (e) { return 'off'; }
+  })();
+  if (ENGINE_PREF === 'off') {
+    // Animasyonlu cekirdek kapali: bu makinede canvas render'i tek basina
+    // ~%250 CPU yiyor ve LLM'i felak ediyor. Ust bardaki dugmeyle acilir.
+    window.JarvisOrb = {
+      setState: function () {}, setEnergy: function () {}, setSpeaking: function () {},
+      pulse: function () {}, dispose: function () {}, isReady: function () { return true; },
+      getState: function () { return 'idle'; }
+    };
+    return;
+  }
+  if (ENGINE_PREF !== '3d') THREE = null;
+
   // three.js yoksa veya WebGL yoksa Canvas2D yedek motoruna gec
   if (!THREE || !canvas) {
     if (window.JarvisOrb2D && window.JarvisOrb2D.init(canvas)) {
@@ -116,7 +134,7 @@
     NOISE_GLSL,
     'float fbm(vec3 p){',
     '  float f=0.0; float a=0.5;',
-    '  for(int i=0;i<3;i++){ f+=a*snoise(p); p=p*2.02+vec3(11.3,7.1,5.7); a*=0.5; }',
+    '  for(int i=0;i<2;i++){ f+=a*snoise(p); p=p*2.02+vec3(11.3,7.1,5.7); a*=0.5; }',
     '  return f;',
     '}',
     'float field(vec3 p, float t){',
@@ -269,7 +287,7 @@
     '  vec2 p=(vUv-0.5)*2.0;',
     '  float r=length(p);',
     '  float rings=0.0;',
-    '  for(int i=0;i<3;i++){',
+    '  for(int i=0;i<2;i++){',
     '    float ph=fract(uTime*0.5+float(i)*0.3333);',
     '    float rr=ph*1.25;',
     '    rings+=smoothstep(0.055,0.0,abs(r-rr))*(1.0-ph);',
@@ -344,6 +362,14 @@
   var coreMesh, shellA, shellB, glowPlane, ringPlane, points;
   var coreMat, shellAMat, shellBMat, glowMat, ringMat, pointMat;
   var clock, running = true, rafId = 0, disposed = false;
+var lastFrameMs = 0;
+// Performans olcumu: kare basina render maliyeti. Cok yuksekse (yazilim
+// render / zayif GPU) otomatik olarak 2D yedek motoruna gecilir.
+var perfCost = [];
+var perfDone = false;
+var switched2D = false;
+var resScale = 1;
+var lastRafMs = 0;
 
   var state = 'idle';
   var energy = 0;
@@ -364,15 +390,15 @@
   var tAccent = cAccent.clone();
   var tRim = cRim.clone();
 
-  var DENSITY = 900;
+  var DENSITY = 280;
   var DETAIL = 48;
 
   function init() {
     try {
       renderer = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: true,
-        alpha: true,
+        antialias: false,
+        alpha: false,
         powerPreference: 'high-performance'
       });
     } catch (e) {
@@ -394,8 +420,21 @@
       return false;
     }
 
-    renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Yazilim render (SwiftShader / llvmpipe) tespiti: bu durumda 3B
+    // cekirdek CPU'yu tamamen yer ve LLM yavaslar -> dogrudan 2D'ye gec.
+    try {
+      var gl = renderer.getContext();
+      var dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      var rs = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
+                   : (gl ? gl.getParameter(gl.RENDERER) : '');
+      if (/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(String(rs))) {
+        switchTo2D();
+        return true;
+      }
+    } catch (e3) { /* tespit yapilamazsa devam */ }
+
+    renderer.setClearColor(0x05070d, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1) * 0.55);
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
@@ -542,8 +581,18 @@
     var h = (parent ? parent.clientHeight : window.innerHeight) || 1;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, h, false);
+    // Zayif iGPU'da fragment shader maliyeti piksel sayisiyla olcekili
+    // dur. Cekirdegi DUSUK cozunurlukte cizip CSS ile buyutuyoruz:
+    // 1280x700 yerine ~560x310 piksel = ~5 kat daha az fragment isi.
+    // Orb yumuusak/parlak oldugu icin buyutme fark edilmiyor.
+    var MAX_W = 560, MAX_H = 340;
+    var scale = Math.min(1, MAX_W / w, MAX_H / h);
+    var rw = Math.max(200, Math.round(w * scale));
+    var rh = Math.max(140, Math.round(h * scale));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1) * resScale);
+    renderer.setSize(rw, rh, false);
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
   }
 
   function onVisibility() {
@@ -556,12 +605,59 @@
 
   function lerp(a, b, t) { return a + (b - a) * t; }
 
+  function switchTo2D() {
+    if (switched2D) return;
+    switched2D = true;
+    try { dispose(); } catch (e) { /* yoksay */ }
+    var old = document.getElementById('orb-canvas');
+    var nc = document.createElement('canvas');
+    nc.id = 'orb-canvas';
+    if (old && old.parentNode) old.parentNode.replaceChild(nc, old);
+    if (window.JarvisOrb2D && window.JarvisOrb2D.init(nc)) {
+      window.JarvisOrb2D.setState(state);
+    }
+  }
+
+  function measurePerf(cost) {
+    if (perfDone) return;
+    perfCost.push(cost);
+    if (perfCost.length < 20) return;
+    var sum = 0;
+    for (var i = 0; i < perfCost.length; i++) sum += perfCost[i];
+    var avg = sum / perfCost.length;
+    perfDone = true;
+    if (avg > 34) {
+      // Kare basina 26 ms'den pahali: 3B cekirdek bu makinede yazilim
+      // render'a dustugu icin 2D yedek motora gec (CPU'yu LLM'e birakir).
+      switchTo2D();
+    } else if (avg > 11) {
+      // Orta seviye: cozunurlugu dusur, boylece fragment isi azalir.
+      resScale = 0.7;
+      if (renderer) {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1) * resScale);
+        resize();
+      }
+    }
+  }
+
   function loop() {
     if (disposed) return;
     rafId = window.requestAnimationFrame(loop);
     if (!running) return;
 
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
     var dt = Math.min(clock.getDelta(), 0.05);
+
+    // Gercek kare araligi (compositor/GPU yuku olcumu)
+    if (lastRafMs) measurePerf(now - lastRafMs);
+    lastRafMs = now;
+
+    // FPS kapagi: zayif iGPU'da 60 fps cok pahali (her kare fragment shader).
+    // Konusurken 40, aksi halde 28 fps yeterli ve goruntu ayni kalir.
+    var fps = (state === 'speaking' || state === 'thinking' || state === 'listening') ? 26 : 16;
+    if (now - lastFrameMs < 1000 / fps) return;
+    lastFrameMs = now;
+
     var t = clock.elapsedTime;
 
     // Yumuşak parametre geçişleri
@@ -627,7 +723,9 @@
     orbGroup.rotation.y += dt * cur.rot * motionScale;
     orbGroup.rotation.x = Math.sin(t * 0.25) * 0.10 * motionScale;
 
+    var _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     renderer.render(scene, camera);
+    measurePerf(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0);
   }
 
   // =========================================================

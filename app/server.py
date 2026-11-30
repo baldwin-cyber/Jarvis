@@ -37,25 +37,21 @@ from memory import Memory
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 CONTEXT_TOKENS = int(os.environ.get("JARVIS_CTX", "16384"))
 RESERVED_TOKENS = 1600
+MAX_PROMPT_TOKENS = 900   # zayif CPU'da prompt degerlendirmesi pahali
 CHARS_PER_TOKEN = 3.4
 LLM_URL = os.environ.get("JARVIS_LLM_URL", "http://127.0.0.1:8080")
 
-SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce konusan, zeki, dogru ve ozgun bir yazilim asistani.
-Uzmanlik alanlarin: Python (Pygame), JavaScript (Three.js, Phaser), C#/Unity, web oyunlari,
-SQLite, otomasyon, sistem komutlari ve oyun gelistirme.
+SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce, kisa, zeki yazilim asistani.
+Uzmanlik: Python/Pygame, JavaScript/Three.js, C#/Unity, web oyunlari, SQLite, otomasyon.
 
 KURALLAR:
-1. Cevaplar Turkce, madde madde, uygulanabilir olsun. Kod isteniyorsa calisacak tam kod ver.
-2. Sistem komutu gerekiyorsa: once kisa bir Turkce aciklama yaz, sonra komutu TEK satirda
-   <CMD reason="kisa aciklama">komut buraya</CMD> bicimiyle ver.
-   Kendi kendine komut calistirma; kullanici her seferinde onay verecek.
-3. Dosya olusturmak/guncellemek gerekiyorsa: once kisa bir aciklama, sonra
-   <WRITE path="games/ornek/main.py">tam kaynak kod burada</WRITE>
-   Yalnizca proje (workspace) klasoru icinde yazabilirsin.
-4. Windows sistem dosyalarina (C:\\Windows, Program Files, System32, kayit defteri) ASLA dokunma.
-5. Silme komutlari kullanma; onlar guvenlik politikasiyla engellidir.
-6. Emin degilsen once sor. Kisa ve net ol, gereksiz uzatma.
-7. Etiketlerden once veya sonra Markdown kod blogu kullanma."""
+1. Cevaplar Turkce ve KISA (en fazla ~80 kelime). Kod isteniyorsa calisacak tam kod ver.
+2. Komut gerekiyorsa: once 1 cumle Turkce aciklama yaz, sonra tek satirda
+   <CMD reason="aciklama">komut</CMD> ver. Asla onaysiz calistirma.
+3. Dosya yazacaksan once aciklama, sonra <WRITE path="games/a.py">kod</WRITE>
+   yaz. Sadece proje (workspace) klasorune yazabilirsin.
+4. C:\\Windows, Program Files, System32 ve kayit defterine ASLA dokunma.
+5. Silme komutlari kullanma. Emin degilsen sor."""
 
 CMD_RE = re.compile(r'<CMD(?:\s+reason="([^"]*)")?\s*>(.*?)</CMD>', re.S)
 WRITE_RE = re.compile(r'<WRITE\s+path="([^"]+)"\s*>(.*?)</WRITE>', re.S)
@@ -68,6 +64,9 @@ CMD_OPEN_RE = re.compile(r'<CMD\b', re.I)
 CMD_CLOSE_RE = re.compile(r'</CMD>', re.I)
 WRITE_OPEN_RE = re.compile(r'<WRITE\b', re.I)
 WRITE_CLOSE_RE = re.compile(r'</WRITE>', re.I)
+# Etiket adinin yarisi: model "<CMD" etiketini "<", "CMD", " reason=..." gibi
+# parcalara bolup gonderebiliyor. Yarim etiket adi de tamponda tutulmali.
+PARTIAL_TAG_RE = re.compile(r'<(?:C(?:M(?:D)?)?|W(?:R(?:I(?:T(?:E)?)?)?)?)?$', re.I)
 FENCE_RE = re.compile(r'```')
 
 
@@ -151,6 +150,9 @@ class ControlParser:
                 if not WRITE_CLOSE_RE.search(tail):
                     return idx
                 break
+            # Yarim etiket adi ("<", "<C", "<CM", "<W" ...)
+            if PARTIAL_TAG_RE.match(tail):
+                return idx
             idx = self.buf.rfind("<", 0, idx)
         # Markdown kod blogu yarim kalmis olabilir
         if len(FENCE_RE.findall(self.buf)) % 2 == 1:
@@ -170,7 +172,7 @@ class ControlParser:
 class ChatReq(BaseModel):
     message: str
     temperature: float = 0.6
-    max_tokens: int = 900
+    max_tokens: int = 220
 
 
 async def warmup_llm() -> None:
@@ -259,31 +261,22 @@ async def model_display_name() -> str:
 def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     """Baglami hazirlar.
 
-    Onemli: Gemma 3 sablonu rollerin katı sira ile
-    user/assistant/user/assistant... olmasini zorunlu kilar.
-    Bu yuzden (1) tum sistem mesajlari TEK bir sistem mesajinda
-    birlestirilir, (2) ayni rolun arka arkaya gelmesi engellenir.
-    Ayrica gecmis icindeki ayni mesaj tekrarlari atilir.
+    HIZ NOTU (onemli): llama.cpp'nin KV onbellegi, yeni promptun onceki
+    promptun bir ONEKI olmasi durumunda calisir. Bu yuzden:
+      * Sistem promptu TEK ve sabit mesaj olarak basta durur.
+      * Degisken icerik (ozet + bellek notlari) EN SONDAl user mesajina
+        eklenir; boylece onbellek her turda buyur ve sadece yeni mesaj
+        yeniden degerlendirilir.
+      * Gecmis user/assistant siralamasi korunur (Gemma 3 sablonu bunu
+        zorunlu kilar).
     """
-    system_parts: List[str] = [SYSTEM_PROMPT]
+    msgs: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
 
-    summary = memory.latest_summary()
-    if summary:
-        system_parts.append("Onceki oturumun ozeti:\n" + summary[:1500])
-
-    try:
-        hits = memory.search(user_text, limit=3)
-    except Exception:
-        hits = []
-    if hits:
-        lines = []
-        for h in hits:
-            stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
-            lines.append(f"- [{stamp}] {h['content'][:260]}")
-        system_parts.append("Gecmisten ilgili notlar:\n" + "\n".join(lines))
-
-    budget = CONTEXT_TOKENS - RESERVED_TOKENS - sum(est_tokens(t) for t in system_parts)
-    recent = memory.recent_messages(limit=80)
+    budget = min(MAX_PROMPT_TOKENS, CONTEXT_TOKENS - RESERVED_TOKENS) - est_tokens(SYSTEM_PROMPT)
+    # Gecmis kisitli: zayif CPU'da uzun baglam her turde yeniden
+    # degerlendirilir (yavas). 5 tur yeterli, gerekirse bellek araması
+    # eski bilgileri geri getirir.
+    recent = memory.recent_messages(limit=10)
 
     kept: List[Dict[str, str]] = []
     used = 0
@@ -300,7 +293,6 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
         kept.append({"role": m.get("role", "user"), "content": content})
     kept.reverse()
 
-    msgs: List[Dict[str, str]] = [{"role": "system", "content": "\n\n".join(system_parts)}]
     last_role = "system"
     for m in kept:
         role = m["role"] if m["role"] in ("user", "assistant") else "user"
@@ -311,12 +303,31 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
             msgs.append({"role": role, "content": m["content"]})
             last_role = role
 
-    # Son mesaj 'user' olmali; degilse sondaki assistant atilir.
+    # Sondaki 'user' mesajini dusur: yerine kendi mesajimizi koyacagiz.
     while len(msgs) > 1 and msgs[-1]["role"] != "user":
         msgs.pop()
+    if len(msgs) > 1 and msgs[-1]["role"] == "user":
+        msgs.pop()
 
+    # Degisken baglam (ozet + bellek notlari) son user mesajinin icinde
+    ctx: List[str] = []
+    summary = memory.latest_summary()
+    if summary:
+        ctx.append("Onceki oturumun ozeti:\n" + summary[:1200])
+    try:
+        hits = memory.search(user_text, limit=3)
+    except Exception:
+        hits = []
+    if hits:
+        lines = []
+        for h in hits:
+            stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
+            lines.append(f"- [{stamp}] {h['content'][:260]}")
+        ctx.append("Gecmisten ilgili notlar:\n" + "\n".join(lines))
+
+    final = ("\n\n".join(ctx) + "\n\n" + user_text) if ctx else user_text
     METRICS["ctx_used"] = used
-    msgs.append({"role": "user", "content": user_text})
+    msgs.append({"role": "user", "content": final})
     return msgs
 
 
@@ -448,6 +459,12 @@ async def chat(req: ChatReq) -> StreamingResponse:
                             shown.append(item["text"])
                             yield sse({"type": "token", "text": item["text"]})
                     elif item["kind"] == "cmd":
+                        if not "".join(shown).strip():
+                            # Model bazen sadece etiketi uretir; ekranda
+                            # aciklama gorunmesi icin kisa bir on yuz metni.
+                            pre = "Asagidaki komutu onaylaman gerekiyor:\n"
+                            shown.append(pre)
+                            yield sse({"type": "token", "text": pre})
                         cid = "cmd_" + uuid.uuid4().hex[:8]
                         risk, why = safety.classify(item["command"])
                         reason = item.get("reason") or why
