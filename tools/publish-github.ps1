@@ -1,61 +1,45 @@
-$ErrorActionPreference = "Continue"
-$ErrorActionPreference = "Stop"
-$src  = "C:\Users\WantaBlack\Desktop\Jarvis"
-$dst  = "C:\Users\WantaBlack\Desktop\Jarvis-Kaynak"
-$tokFile = "C:\Users\WantaBlack\Desktop\github_token.txt"
-if (-not (Test-Path $tokFile)) { Write-Output "TOKEN YOK"; exit 1 }
-$token = (Get-Content $tokFile -Raw).Trim()
-Write-Output ("Token uzunlugu: " + $token.Length + " karakter")
+# Jarvis kaynak deposu -> GitHub yayin scripti (kanonik, tek kopya).
+#
+# Kullanim:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-github.ps1 -Message "commit mesaji"
+#
+# Yapar:
+#   1) Calisma agacini (Desktop\Jarvis) kaynak agacina (Desktop\Jarvis-Kaynak) senkronlar
+#   2) Degisiklikleri commit eder
+#   3) GitHub'a push eder
+#
+# ONCEKI SURUM: publish-github-2 ... publish-github-9 (9 adet tek kullanimlik kopya)
+# v1.9.2'de tek script ile birlestirildi.
+param(
+    [Parameter(Mandatory = $false)]
+    [string]$Message = "Jarvis: guncelleme"
+)
 
-Write-Output "=== GitHub kimligi ==="
+$ErrorActionPreference = 'Continue'
+$src      = 'C:\Users\WantaBlack\Desktop\Jarvis'
+$dst      = 'C:\Users\WantaBlack\Desktop\Jarvis-Kaynak'
+$tokFile  = 'C:\Users\WantaBlack\Desktop\github_token.txt'
+
+if (-not (Test-Path $tokFile)) { Write-Output 'HATA: github_token.txt bulunamadi'; exit 1 }
+$token = (Get-Content $tokFile -Raw).Trim()
 $headers = @{ Authorization = "Bearer $token"; Accept = "application/vnd.github+json"; "X-GitHub-Api-Version" = "2022-11-28" }
 $me = Invoke-RestMethod -Uri "https://api.github.com/user" -Headers $headers -TimeoutSec 45
-Write-Output ("  kullanici: " + $me.login)
+$remote = "https://github.com/" + $me.login + "/Jarvis.git"
+Write-Output ("GitHub kullanici: " + $me.login)
 
-Write-Output "=== Kaynak klasoru hazirlaniyor ==="
-New-Item -ItemType Directory -Force -Path $dst | Out-Null
-foreach ($item in @("app","scripts","tools","config","workspace","README.md","SISTEM-RAPORU.md","run-jarvis.cmd")) {
-  $p = Join-Path $src $item
-  if (Test-Path $p) { Copy-Item $p -Destination $dst -Recurse -Force }
-}
+Write-Output '=== 1) Senkron (calisma agaci -> kaynak agaci) ==='
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $src 'tools\sync-kaynak.ps1')
 
-Write-Output "=== .gitignore ==="
-$gi = @("
-models/
-runtime/
-logs/
-__pycache__/
-*.pyc
-*.exe
-*.dll
-app/data/
-workspace/games/
-*.zip
-")
-[System.IO.File]::WriteAllLines((Join-Path $dst ".gitignore"), $gi, [System.Text.Encoding]::UTF8)
-
-Write-Output "=== Repo kontrolu / olusturma ==="
-$repoName = "Jarvis"
-$exists = $false
-try { Invoke-RestMethod -Uri ("https://api.github.com/repos/" + $me.login + "/" + $repoName) -Headers $headers -TimeoutSec 30 | Out-Null; $exists = $true; Write-Output ("  repo zaten var: " + $repoName) } catch { $exists = $false }
-if (-not $exists) {
-  $body = @{ name=$repoName; description="Jarvis - yerel Yapay Zeka asistani: 3D orb, SQLite hafiza, onayli sistem komutlari, llama.cpp tabanli"; private=$false; auto_init=$false } | ConvertTo-Json
-  $repo = Invoke-RestMethod -Uri "https://api.github.com/user/repos" -Method Post -Headers $headers -Body $body -ContentType "application/json" -TimeoutSec 45
-  Write-Output ("  OLUSTURULDU: " + $repo.html_url + "  (public: " + (-not $repo.private) + ")")
-}
-
-Write-Output "=== Git push ==="
+Write-Output '=== 2) Commit + push ==='
 Push-Location $dst
-git init -q 2>&1 | Out-Null
-git config user.name "WantaBlack"
-git config user.email "wanta.black@users.noreply.github.com"
-git branch -M main
+if ((git remote 2>&1 | Out-String) -match 'origin') { git remote set-url origin $remote } else { git remote add origin $remote }
 git add -A
-git commit -q -m "Jarvis: yerel YZ asistani - 3D orb, SQLite hafiza, onayli komut motoru, llama.cpp altyapisi"
+git commit -q -m $Message 2>&1 | Out-Null
 $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($me.login + ":" + $token))
-$remote = "https://github.com/" + $me.login + "/" + $repoName + ".git"
-git remote remove origin 2>&1 | Out-Null
-git remote add origin $remote
-git -c "http.extraheader=Authorization: Basic $b64" push -u origin main 2>&1 | ForEach-Object { $_.ToString() }
+git -c "http.extraheader=Authorization: Basic $b64" push -u origin main 2>&1 | Select-Object -Last 3 | ForEach-Object { $_.ToString() }
 Pop-Location
-Write-Output "=== Bitti ==="
+
+Write-Output '=== 3) Durum ==='
+git -C $dst log --oneline | Select-Object -First 3
+$st = git -C $dst status --short
+if ($st) { Write-Output 'calisma agaci temiz DEGIL:'; $st } else { Write-Output 'calisma agaci temiz' }
