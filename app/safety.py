@@ -162,6 +162,35 @@ def run_command(command: str, timeout: int = TIMEOUT_SEC) -> Tuple[str, int]:
     return out or "(bos cikti)", proc.returncode
 
 
+def edit_file(rel_path: str, old_string: str, new_string: str) -> Tuple[bool, str]:
+    """Workspace icindeki bir dosyada metni degistirir.
+
+    Degistirilecek parca bulunamazsa hicbir sey yazilmaz (kismi yazim yok).
+    """
+    rel_path = (rel_path or "").strip().replace("/", os.sep)
+    target = os.path.join(WORKSPACE, rel_path)
+    if not path_allowed(target):
+        return False, f"Guvenlik: '{rel_path}' workspace disinda veya sistem yolunda. Engellendi."
+    if not old_string:
+        return False, "Degistirilecek metin bos."
+    try:
+        with open(target, "r", encoding="utf-8", errors="replace") as fh:
+            data = fh.read()
+    except Exception as exc:
+        return False, f"Okuma hatasi: {exc}"
+    if old_string not in data:
+        return False, (f"'{old_string[:60]}' metni dosyada bulunamadi; "
+                      "hicbir sey degistirilmedi.")
+    count = data.count(old_string)
+    data = data.replace(old_string, new_string)
+    try:
+        with open(target, "w", encoding="utf-8") as fh:
+            fh.write(data)
+    except Exception as exc:
+        return False, f"Yazma hatasi: {exc}"
+    return True, f"{target} ({count} degisiklik)"
+
+
 def write_file(rel_path: str, content: str) -> Tuple[bool, str]:
     """Workspace icine dosya yazar. Disarida veya sistem yolunda engellenir."""
     rel_path = (rel_path or "").strip().replace("/", os.sep)

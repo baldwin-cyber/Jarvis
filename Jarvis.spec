@@ -54,11 +54,15 @@ other_mods = [
     '_json', '_ctypes', '_socket', '_ssl', '_uuid', '_datetime',
     '_decimal', '_bisect', '_random', '_functools', '_operator',
     '_collections', '_heapq', '_sre', '_abc', '_ast', '_locale',
+    # gemini.py urllib kullaniyor (excluded oldugu icin elle eklenir)
+    'urllib.request', 'urllib.error', 'urllib.parse', 'http.client',
+    'email', 'email.parser', 'ssl', 'socket', 'base64', 'ipaddress',
 ]
 
 hidden = fastapi_mods + starlette_mods + uvicorn_mods + webview_mods + other_mods
 
-excluded = ['server', 'llm', 'memory', 'safety', 'tkinter', 'numpy', 'pandas',
+excluded = ['server', 'llm', 'memory', 'safety', 'gemini', 'worker',
+            'tkinter', 'numpy', 'pandas',
             'matplotlib', 'scipy', 'pytest', 'IPython', 'jupyter']
 
 a = Analysis(

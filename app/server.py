@@ -31,6 +31,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import safety
+import gemini
+import worker
 from llm import LlamaClient
 from memory import Memory
 
@@ -203,6 +205,7 @@ class ChatReq(BaseModel):
     message: str
     temperature: float = 0.6
     max_tokens: int = 220
+    mode: str = "auto"   # auto | local | worker (Gemini isci)
 
 
 async def warmup_llm() -> None:
@@ -474,6 +477,72 @@ async def get_pending() -> Dict[str, Any]:
     return {"items": list(pending.values())}
 
 
+async def _worker_stream(task: str):
+    """Gemini isci akisi: SSE olaylari uretir.
+
+    Yazma/derleme adimlari guvenlik kapisindan gecer; onay gelene kadar
+    akis bekler (isci adimi askida kalir).
+    """
+    jid = "job_" + uuid.uuid4().hex[:8]
+    job = worker.WorkerJob(jid, task)
+    worker.JOBS[jid] = job
+    t0 = time.time()
+    STATE["mode"] = "thinking"
+    parts: List[str] = []
+    try:
+        memory.add_message("user", task)
+    except Exception:
+        pass
+    try:
+        async for ev in worker.run_worker(task, job, pending, memory):
+            if ev.get("type") == "token":
+                parts.append(ev.get("text") or "")
+            yield sse(ev)
+    except Exception as exc:
+        yield sse({"type": "error", "message": "Isci hatasi: " + str(exc)})
+    finally:
+        worker.JOBS.pop(jid, None)
+    out = "".join(parts).strip()
+    try:
+        if out:
+            memory.add_message("assistant", out, tokens=est_tokens(out))
+    except Exception:
+        pass
+    elapsed = max(time.time() - t0, 0.001)
+    METRICS["last_ms"] = int(elapsed * 1000)
+    METRICS["tps"] = round(est_tokens(out) / elapsed, 2) if out else 0
+    yield sse({"type": "done", "message_id": 0, "tokens": est_tokens(out),
+               "tps": METRICS["tps"], "ms": METRICS["last_ms"], "worker": True})
+    STATE["mode"] = "idle"
+    yield sse({"type": "state", "mode": "idle", "worker": True})
+
+
+@app.post("/api/worker")
+async def worker_endpoint(req: ChatReq) -> StreamingResponse:
+    """Dogrudan Gemini iscine gorev gonderir (otomatik yonlendirme bypass)."""
+    async def gen():
+        task = (req.message or "").strip()
+        if not task:
+            yield sse({"type": "error", "message": "Bos gorev."})
+            yield sse({"type": "state", "mode": "idle"})
+            return
+        async for ev in _worker_stream(task):
+            yield ev
+
+    return StreamingResponse(gen(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache",
+                                      "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/gemini-status")
+async def gemini_status() -> Dict[str, Any]:
+    snap = gemini.POOL.snapshot()
+    snap["models"] = gemini.MODEL_CHAIN
+    snap["configured"] = snap["total"] > 0
+    snap["active_jobs"] = len(worker.JOBS)
+    return snap
+
+
 @app.post("/api/chat")
 async def chat(req: ChatReq) -> StreamingResponse:
     async def gen():
@@ -485,6 +554,16 @@ async def chat(req: ChatReq) -> StreamingResponse:
             yield sse({"type": "error", "message": "Bos mesaj."})
             yield sse({"type": "state", "mode": "idle"})
             return
+
+        # Otomatik yonlendirme: is gorevleri Gemini iscine gider.
+        mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
+        if mode == "worker" or (mode == "auto" and worker.is_work_task(user_msg)):
+            yield sse({"type": "worker", "phase": "start",
+                       "text": "Is gorevi -> Gemini isci devreye girdi."})
+            async for ev in _worker_stream(user_msg):
+                yield ev
+            return
+
         try:
             msgs = prepare_messages(user_msg)
         except Exception as exc:
@@ -580,6 +659,15 @@ async def chat(req: ChatReq) -> StreamingResponse:
                                       "X-Accel-Buffering": "no"})
 
 
+def _resolve_pending(item: Dict[str, Any], ok: bool, code: int, out: str) -> Dict[str, Any]:
+    """Onay sonucunu kaydeder ve bekleyen Gemini isci adimina teslim eder."""
+    pending.pop(item.get("id", ""), None)
+    jid = item.get("job_id")
+    if jid:
+        worker.resolve_job(jid, {"ok": ok, "exit_code": code, "output": out})
+    return {"ok": ok, "exit_code": code, "output": out}
+
+
 @app.post("/api/approve")
 async def approve(req: ApproveReq) -> Dict[str, Any]:
     item = pending.get(req.id)
@@ -587,26 +675,31 @@ async def approve(req: ApproveReq) -> Dict[str, Any]:
         return {"ok": False, "output": "Komut bulunamadi veya onay suresi doldu."}
     if item["risk"] == "blocked":
         memory.update_command(req.id, "blocked", item.get("why", ""), -1)
-        pending.pop(req.id, None)
-        return {"ok": False, "exit_code": -1,
-                "output": "Bu islem guvenlik politikasiyla engellendi; calistirilamaz. "
-                          + str(item.get("why", ""))}
+        return _resolve_pending(item, False, -1,
+                                "Bu islem guvenlik politikasiyla engellendi; calistirilamaz. "
+                                + str(item.get("why", "")))
     if not req.approved:
         memory.update_command(req.id, "denied", "Kullanici reddetti.", -1)
-        pending.pop(req.id, None)
-        return {"ok": True, "exit_code": 0, "output": "Kullanici reddetti; hicbir sey calistirilmadi."}
+        return _resolve_pending(item, True, 0,
+                                "Kullanici reddetti; hicbir sey calistirilmadi.")
 
     if item["kind"] == "write":
-        ok, res = safety.write_file(item["path"], item["content"])
+        ok, res = await asyncio.to_thread(safety.write_file, item["path"], item["content"])
         memory.update_command(req.id, "approved" if ok else "error", res, 0 if ok else -1)
-        pending.pop(req.id, None)
-        return {"ok": ok, "exit_code": 0 if ok else -1,
-                "output": (f"Dosya yazildi: {res}" if ok else res)}
+        return _resolve_pending(item, ok, 0 if ok else -1,
+                                (f"Dosya yazildi: {res}" if ok else res))
+
+    if item["kind"] == "edit":
+        ok, res = await asyncio.to_thread(safety.edit_file, item["path"],
+                                         item.get("old_string", ""),
+                                         item.get("new_string", ""))
+        memory.update_command(req.id, "approved" if ok else "error", res, 0 if ok else -1)
+        return _resolve_pending(item, ok, 0 if ok else -1,
+                                (f"Dosya duzenlendi: {res}" if ok else res))
 
     out, code = await asyncio.to_thread(safety.run_command, item["command"])
     memory.update_command(req.id, "approved", out, code)
-    pending.pop(req.id, None)
-    return {"ok": code == 0, "exit_code": code, "output": out}
+    return _resolve_pending(item, code == 0, code, out)
 
 
 @app.get("/api/command-log")

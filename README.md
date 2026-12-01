@@ -119,6 +119,61 @@ kalmali; exe yanindaki `app/` klasorunu **silme**.
 
 ---
 
+## Gemini İşçi (yapay zeka işçi)
+
+Jarvis iki katmanlı çalışır:
+
+| Katman | Ne yapar | Hız |
+|---|---|---|
+| **Yerel 1.5B** (Qwen2.5-1.5B) | Sohbet, soru-cevap, basit komut onerisi | ~4 sn ilk token |
+| **Gemini işçi** (10 anahtar) | Dosya yazma, duzenleme, derleme komutu, cok adimli kod isleri | ~5 sn tam gorev |
+
+Yerel model "bu bir iş görevi" derse (yaz / oluştur / düzenle / derle / çalıştır ...)
+istek otomatik olarak Gemini işçisine devredilir. Arayüzdeki **mod düğmesi**
+ile "Otomatik / Yerel / İşçi" arasında geçiş yapabilirsin.
+
+### Anahtar havuzu (10 anahtar, ~/Desktop/gemini.txt)
+
+Anahtarlar **repoya girmez**, masaüstündeki gemini.txt dosyasından okunur.
+AQ.Ab... formatında olup standart Gemini API endpoint'i ile çalışır.
+
+### Model uyumluluğu (10 anahtar üzerinde test edildi)
+
+| Model | Durum | Not |
+|---|---|---|
+| **gemini-3.6-flash** | 10/10 | Varsayilan, en guvenilir (~1 sn) |
+| gemini-3.5-flash | 10/10 | Yedek |
+| gemini-3.1-flash-lite | 10/10 | Yedek (en yavas) |
+| gemini-3-flash-preview | 10/10 | Yedek |
+| gemini-3.7-flash | arada 503 | Kapasite dolu; bekleme sonrasi calisiyor |
+| gemini-3.8-flash | surekli 503 | Yogun talep, kullanilamiyor |
+| gemini-4-hydrogen | 7/10 | Yavas (~10 sn) |
+| gemini-3.1-pro / 4-argon / 4-carbon / 4-neon / pro-latest | 429 | Kota yok (ucretsiz plan) |
+| gemini-2.5-flash / pro / flash-lite | 404 | Yeni kullaniciya kapali |
+
+### İşçi araçları
+
+| Araç | Onay | Açıklama |
+|---|---|---|
+| list_files | otomatik | Klasoru listeler |
+| read_file | otomatik | Dosya okur |
+| write_file | **kullanıcı** | Yeni dosya yazar |
+| edit_file | **kullanıcı** | Dosyada metin degistirir |
+| run_build | **kullanıcı** | Derleme/calistirma komutu |
+
+Her arac cagrisi **güvenlik kapisindan** gecer: risk siniflandirma -> onay kutusu
+-> sandbox. blocked olan hicbir sey calismaz. Isci, onay gelene kadar bekler
+ve sonucu alip adima devam eder.
+
+### Dayaniklilik
+
+* **429** (kota) -> sıradaki anahtara gec (25 sn cooldown)
+* **503 / 404** -> sıradaki modele gec (asili model 45 sn sonra birakilir)
+* Calisan model hatirlanir, tekrar asili modela dusulmez
+* 10 anahtar toplamda ~70 es zamanli istek kapasitesi verir
+
+---
+
 ## API
 
 | Metot | Yol | Aciklama |
@@ -134,6 +189,8 @@ kalmali; exe yanindaki `app/` klasorunu **silme**.
 | GET | `/api/fs/list?path=` | Klasor listesi (salt okunur) |
 | GET | `/api/fs/read?path=` | Dosya onizleme |
 | POST | `/api/fs/open` | Varsayilan programda ac |
+| POST | `/api/worker` | SSE akis — dogrudan Gemini iscine gorev |
+| GET | `/api/gemini-status` | Anahtar havuzu durumu, model zinciri |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
@@ -168,6 +225,8 @@ Jarvis/
 python tools\test-core.py      # guvenlik kurallari (silme/kayit/registry engelleri)
 python tools\test-parser.py    # komut etiketi ayristirma birim testi
 python tools\test-parser2.py   # genisletilmis ayristirma (satir ici komut, ic ice blok)
+python tools\test-worker.py    # Gemini isci: yazma/derleme + onay akisi
+python tools\test-router.py    # otomatik yonlendirme (auto/local/worker)
 python tools\bench-chat.py      # hiz olcumu (ilk token / toplam sure / tok-sn)
 python tools\test-api.py       # API uc noktalari
 python tools\test-command.py   # uctan uca komut -> onay -> calistirma
@@ -178,6 +237,7 @@ python tools\test-command.py   # uctan uca komut -> onay -> calistirma
 ## Lisans / Tesekkur
 
 - Model: [Qwen2.5-1.5B-Instruct](https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF) (Apache-2.0) - varsayilan
+- Isci modeli: [Gemini](https://ai.google.dev/gemini-api) (Google AI Studio, anahtar yerelde tutulur)
 - Alternatif model: [Gemma 3 4B it](https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF) (Google Gemma lisansi)
 - Motor: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT)
 - 3B: [three.js](https://threejs.org/) (MIT) - `app/static/vendor` icinde gomulu, CDN yok

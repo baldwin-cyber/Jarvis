@@ -45,6 +45,7 @@
     btnHistoryClose: $('btn-history-close'),
     btnFiles: $('btn-files'),
     btnOrb: $('btn-orb'),
+    btnMode: $('btn-mode'),
     filesDrawer: $('files-drawer'),
     filesRoots: $('fs-roots'),
     filesPath: $('fs-path'),
@@ -224,7 +225,7 @@
     return fetch(apiUrl('/api/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
-      body: JSON.stringify({ message: message })
+      body: JSON.stringify({ message: message, mode: workerMode })
     }).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       var ctype = resp.headers.get('Content-Type') || '';
@@ -721,6 +722,35 @@
   }
 
   // =========================================================
+  // Çalışma modu: auto (varsayilan) | local | worker
+  // =========================================================
+  var WORK_MODES = [
+    { id: 'auto', label: 'Otomatik', title: 'Mod: Otomatik — iş görevleri Gemini işçisine gider' },
+    { id: 'local', label: 'Yerel', title: 'Mod: Yerel — sadece yerel model (hızlı sohbet)' },
+    { id: 'worker', label: 'İşçi', title: 'Mod: İşçi — her istek Gemini işçisine gider' }
+  ];
+  var workerMode = 'auto';
+  try { workerMode = localStorage.getItem('jarvis.mode') || 'auto'; } catch (e) { /* yoksay */ }
+
+  function setWorkerMode(m) {
+    workerMode = m;
+    try { localStorage.setItem('jarvis.mode', m); } catch (e) { /* yoksay */ }
+    var d = WORK_MODES.filter(function (x) { return x.id === m; })[0] || WORK_MODES[0];
+    if (el.btnMode) {
+      el.btnMode.textContent = d.label;
+      el.btnMode.title = d.title;
+      el.btnMode.setAttribute('aria-label', d.title);
+      el.btnMode.setAttribute('data-mode', d.id);
+    }
+  }
+
+  function cycleWorkerMode() {
+    var i = 0;
+    for (var k = 0; k < WORK_MODES.length; k++) { if (WORK_MODES[k].id === workerMode) i = k; }
+    setWorkerMode(WORK_MODES[(i + 1) % WORK_MODES.length].id);
+  }
+
+  // =========================================================
   // Mesaj gönderme akışı
   // =========================================================
   var speechQueue = [];
@@ -760,6 +790,21 @@
 
           case 'token':
             buffer += (ev.text || '');
+            flush();
+            break;
+
+          case 'worker':
+            buffer += '\n\u26A1 ' + (ev.text || '') + '\n\n';
+            flush();
+            break;
+
+          case 'step':
+            buffer += '\n\u25B8 ' + (ev.text || '') + '\n';
+            flush();
+            break;
+
+          case 'step_result':
+            buffer += '   \u2192 ' + (ev.text || '') + '\n';
             flush();
             break;
 
@@ -1113,6 +1158,11 @@
     el.btnFiles.addEventListener('click', function () {
       toggleDrawer(el.filesDrawer, el.btnFiles);
     });
+    // Calisma modu (Otomatik / Yerel / Isci)
+    if (el.btnMode) {
+      el.btnMode.addEventListener('click', cycleWorkerMode);
+      setWorkerMode(workerMode);
+    }
     // 3B <-> 2D cekirdek degistirici
     if (el.btnOrb) {
       el.btnOrb.addEventListener('click', function () {

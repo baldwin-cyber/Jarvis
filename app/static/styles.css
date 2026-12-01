@@ -170,6 +170,25 @@ body {
 .status-actions { display: flex; align-items: center; gap: 8px; }
 
 /* ---------------- Butonlar ---------------- */
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: var(--glass);
+  color: var(--txt-dim);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.chip-btn:hover { color: var(--txt); }
+.chip-btn[data-mode="worker"] { color: #7dd3fc; border-color: rgba(125, 211, 252, 0.5); }
+.chip-btn[data-mode="local"] { color: #fbbf24; border-color: rgba(251, 191, 36, 0.45); }
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
