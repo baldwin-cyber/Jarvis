@@ -390,7 +390,7 @@ Veri seti: `data/agents/seed_dataset.jsonl` (260 elle etiketli ornek, %60 TR /
 ### Dogrulama
 
 ```powershell
-python tools\test-agents.py   # 148 kabul kriteri (alt ajan + dil + ceviri + egitim + API)
+python tools\test-agents.py   # 150 kabul kriteri (alt ajan + dil + ceviri + egitim + API)
 ```
 
 ---
@@ -436,7 +436,7 @@ python tools\test-api.py       # API uc noktalari
 python tools\test-command.py   # uctan uca komut -> onay -> calistirma
 python tools\test-phase1.py   # Faz 1 ozellikleri (10 kabul kriteri)
 python tools\test-phase2.py   # Faz 2 ozellikleri (14 kabul kriteri)
-python tools\test-agents.py   # Faz 3: alt ajanlar + dil katmani + egitim (148 kriter)
+python tools\test-agents.py   # Faz 3: alt ajanlar + dil katmani + egitim (150 kriter)
 python tools\train-agents.py  # Alt ajan siniflandiricisini yeniden egitir (0.7 sn)
 python tools\verify-db.py     # veritabani butunlugu (10 kabul kriteri)
 ```

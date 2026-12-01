@@ -706,7 +706,7 @@ rozeti** (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gor
 Faz 3'te iki dert ayni anda cozuldu: **sohbet metinleri komut gibi algilaniyordu**
 ve **model bozuk / Ingilizce cevap veriyordu**. Iki alt ajan, bir ceviri katmani ve
 egitilmis bir siniflandirici eklendi.
-Test: `python tools\test-agents.py` -> **148/148 kriter gecti**.
+Test: `python tools\test-agents.py` -> **150/150 kriter gecti**.
 
 ### Kok neden analizi
 
@@ -785,10 +785,12 @@ LLM agirlik guncellemesi **degil** — 2 cekirdekli bu makinede pratikte degil.
 
 | Kontrol | Sonuc |
 |---|---|
-| `tools\test-agents.py` | **148/148** kriter gecti |
+| `tools\test-agents.py` | **150/150** kriter gecti |
 | `tools\test-phase1.py` | 10/10 (regresyon) |
 | `tools\test-phase2.py` | 14/14 (regresyon) |
 | Dil tespiti | 26/26 dil (Latin, Kiril, Yunan, Arap, Farsi, Urdu, Ibran, Devanagari, Bengal, Tay, Han, Hangul, Kana) |
+| Gunluk Turkce cumleler | 21/21 dogru tespit (once 7/19 belirsiz kaliyordu) |
+| Capraz dil yanlis pozitif | 10/10 dogru (es/it/pt/nl/de/fr/en) |
 | Alt ajan dogrulugu | 24/24 ornek (12 sohbet + 12 gorev) |
 | Model dogrulugu | egitim %100, test %96.7, seed uzerinde %99.2 |
 | Tarayicida uctan uca | Turkce mesaj -> DIL=Turkce, TUR=Sohbet, **cevap Turkce ve bozulmadan** dondu |
