@@ -243,6 +243,21 @@ ve sonucu alip adima devam eder.
 | GET | `/api/daily-report` | Gunluk log analizi (hata siniflari) |
 | GET | `/api/export` | Gecmis raporunu md/html/csv olarak disa aktarir |
 | GET/POST | `/api/notifications` | Windows bildirimleri ac/kapa |
+| GET | `/api/profile` | Aktif enerji profili (pil / balanced / max) |
+| POST | `/api/profile` | Profil degistirir (baglam, orb, isci durumu) |
+| GET | `/api/versions` | Dosya surum gecmisi listesi |
+| GET | `/api/versions/diff` | Iki surum arasinda satirl bazli diff |
+| POST | `/api/versions/restore` | Surum geri alma (onay kapisi) |
+| GET | `/api/backup/list` | Workspace yedekleri |
+| POST | `/api/backup/workspace` | Workspace zip yedegi alir |
+| GET | `/api/templates` | Hazir proje sablonlari |
+| POST | `/api/templates/scaffold` | Sablondan proje iskeleti uretir |
+| POST | `/api/tests/run` | Test kosucusu baslatir (onay kapisi) |
+| GET | `/api/tests/result` | Son test kosusu sonucu |
+| GET | `/api/lint` | AST denetleyici (import / dongu / sozdizimi) |
+| GET | `/api/spellcheck` | Turkce yazim denetimi |
+| GET | `/api/scheduler` | Zamanlanmis gorevler |
+| POST | `/api/scheduler` | Zamanlanmis gorev ekler / kaldirir |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
@@ -271,6 +286,41 @@ python tools\test-phase1.py   # 10 kabul kriteri
 
 ---
 
+## Faz 2 ozellikleri (Uretkenlik)
+
+Faz 2, araclar paneline bes yeni sekme daha ekler ve **yazmadan once otomatik
+surum** alarak her dosya degisikligini geri alinabilir hale getirir.
+
+| # | Ozellik | Ne yapar | Uc |
+|---|---|---|---|
+| 4 | **Surum Gecmisi / Geri Alma** | Yazmadan once otomatik surum (`.versions/`), 20 surum limiti, iki surum arasinda diff, onayli geri alma | `GET /api/versions`, `GET /api/versions/diff`, `POST /api/versions/restore` |
+| 5 | **Otomatik Yedekleme** | `workspace/` klasorunu zip olarak `data/backups/` altina alir, 14 yedek tutar | `GET /api/backup/list`, `POST /api/backup/workspace` |
+| 12 | **Enerji Profilleri** | pil / balanced / max: baglam penceresi, orb modu ve isci durumu degisir | `GET/POST /api/profile` |
+| 14 | **Proje Sablonlari** | pygame-platformer, threejs-scene, fastapi-service, cli-tool sablonlari; `{{proje_adi}}` yer tutucusu ile iskelet uretir | `GET /api/templates`, `POST /api/templates/scaffold` |
+| 15 | **Yerel Test Kosucusu** | Proje testlerini calistirir (pytest yoksa unittest), ciktiyi toplar; calistirma onay kapisindan gecer | `POST /api/tests/run`, `GET /api/tests/result` |
+| 16 | **Bagimlilik/Import Denetleyici** | AST tabanli: kullanilmayan, eksik, dongusel ve yinelenen import + sozdizimi hatasi | `GET /api/lint` |
+| 18 | **Turkce Yazim Denetimi** | Yaygin yazim hatalarini bulur, dogru yazimi onerir | `GET /api/spellcheck` |
+| 22 | **Hafif Gorev Zamanlayici** | Yedekleme / gunluk rapor / disk logu / surum temizleme gibi 4 guvenli aksiyonu zamanlar (30 sn dongusu) | `GET /api/scheduler`, `POST /api/scheduler` |
+
+### Enerji profilleri
+
+| Profil | Baglam | Orb | Isci |
+|---|---|---|---|
+| `pil` | 4096 | kapali | bekletilir (yerel modele duser) |
+| `balanced` | 16384 | 2D | aktif |
+| `max` | 16384 | 3D | aktif |
+
+> Profil degisikligi uygulama tarafinda aninda etkilidir. llama-server sunucu
+> tarafi baglami sabit 16384 de kalir; degistirmek icin motor yeniden baslatilmalidir.
+
+### Faz 2 testi
+
+```powershell
+python tools\test-phase2.py   # 14 kabul kriteri
+```
+
+---
+
 ## Klasor yapisi
 
 ```
@@ -280,7 +330,8 @@ Jarvis/
     llm.py         llama-server istemcisi, rol normalizasyonu
     memory.py      SQLite (WAL + FTS5)
     safety.py      risk siniflandirma, yol korumasi, sandbox
-    static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css)
+    static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css, phase1.css, phase2.css)
+  templates/      proje sablonlari (pygame-platformer, threejs-scene, fastapi-service, cli-tool)
   assets/          logo + ikon
   config/          config.json
   data/            kanonik veritabani (jarvis.db) + backup/
@@ -306,6 +357,9 @@ python tools\test-router.py    # otomatik yonlendirme (auto/local/worker)
 python tools\bench-chat.py      # hiz olcumu (ilk token / toplam sure / tok-sn)
 python tools\test-api.py       # API uc noktalari
 python tools\test-command.py   # uctan uca komut -> onay -> calistirma
+python tools\test-phase1.py   # Faz 1 ozellikleri (10 kabul kriteri)
+python tools\test-phase2.py   # Faz 2 ozellikleri (14 kabul kriteri)
+python tools\verify-db.py     # veritabani butunlugu (10 kabul kriteri)
 ```
 
 ---

@@ -7,6 +7,7 @@
   <title>Jarvis — Yerel Yapay Zeka Asistanı</title>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="phase1.css" />
+  <link rel="stylesheet" href="phase2.css" />
   <!-- three.js yerel olarak sunulur; çalışma anında hiçbir CDN isteği yapılmaz -->
   <script defer src="vendor/three.min.js"></script>
   <script defer src="orb2d.js"></script>
@@ -69,6 +70,8 @@
         </span>
 
         <button type="button" class="chip-btn" id="btn-mode" data-mode="auto" title="Mod: Otomatik — iş görevleri Gemini işçisine gider">Otomatik</button>
+
+        <button type="button" class="chip-btn" id="btn-profile" title="Enerji profili: Dengeli">Dengeli</button>
 
         <button type="button" class="icon-btn" id="btn-mic" aria-label="Mikrofonu aç" aria-pressed="false" title="Mikrofonu aç">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M18 11a6 6 0 0 1-12 0"/><path d="M12 17v4"/><path d="M8.5 21h7"/></svg>
@@ -198,6 +201,10 @@
         </div>
         <div class="fs-list" id="fs-list" role="list"></div>
         <div class="fs-preview" id="fs-preview" hidden></div>
+        <div class="fs-versions" id="fs-versions">
+          <button type="button" class="ghost-btn small" id="btn-versions" title="Seçili dosyanın sürüm geçmişini göster">Sürümler</button>
+          <div class="ver-list" id="ver-list" hidden></div>
+        </div>
       </div>
       <footer class="drawer-foot fs-foot">
         <span class="fs-note">Salt okunur · Windows sistem klasörleri korumalı</span>
@@ -220,6 +227,11 @@
         <button type="button" class="tool-tab" data-tab="diff" role="tab" aria-selected="false">Diff</button>
         <button type="button" class="tool-tab" data-tab="daily" role="tab" aria-selected="false">Günlük</button>
         <button type="button" class="tool-tab" data-tab="export" role="tab" aria-selected="false">Dışa Aktar</button>
+        <button type="button" class="tool-tab" data-tab="templates" role="tab" aria-selected="false">Sablonlar</button>
+        <button type="button" class="tool-tab" data-tab="tests" role="tab" aria-selected="false">Test</button>
+        <button type="button" class="tool-tab" data-tab="lint" role="tab" aria-selected="false">Denetleyici</button>
+        <button type="button" class="tool-tab" data-tab="spell" role="tab" aria-selected="false">Yazim</button>
+        <button type="button" class="tool-tab" data-tab="schedule" role="tab" aria-selected="false">Zamanlayici</button>
       </div>
       <div class="drawer-body">
 
@@ -281,6 +293,69 @@
             <button type="button" class="ghost-btn small" id="btn-export">Dışa Aktar</button>
           </div>
           <div class="export-result" id="export-result"></div>
+        </section>
+
+        <!-- Faz 2: sablonlar -->
+        <section class="tool-pane" data-pane="templates" hidden>
+          <div class="tool-row">
+            <button type="button" class="ghost-btn small" id="btn-templates-refresh">Yenile</button>
+            <span class="tool-note" id="tmpl-note"></span>
+          </div>
+          <div class="tool-row">
+            <input type="text" id="tmpl-name" class="field" placeholder="Proje adı (örn. BenimOyunum)" autocomplete="off" />
+            <input type="text" id="tmpl-folder" class="field" placeholder="Klasör adı (örn. benim-oyunum)" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-tmpl-scaffold">Şablonu Kur</button>
+          </div>
+          <div class="tmpl-list" id="tmpl-list"></div>
+        </section>
+
+        <!-- Faz 2: testler -->
+        <section class="tool-pane" data-pane="tests" hidden>
+          <div class="tool-row">
+            <input type="text" id="test-path" class="field" placeholder="Test klasörü (varsayılan: .)" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-tests-run">Testleri Çalıştır</button>
+            <span class="tool-note" id="test-note"></span>
+          </div>
+          <div class="test-summary" id="test-summary"></div>
+          <div class="test-out" id="test-output"></div>
+        </section>
+
+        <!-- Faz 2: kod denetleyici -->
+        <section class="tool-pane" data-pane="lint" hidden>
+          <div class="tool-row">
+            <input type="text" id="lint-path" class="field" placeholder="Taranacak klasör (varsayılan: .)" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-lint-run">Denetle</button>
+            <span class="tool-note" id="lint-note"></span>
+          </div>
+          <div class="lint-list" id="lint-list"></div>
+        </section>
+
+        <!-- Faz 2: yazim denetimi -->
+        <section class="tool-pane" data-pane="spell" hidden>
+          <div class="tool-row">
+            <textarea id="spell-text" class="field field-sm" rows="3" placeholder="Denetlenecek metni yaz…"></textarea>
+            <button type="button" class="ghost-btn small" id="btn-spell-check">Yazım Denetle</button>
+            <span class="tool-note" id="spell-note"></span>
+          </div>
+          <div class="spell-list" id="spell-list"></div>
+        </section>
+
+        <!-- Faz 2: zamanlayici -->
+        <section class="tool-pane" data-pane="schedule" hidden>
+          <div class="tool-row">
+            <input type="text" id="sched-name" class="field" placeholder="Görev adı (örn. Yedekleme)" autocomplete="off" />
+            <input type="number" id="sched-interval" class="field field-sm" min="1" step="1" value="360" title="Aralık (dakika)" />
+            <select id="sched-action" class="field field-sm">
+              <option value="backup_workspace">Çalışma alanı yedeği</option>
+              <option value="daily_report">Günlük rapor</option>
+              <option value="log_disk">Disk logu</option>
+              <option value="cleanup_versions">Sürüm temizliği</option>
+            </select>
+            <input type="text" id="sched-args" class="field" placeholder="Ek argümanlar (opsiyonel)" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-sched-add">Görev Ekle</button>
+            <button type="button" class="ghost-btn small" id="btn-sched-refresh">Yenile</button>
+          </div>
+          <div class="sched-list" id="sched-list"></div>
         </section>
 
       </div>

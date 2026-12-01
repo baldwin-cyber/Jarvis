@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
+import time
 from typing import Dict, Tuple
 
 def _workspace_dir() -> str:
@@ -188,6 +190,7 @@ def edit_file(rel_path: str, old_string: str, new_string: str) -> Tuple[bool, st
         return False, f"Guvenlik: '{rel_path}' workspace disinda veya sistem yolunda. Engellendi."
     if not old_string:
         return False, "Degistirilecek metin bos."
+    _snapshot(rel_path)
     try:
         with open(target, "r", encoding="utf-8", errors="replace") as fh:
             data = fh.read()
@@ -206,12 +209,32 @@ def edit_file(rel_path: str, old_string: str, new_string: str) -> Tuple[bool, st
     return True, f"{target} ({count} degisiklik)"
 
 
+VERSIONS_ROOT = os.path.join(WORKSPACE, ".versions")
+
+
+def _snapshot(rel_path: str) -> str:
+    """Yazmadan once mevcut hali surum klasorune kopyalar (geri alma icin)."""
+    rel_path = (rel_path or "").strip().replace("/", os.sep)
+    target = os.path.join(WORKSPACE, rel_path)
+    if not path_allowed(target) or not os.path.isfile(target):
+        return ""
+    try:
+        d = os.path.join(VERSIONS_ROOT, rel_path)
+        os.makedirs(d, exist_ok=True)
+        vid = time.strftime("%Y%m%d-%H%M%S") + "-%06d" % (int(time.time() * 1000) % 1000000)
+        shutil.copy2(target, os.path.join(d, vid))
+        return vid
+    except Exception:
+        return ""
+
+
 def write_file(rel_path: str, content: str) -> Tuple[bool, str]:
     """Workspace icine dosya yazar. Disarida veya sistem yolunda engellenir."""
     rel_path = (rel_path or "").strip().replace("/", os.sep)
     target = os.path.join(WORKSPACE, rel_path)
     if not path_allowed(target):
         return False, f"Guvenlik: '{rel_path}' workspace disinda veya sistem yolunda. Engellendi."
+    _snapshot(rel_path)
     try:
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8") as fh:

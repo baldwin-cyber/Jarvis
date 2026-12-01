@@ -1,0 +1,143 @@
+/* =========================================================
+   Jarvis - Faz 2 arayuz stilleri
+   Sablonlar, testler, kod denetleyici, yazim denetimi,
+   zamanlayici, enerji profili, surum gecmisi
+   ========================================================= */
+
+/* --- Sablonlar --- */
+.tmpl-list { display: flex; flex-direction: column; gap: 6px; }
+
+.tmpl-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 10px;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.tmpl-item:hover { border-color: var(--stroke-strong); background: var(--glass-strong); }
+.tmpl-item.active {
+  border-color: color-mix(in srgb, var(--mode) 50%, transparent);
+  background: var(--mode-soft);
+}
+.tmpl-name { font-size: 12.5px; color: var(--txt); }
+.tmpl-desc { font-size: 11.5px; color: var(--txt-dim); }
+.tmpl-files {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--txt-faint); word-break: break-all;
+}
+
+/* --- Testler --- */
+.test-summary { display: flex; flex-direction: column; gap: 4px; }
+.test-sum-line {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline;
+  padding: 6px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  font-size: 11.5px;
+}
+.test-sum-pass { color: var(--safe); font-family: var(--mono); }
+.test-sum-fail { color: var(--blocked); font-family: var(--mono); }
+.test-sum-err { color: var(--warn); font-family: var(--mono); }
+.test-sum-text { color: var(--txt-dim); }
+
+.test-out {
+  font-family: var(--mono); font-size: 11.5px;
+  color: var(--txt-dim);
+  white-space: pre-wrap; word-break: break-word;
+  max-height: 46vh; overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+}
+
+/* --- Kod denetleyici --- */
+.lint-list { display: flex; flex-direction: column; gap: 4px; }
+
+.lint-row {
+  display: grid; grid-template-columns: 128px 170px 1fr;
+  gap: 8px; align-items: baseline;
+  padding: 4px 6px;
+  border-radius: 6px; background: var(--glass);
+  font-size: 11.5px;
+}
+.lint-kind {
+  font-family: var(--mono); font-size: 10.5px;
+  color: var(--txt-faint);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lint-kind[data-kind="unused_import"] { color: var(--warn); }
+.lint-kind[data-kind="missing_import"] { color: var(--blocked); }
+.lint-kind[data-kind="circular_import"] { color: var(--blocked); }
+.lint-kind[data-kind="duplicate_import"] { color: var(--accent); }
+.lint-file {
+  font-family: var(--mono); font-size: 10.5px;
+  color: var(--accent);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lint-msg { color: var(--txt-dim); word-break: break-word; }
+
+/* --- Yazim denetimi --- */
+.spell-list { display: flex; flex-direction: column; gap: 4px; }
+
+.spell-item {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 4px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  font-size: 11.5px;
+}
+.spell-word { font-family: var(--mono); color: var(--blocked); }
+.spell-fix { font-family: var(--mono); color: var(--safe); }
+.spell-kind { font-size: 10.5px; color: var(--txt-faint); margin-left: auto; }
+
+/* --- Zamanlayici --- */
+.sched-list { display: flex; flex-direction: column; gap: 6px; }
+
+.sched-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+}
+.sched-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sched-name { font-size: 12.5px; color: var(--txt); }
+.sched-meta { font-size: 10.5px; color: var(--txt-faint); }
+.sched-on {
+  font-size: 10.5px; color: var(--txt-faint);
+  border: 1px solid var(--stroke);
+  border-radius: 999px; padding: 2px 9px;
+}
+.sched-on.on { color: var(--safe); border-color: rgba(61, 220, 132, 0.4); }
+.sched-on.off { color: var(--warn); border-color: rgba(255, 200, 87, 0.4); }
+
+/* --- Surum gecmisi --- */
+.fs-versions {
+  display: flex; flex-direction: column; gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--stroke);
+}
+.ver-list { display: flex; flex-direction: column; gap: 4px; }
+
+.ver-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  font-size: 11.5px;
+}
+.ver-id {
+  font-family: var(--mono); font-size: 10.5px;
+  color: var(--accent);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ver-meta { flex: 1; color: var(--txt-faint); font-size: 10.5px; }
+.ver-count { font-size: 10.5px; color: var(--txt-faint); }
+
+/* --- Enerji profili --- */
+#btn-profile { color: var(--accent); border-color: rgba(79, 214, 255, 0.35); }

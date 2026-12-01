@@ -527,9 +527,11 @@ Profil degisimi arayuze bir olay yayar, indirme seridi aninda guncellenir. Zaten
 
 ## 5. Fazlama Yol Haritasi
 
-> **DURUM (01.12.2026):** Faz 1'deki 8 ozelligin tamami uygulandi ve dogrulandi.
-> Test: `python tools\test-phase1.py` -> **10/10 kriter gecti**.
-> Yeni dosya: `app/features.py`; yeni arayuz: ust cubuktaki **Araclar** paneli (6 sekme).
+> **DURUM (01.12.2026):** Faz 1 ve Faz 2 tamamlandi.
+> Faz 1: 8 ozellik -> `python tools\test-phase1.py` -> **10/10 kriter gecti**.
+> Faz 2: 8 ozellik -> `python tools\test-phase2.py` -> **14/14 kriter gecti**.
+> Yeni dosyalar: `app/features.py`, `app/features2.py`; arayuz: ust cubuktaki
+> **Araclar** paneli (6 -> 11 sekme).
 
 ### Faz 1 - Hizli kazanc (dusuk risk, 1-2 gun)
 
@@ -643,9 +645,63 @@ python tools\verify-db.py
 
 ---
 
-## 8. Sonraki Adim
 
-Bu rapor okunduktan sonra gelistirme **Faz 1** ile baslamasi onerilir: Birlesik Gecmis (1), Yerel Kod Arama (2), Konu Bazli Oturum (3) ve Bildirimler (10) - dort ozelligin tamami mevcut altyapiye dayanir, yeni bagimlilik gerektirmez ve en yuksek kullanim degeri bu gruptadir.
+## 8. Faz 2 Uygulama Notlari (01.12.2026)
+
+Faz 2'deki 8 ozelligin tamami kodlandi ve dogrulandi.
+Test: `python tools\test-phase2.py` -> **14/14 kriter gecti**.
+
+### Yeni ve degisen dosyalar
+
+| Dosya | Icerik |
+|---|---|
+| `app/features2.py` | 8 ozelligin motoru (33 fonksiyon, 33 KB) |
+| `app/safety.py` | `VERSIONS_ROOT` + `_snapshot()` -> yazmadan once otomatik surum |
+| `app/server.py` | 14 yeni uc, `ACTIVE_PROFILE` / `ACTIVE_CTX`, `_scheduler_loop` (30 sn) |
+| `templates/` | 4 sablon: pygame-platformer, threejs-scene, fastapi-service, cli-tool |
+| `app/static/phase2.css` | Faz 2 panel stilleri |
+| `tools/test-phase2.py` | 14 kabul kriteri |
+
+### Ozellik ozeti ve uygulama notlari
+
+| # | Ozellik | Uygulama notu |
+|---|---|---|
+| 4 | Surum gecmisi + geri alma | `workspace/.versions/<rel>/<zaman>`, en fazla 20 surum; geri alma onay kapisindan gecer; geri alinacak dosya once yine surumlenir (geri alma, geri alinabilir) |
+| 5 | Workspace yedekleme | `data/backups/workspace-<ts>.zip`, en fazla 14 yedek |
+| 12 | Enerji profilleri | pil (ctx 4096, orb kapali, isci bekletilir) / balanced (16384, 2D, isci aktif) / max (16384, 3D, isci aktif) |
+| 14 | Proje sablonlari | `{{proje_adi}}` ve `{{proje_slug}}` yer tutuculari; iskelet workspace icine yazilir |
+| 15 | Yerel test kosucusu | pytest yoksa unittest; `kind="test"` onay akisi; sonuc `/api/tests/result` uzerinden |
+| 16 | Bagimlilik/import denetleyici | AST: unused_import, missing_import, circular_import, duplicate_import, syntax_error |
+| 18 | Turkce yazim denetimi | COMMON_ERRORS + sozluk + Levenshtein mesafe 1; belirsiz kelimeler sessizce gecer (yanlis pozitif yok) |
+| 22 | Hafif gorev zamanlayici | 4 guvenli aksiyon (yedekleme, gunluk rapor, disk logu, surum temizleme); ayarlar tablosunda `schedule.<id>` JSON |
+
+### Arayuz degisikligi
+
+Araclar paneli 6 sekmeden 11'e cikti: Konu Seridi, Oturumlar, Kod Arama, Diff, Gunluk,
+Disa Aktar, Sablonlar, Test, Denetleyici, Yazim, Zamanlayici. Ust cubuga **profil
+rozeti** (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gorunur.
+
+### Dogrulama
+
+| Kontrol | Sonuc |
+|---|---|
+| `tools\test-phase2.py` | 14/14 kriter gecti |
+| Yazmadan once otomatik surum | dogrulandi |
+| Geri alma onay akisi | `res_...` onayi ile icerik eski haline dondu |
+| Test kosucusu onay akisi | onay -> calistirma -> sonuc |
+| Profil `/api/state` icinde | dogrulandi |
+| `../kacis` yolu reddi | dogrulandi |
+| `app/features2.py` derleme | `py_compile` temiz |
+
+---
+
+## 9. Sonraki Adim
+
+Faz 1 ve Faz 2 tamamlandi. Sirada **Faz 3 - Derinlestirme** var:
+Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),
+Docstring / Yorum Uretici (17), Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20).
+Detayli liste icin bolum 5'e bakin.
+
 
 ---
 

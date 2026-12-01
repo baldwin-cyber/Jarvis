@@ -201,6 +201,7 @@
       if (el.metaModel) el.metaModel.textContent = state.model;
       if (el.metaCtx) el.metaCtx.textContent = fmtCtx(state.context);
       if (s.mode && MODE_LABELS[s.mode]) applyMode(s.mode, false);
+      if (s.profile) applyProfileState(s);
       setConn(true);
       return s;
     }).catch(function () {
@@ -1233,6 +1234,27 @@
     $('btn-export').addEventListener('click', runExport);
     $('btn-notify').addEventListener('click', toggleNotify);
 
+    // --- Faz 2: araclar paneli, profil ve surum gecmisi ---
+    $('btn-templates-refresh').addEventListener('click', loadTemplates);
+    $('btn-tmpl-scaffold').addEventListener('click', function () {
+      var id = templatesSel;
+      if (!id && templatesCache.length) id = templatesCache[0].id;
+      if (!id) { toast('Once sablon secin'); return; }
+      scaffoldTemplate({ id: id });
+    });
+    $('btn-tests-run').addEventListener('click', runTests);
+    $('btn-lint-run').addEventListener('click', runLint);
+    $('btn-spell-check').addEventListener('click', runSpell);
+    $('btn-sched-add').addEventListener('click', addSchedule);
+    $('btn-sched-refresh').addEventListener('click', loadSchedule);
+    if ($('btn-profile')) $('btn-profile').addEventListener('click', cycleProfile);
+    $('btn-versions').addEventListener('click', function () {
+      if (!fsState.selected) { toast('Once bir dosya secin'); return; }
+      var box = $('ver-list');
+      if (box && !box.hidden) { box.hidden = true; return; }
+      loadVersions(fsState.selected);
+    });
+
     // Bellek arama (debounce)
     var memTimer = 0;
     el.memorySearch.addEventListener('input', function () {
@@ -1331,6 +1353,11 @@
     else if (name === 'sessions') loadSessions();
     else if (name === 'search') loadCodeRoots();
     else if (name === 'daily') loadDaily();
+    else if (name === 'templates') loadTemplates();
+    else if (name === 'tests') runTests();
+    else if (name === 'lint') runLint();
+    else if (name === 'spell') runSpell();
+    else if (name === 'schedule') loadSchedule();
   }
 
   // --- Konu seridi (ozellik 1) ---
@@ -1740,6 +1767,545 @@
 
   // ===== FAZ1-BOLUM-2 =====
 
+  // ===== FAZ2-BOLUM =====
+  // Sablonlar, testler, kod denetleyici, yazim denetimi,
+  // zamanlayici, enerji profili ve surum gecmisi
+
+  var PROFILE_DEFAULTS = [
+    { id: 'pil', label: 'Pil' },
+    { id: 'balanced', label: 'Dengeli' },
+    { id: 'max', label: 'Maksimum' }
+  ];
+
+  var profileState = {
+    profile: 'balanced',
+    ctx: 0,
+    options: [],
+    orb: 'off',
+    worker: 'active'
+  };
+
+  function profileLabel(id) {
+    for (var i = 0; i < PROFILE_DEFAULTS.length; i++) {
+      if (PROFILE_DEFAULTS[i].id === id) return PROFILE_DEFAULTS[i].label;
+    }
+    return id || '-';
+  }
+
+  function updateProfileButton() {
+    var b = $('btn-profile');
+    if (!b) return;
+    var label = profileLabel(profileState.profile);
+    for (var i = 0; i < profileState.options.length; i++) {
+      if (profileState.options[i].id === profileState.profile && profileState.options[i].label) {
+        label = profileState.options[i].label;
+      }
+    }
+    b.textContent = label;
+    b.title = 'Enerji profili: ' + label +
+      (profileState.ctx ? ' (' + fmtCtx(profileState.ctx) + ' baglam)' : '');
+  }
+
+  function applyProfileState(d) {
+    if (!d) return;
+    if (d.profile) profileState.profile = d.profile;
+    if (d.ctx != null) profileState.ctx = d.ctx;
+    if (d.options && d.options.length) profileState.options = d.options;
+    if (d.orb) {
+      profileState.orb = d.orb;
+      try { localStorage.setItem('jarvis.orb', d.orb); } catch (e) { /* yoksay */ }
+    }
+    if (d.worker) profileState.worker = d.worker;
+    updateProfileButton();
+  }
+
+  // GET /api/profile
+  function loadProfile() {
+    return apiGet('/api/profile').then(function (d) {
+      applyProfileState(d);
+      return d;
+    }).catch(function () { return null; });
+  }
+
+  // POST /api/profile
+  function applyProfile(id) {
+    return apiPost('/api/profile', { profile: id }).then(function (d) {
+      applyProfileState(d);
+      toast('Enerji profili: ' + profileLabel(profileState.profile));
+      return d;
+    }).catch(function (e) {
+      toast('Profil degistirilemedi: ' + e.message);
+    });
+  }
+
+  function cycleProfile() {
+    var ids = [];
+    for (var i = 0; i < profileState.options.length; i++) ids.push(profileState.options[i].id);
+    if (!ids.length) {
+      for (var k = 0; k < PROFILE_DEFAULTS.length; k++) ids.push(PROFILE_DEFAULTS[k].id);
+    }
+    var idx = 0;
+    for (var m = 0; m < ids.length; m++) { if (ids[m] === profileState.profile) idx = m; }
+    applyProfile(ids[(idx + 1) % ids.length]);
+  }
+
+  // --- Sablonlar ---
+  var templatesCache = [];
+  var templatesSel = '';
+
+  function loadTemplates() {
+    var list = $('tmpl-list');
+    if (!list) return Promise.resolve();
+    $('tmpl-note').textContent = 'Yukleniyor...';
+    return apiGet('/api/templates').then(function (d) {
+      templatesCache = (d && d.items) || [];
+      $('tmpl-note').textContent = templatesCache.length + ' sablon bulundu';
+      renderTemplates(templatesCache);
+    }).catch(function (e) {
+      $('tmpl-note').textContent = 'Sablonlar okunamadi: ' + e.message;
+      renderTemplates([]);
+    });
+  }
+
+  function renderTemplates(items) {
+    var list = $('tmpl-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Sablon bulunamadi.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (t) {
+      var item = document.createElement('div');
+      item.className = 'tmpl-item';
+      item.setAttribute('data-template', t.id || '');
+
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var name = document.createElement('span');
+      name.className = 'tmpl-name';
+      name.textContent = t.name || t.id;
+      var id = document.createElement('span');
+      id.className = 'item-time';
+      id.textContent = t.id;
+      head.appendChild(name);
+      head.appendChild(id);
+
+      var desc = document.createElement('div');
+      desc.className = 'tmpl-desc';
+      desc.textContent = t.desc || '';
+
+      var files = document.createElement('div');
+      files.className = 'tmpl-files';
+      files.textContent = (t.files || []).join(', ');
+
+      var use = document.createElement('button');
+      use.type = 'button';
+      use.className = 'ghost-btn small';
+      use.textContent = 'Kur';
+      use.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        scaffoldTemplate(t);
+      });
+
+      item.addEventListener('click', function () { selectTemplate(t.id); });
+
+      item.appendChild(head);
+      item.appendChild(desc);
+      item.appendChild(files);
+      item.appendChild(use);
+      list.appendChild(item);
+    });
+    selectTemplate(templatesSel);
+  }
+
+  function selectTemplate(id) {
+    templatesSel = id || '';
+    var items = document.querySelectorAll('#tmpl-list .tmpl-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('active', items[i].getAttribute('data-template') === templatesSel);
+    }
+  }
+
+  // POST /api/templates/scaffold
+  function scaffoldTemplate(t) {
+    var tmpl = t && t.id ? t.id : '';
+    if (!tmpl) { toast('Sablon secilmedi'); return Promise.resolve(); }
+    var name = ($('tmpl-name') ? $('tmpl-name').value : '').trim() || tmpl;
+    var folder = ($('tmpl-folder') ? $('tmpl-folder').value : '').trim() || tmpl;
+    return apiPost('/api/templates/scaffold', {
+      template: tmpl,
+      name: name,
+      folder: folder
+    }).then(function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'Sablon kurulamadi'); return r; }
+      $('tmpl-note').textContent = 'Kuruldu: ' + (r.path || folder);
+      toast('Sablon kuruldu: ' + (r.path || folder));
+      return r;
+    }).catch(function (e) {
+      toast('Sablon kurulamadi: ' + e.message);
+    });
+  }
+
+  // --- Testler ---
+  var testJob = { id: '', timer: 0, running: false };
+
+  // POST /api/tests/run (onay gerekir)
+  function runTests() {
+    var box = $('test-summary');
+    if (!box) return;
+    var path = ($('test-path') ? $('test-path').value : '').trim() || '.';
+    $('test-note').textContent = 'Calistiriliyor...';
+    box.innerHTML = '';
+    $('test-output').textContent = '';
+    apiPost('/api/tests/run', { path: path }).then(function (r) {
+      var card = null;
+      if (r && r.approval_card) card = r.approval_card;
+      else if (r && r.approval_id) card = { id: r.approval_id };
+      if (card) renderCommandCard(card);
+      if (r && r.done) { renderTestResult(r); return r; }
+      var jobId = '';
+      if (r) jobId = r.job_id || r.job || r.test_id || r.approval_id || '';
+      if (jobId) pollTestResult(jobId);
+      else $('test-note').textContent = (r && r.message) || 'Onay bekleniyor.';
+      return r;
+    }).catch(function (e) {
+      $('test-note').textContent = 'Test calistirilamadi: ' + e.message;
+    });
+  }
+
+  // GET /api/tests/result?job=<id>
+  function pollTestResult(jobId) {
+    if (testJob.timer) clearTimeout(testJob.timer);
+    testJob.id = jobId;
+    testJob.running = true;
+    function tick() {
+      apiGet('/api/tests/result?job=' + encodeURIComponent(jobId)).then(function (d) {
+        if (!d || !d.done) {
+          testJob.timer = setTimeout(tick, 1200);
+          return;
+        }
+        testJob.running = false;
+        renderTestResult(d);
+      }).catch(function (e) {
+        testJob.running = false;
+        $('test-note').textContent = 'Test sonucu alinamadi: ' + e.message;
+      });
+    }
+    tick();
+  }
+
+  function renderTestResult(d) {
+    var box = $('test-summary');
+    var out = $('test-output');
+    if (!box || !d) return;
+    box.innerHTML = '';
+    var line = document.createElement('div');
+    line.className = 'test-sum-line';
+    var passed = document.createElement('span');
+    passed.className = 'test-sum-pass';
+    passed.textContent = (d.passed != null ? d.passed : 0) + ' passed';
+    var failed = document.createElement('span');
+    failed.className = 'test-sum-fail';
+    failed.textContent = (d.failed != null ? d.failed : 0) + ' failed';
+    var errors = document.createElement('span');
+    errors.className = 'test-sum-err';
+    errors.textContent = (d.errors != null ? d.errors : 0) + ' errors';
+    var sum = document.createElement('span');
+    sum.className = 'test-sum-text';
+    sum.textContent = d.summary || '';
+    line.appendChild(passed);
+    line.appendChild(failed);
+    line.appendChild(errors);
+    line.appendChild(sum);
+    box.appendChild(line);
+    if (out) out.textContent = d.output || '(cikti yok)';
+    $('test-note').textContent = 'Test bitti.';
+  }
+
+  // --- Kod denetleyici ---
+  var LINT_KINDS = {
+    unused_import: 'Kullanilmayan import',
+    missing_import: 'Eksik import',
+    circular_import: 'Dongusel import',
+    duplicate_import: 'Tekrarli import'
+  };
+
+  function lintKindLabel(kind) {
+    return LINT_KINDS[kind] || kind || 'Bulgu';
+  }
+
+  // GET /api/lint?path=.
+  function runLint() {
+    var list = $('lint-list');
+    if (!list) return;
+    var path = ($('lint-path') ? $('lint-path').value : '').trim() || '.';
+    $('lint-note').textContent = 'Taraniyor...';
+    list.innerHTML = '';
+    apiGet('/api/lint?path=' + encodeURIComponent(path)).then(function (d) {
+      if (!d || !d.ok) {
+        $('lint-note').textContent = (d && d.error) || 'Denetleme basarisiz.';
+        return;
+      }
+      renderLint(d);
+    }).catch(function (e) {
+      $('lint-note').textContent = 'Denetleme hatasi: ' + e.message;
+    });
+  }
+
+  function renderLint(d) {
+    var list = $('lint-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var issues = (d && d.issues) || [];
+    var sum = (d && d.summary) || {};
+    $('lint-note').textContent = (sum.files || 0) + ' dosya tarandi, ' + issues.length + ' bulgu';
+    if (!issues.length) {
+      var ok = document.createElement('div');
+      ok.className = 'empty-note';
+      ok.textContent = 'Sorun bulunamadi.';
+      list.appendChild(ok);
+      return;
+    }
+    issues.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'lint-row';
+      var kind = document.createElement('span');
+      kind.className = 'lint-kind';
+      kind.setAttribute('data-kind', it.kind || '');
+      kind.textContent = lintKindLabel(it.kind);
+      var file = document.createElement('span');
+      file.className = 'lint-file';
+      file.textContent = it.file + ':' + it.line;
+      var msg = document.createElement('span');
+      msg.className = 'lint-msg';
+      msg.textContent = it.msg || '';
+      row.appendChild(kind);
+      row.appendChild(file);
+      row.appendChild(msg);
+      list.appendChild(row);
+    });
+  }
+
+  // --- Yazim denetimi ---
+  // POST /api/spellcheck
+  function runSpell() {
+    var list = $('spell-list');
+    if (!list) return;
+    var text = ($('spell-text') ? $('spell-text').value : '') || '';
+    if (!text.trim()) { $('spell-note').textContent = 'Denetlenecek metin yok'; return; }
+    $('spell-note').textContent = 'Denetleniyor...';
+    list.innerHTML = '';
+    apiPost('/api/spellcheck', { text: text }).then(function (d) {
+      if (!d || !d.ok) {
+        $('spell-note').textContent = (d && d.error) || 'Yazim denetimi basarisiz.';
+        return;
+      }
+      renderSpell(d);
+    }).catch(function (e) {
+      $('spell-note').textContent = 'Yazim hatasi: ' + e.message;
+    });
+  }
+
+  function renderSpell(d) {
+    var list = $('spell-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var issues = (d && d.issues) || [];
+    $('spell-note').textContent = (d.checked != null ? d.checked : 0) + ' kelime kontrol edildi, ' +
+      (d.count != null ? d.count : issues.length) + ' sorun';
+    if (!issues.length) {
+      var ok = document.createElement('div');
+      ok.className = 'empty-note';
+      ok.textContent = 'Yazim hatasi bulunamadi.';
+      list.appendChild(ok);
+      return;
+    }
+    issues.forEach(function (it) {
+      var item = document.createElement('div');
+      item.className = 'spell-item';
+      var word = document.createElement('span');
+      word.className = 'spell-word';
+      word.textContent = it.word || '';
+      var fix = document.createElement('span');
+      fix.className = 'spell-fix';
+      fix.textContent = it.suggestion || '';
+      var kind = document.createElement('span');
+      kind.className = 'spell-kind';
+      kind.textContent = it.kind || '';
+      item.appendChild(word);
+      item.appendChild(fix);
+      item.appendChild(kind);
+      list.appendChild(item);
+    });
+  }
+
+  // --- Zamanlayici ---
+  var SCHED_ACTIONS = {
+    backup_workspace: 'Calisma alani yedegi',
+    daily_report: 'Gunluk rapor',
+    log_disk: 'Disk logu',
+    cleanup_versions: 'Surum temizligi'
+  };
+
+  function schedActionLabel(action) {
+    return SCHED_ACTIONS[action] || action || '-';
+  }
+
+  // GET /api/scheduler
+  function loadSchedule() {
+    var list = $('sched-list');
+    if (!list) return Promise.resolve();
+    return apiGet('/api/scheduler').then(function (d) {
+      renderSchedule((d && d.items) || []);
+    }).catch(function () { renderSchedule([]); });
+  }
+
+  function renderSchedule(items) {
+    var list = $('sched-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Zamanlanmis gorev yok.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'sched-item';
+      var main = document.createElement('div');
+      main.className = 'sched-main';
+      var name = document.createElement('span');
+      name.className = 'sched-name';
+      name.textContent = s.name || s.id;
+      var meta = document.createElement('span');
+      meta.className = 'sched-meta';
+      meta.textContent = schedActionLabel(s.action) + ' - ' + s.interval_min + ' dk' +
+        (s.next_run ? ' - sonraki ' + fmtTime(s.next_run) : '');
+      main.appendChild(name);
+      main.appendChild(meta);
+      var on = document.createElement('span');
+      on.className = 'sched-on';
+      on.textContent = s.enabled ? 'Acik' : 'Kapali';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ghost-btn small danger';
+      del.textContent = 'Sil';
+      del.addEventListener('click', function () { removeSchedule(s.id); });
+      row.appendChild(main);
+      row.appendChild(on);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  // POST /api/scheduler/add
+  function addSchedule() {
+    var name = ($('sched-name') ? $('sched-name').value : '').trim();
+    var action = $('sched-action') ? $('sched-action').value : 'backup_workspace';
+    var args = ($('sched-args') ? $('sched-args').value : '').trim();
+    var interval = parseInt($('sched-interval') ? $('sched-interval').value : '360', 10);
+    if (!name) { toast('Gorev adi gerekli'); return; }
+    if (!interval || interval < 1) { toast('Aralik (dakika) gerekli'); return; }
+    apiPost('/api/scheduler/add', {
+      name: name,
+      interval_min: interval,
+      action: action,
+      args: args
+    }).then(function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'Gorev eklenemedi'); return; }
+      toast('Gorev eklendi');
+      $('sched-name').value = '';
+      loadSchedule();
+    }).catch(function (e) {
+      toast('Gorev eklenemedi: ' + e.message);
+    });
+  }
+
+  // POST /api/scheduler/remove
+  function removeSchedule(id) {
+    apiPost('/api/scheduler/remove', { id: id }).then(function (r) {
+      toast(r && r.ok ? 'Gorev silindi' : 'Gorev silinemedi');
+      loadSchedule();
+    }).catch(function (e) {
+      toast('Gorev silinemedi: ' + e.message);
+    });
+  }
+
+  // --- Surum gecmisi ---
+  // GET /api/versions?path=<tam dosya yolu>
+  function loadVersions(path) {
+    var box = $('ver-list');
+    if (!box || !path) return Promise.resolve();
+    box.hidden = false;
+    box.innerHTML = '';
+    return apiGet('/api/versions?path=' + encodeURIComponent(path)).then(function (d) {
+      renderVersions((d && d.items) || [], path, d && d.count);
+    }).catch(function (e) {
+      var err = document.createElement('div');
+      err.className = 'empty-note';
+      err.textContent = 'Surumler okunamadi: ' + e.message;
+      box.appendChild(err);
+    });
+  }
+
+  function renderVersions(items, path, count) {
+    var box = $('ver-list');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Surum bulunamadi.';
+      box.appendChild(empty);
+      return;
+    }
+    items.forEach(function (v) {
+      var row = document.createElement('div');
+      row.className = 'ver-item';
+      var id = document.createElement('span');
+      id.className = 'ver-id';
+      id.textContent = v.id;
+      var meta = document.createElement('span');
+      meta.className = 'ver-meta';
+      meta.textContent = fmtTime(v.ts) + (v.size ? ' - ' + fsFormatSize(v.size) : '');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ghost-btn small';
+      btn.textContent = 'Geri al';
+      btn.addEventListener('click', function () { restoreVersion(path, v.id); });
+      row.appendChild(id);
+      row.appendChild(meta);
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+    if (count != null) {
+      var note = document.createElement('div');
+      note.className = 'ver-count';
+      note.textContent = count + ' surum';
+      box.appendChild(note);
+    }
+  }
+
+  // POST /api/versions/restore (onay gerekir)
+  function restoreVersion(path, version) {
+    return apiPost('/api/versions/restore', { path: path, version: version }).then(function (r) {
+      var card = null;
+      if (r && r.approval_card) card = r.approval_card;
+      else if (r && r.approval_id) card = { id: r.approval_id };
+      if (card) renderCommandCard(card);
+      else toast((r && r.error) || 'Geri alma istegi gonderildi');
+      return r;
+    }).catch(function (e) {
+      toast('Geri alma basarisiz: ' + e.message);
+    });
+  }
+
   // =========================================================
   // Başlatma
   // =========================================================
@@ -1772,6 +2338,7 @@
     loadHistory(100);
     loadNotifyState();
     loadSessions();
+    loadProfile();
 
     // Periyodik metrikler
     // Metrikler: istekler yigilmasin diye ust uste binmez (onceki bitmeden

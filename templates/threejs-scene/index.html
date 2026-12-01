@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>{{proje_adi}}</title>
+  <style>
+    body { margin: 0; background: #05070d; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070d);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 2, 6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const geo = new THREE.IcosahedronGeometry(1.5, 2);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x4fd6ff, roughness: 0.35 });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x202040, 1.2));
+    const point = new THREE.PointLight(0x7c6cff, 2, 20);
+    point.position.set(3, 4, 2);
+    scene.add(point);
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      mesh.rotation.x += 0.006;
+      mesh.rotation.y += 0.011;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

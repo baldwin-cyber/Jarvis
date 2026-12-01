@@ -9,7 +9,7 @@ Push-Location $src
 $remote="https://github.com/" + $me.login + "/Jarvis.git"
 if ((git remote 2>&1 | Out-String) -match "origin") { git remote set-url origin $remote } else { git remote add origin $remote }
 git add -A
-$msg = "Jarvis v1.4: tek kanonik veritabani (data/jarvis.db), db.path yapilandirmasi, birlestirme + dogrulama araclari, 22 ozellik gelistirme raporu"
+$msg = "Jarvis v1.6: Faz 2 ozellikleri - surum gecmisi/geri alma, otomatik yedekleme, enerji profilleri, proje sablonlari, yerel test kosucusu, bagimlilik denetleyici, turkce yazim denetimi, gorev zamanlayici; arayuz 11 sekme (test-phase2.py 14/14)"
 git commit -q -m $msg 2>&1 | Out-Null
 $b64=[Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($me.login + ":" + $token))
 git -c "http.extraheader=Authorization: Basic $b64" push -u origin main 2>&1 | Select-Object -Last 8 | ForEach-Object { $_.ToString() }

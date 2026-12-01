@@ -14,7 +14,7 @@ foreach ($f in @('desktop_main.py','Jarvis.spec','run-jarvis.cmd','README.md','S
 }
 
 # 3) Klasorler
-foreach ($d in @('config','scripts','tools','workspace','assets')) {
+foreach ($d in @('config','scripts','tools','templates','workspace','assets')) {
     if (Test-Path "$SRC\$d") {
         if (Test-Path "$DST\$d") { Remove-Item "$DST\$d" -Recurse -Force }
         Copy-Item "$SRC\$d" "$DST\$d" -Recurse -Force
@@ -29,6 +29,12 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 if (Test-Path "$DST\tools\ollama-portable") { Remove-Item "$DST\tools\ollama-portable" -Recurse -Force }
 $rd = "$DST\tools\server.py.redirect.txt"
 if (Test-Path $rd) { Remove-Item $rd -Force }
+
+# 5) Gelistirme raporu (masaustu kokunden)
+$raporKok = Split-Path $SRC -Parent
+foreach ($rf in @('Jarvis-Gelistirme-Raporu.md','Jarvis-Gelistirme-Raporu.html')) {
+    if (Test-Path "$raporKok\$rf") { Copy-Item "$raporKok\$rf" "$DST\$rf" -Force; Write-Output "  rapor: $rf" }
+}
 
 Write-Output '--- SENKRON TAMAM ---'
 Get-ChildItem $DST -Recurse -File -Force |

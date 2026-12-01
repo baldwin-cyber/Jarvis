@@ -34,6 +34,7 @@ import safety
 import gemini
 import worker
 import features
+import features2
 from llm import LlamaClient
 from memory import Memory
 
@@ -344,7 +345,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
             lines.append("- [" + stamp + "] " + clean_prompt_text(h["content"])[:110])
         ctx.append("Gecmis notu: " + " ".join(lines))
 
-    total_budget = min(MAX_PROMPT_TOKENS, CONTEXT_TOKENS - RESERVED_TOKENS)
+    total_budget = min(MAX_PROMPT_TOKENS, ACTIVE_CTX - RESERVED_TOKENS)
     ctx_text = "\n\n".join(ctx)
     budget = total_budget - est_tokens(SYSTEM_PROMPT) - est_tokens(ctx_text)
 
@@ -397,7 +398,7 @@ async def maybe_summarize() -> None:
         rows = memory.recent_messages(session_id=ACTIVE_SESSION, limit=400)
         for r in rows:
             total += est_tokens(r["content"]) + 6
-        if total < CONTEXT_TOKENS * 0.65:
+        if total < ACTIVE_CTX * 0.65:
             return
         old = memory.recent_messages(session_id=ACTIVE_SESSION, limit=400)[:12]
         if len(old) < 6:
@@ -442,6 +443,9 @@ async def state() -> Dict[str, Any]:
         "version": "1.0",
         "pending": len(pending),
         "db": memory.stats(),
+        "profile": current_profile()["id"],
+        "profile_label": current_profile()["label"],
+        "ctx_limit": ACTIVE_CTX,
     }
 
 
@@ -555,6 +559,11 @@ async def worker_endpoint(req: ChatReq) -> StreamingResponse:
             yield sse({"type": "error", "message": "Bos gorev."})
             yield sse({"type": "state", "mode": "idle"})
             return
+        if not worker_allowed():
+            yield sse({"type": "error",
+                       "message": "Isci profilde bekletildi (Pil profili). Once profili degistir."})
+            yield sse({"type": "state", "mode": "idle"})
+            return
         async for ev in _worker_stream(task):
             yield ev
 
@@ -587,11 +596,15 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # Otomatik yonlendirme: is gorevleri Gemini iscine gider.
         mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
         if mode == "worker" or (mode == "auto" and worker.is_work_task(user_msg)):
-            yield sse({"type": "worker", "phase": "start",
-                       "text": "Is gorevi -> Gemini isci devreye girdi."})
-            async for ev in _worker_stream(user_msg):
-                yield ev
-            return
+            if not worker_allowed():
+                yield sse({"type": "worker", "phase": "start",
+                           "text": "Isci profilde bekletildi (Pil profili). Yerel modele devam ediliyor."})
+            else:
+                yield sse({"type": "worker", "phase": "start",
+                           "text": "Is gorevi -> Gemini isci devreye girdi."})
+                async for ev in _worker_stream(user_msg):
+                    yield ev
+                return
 
         try:
             msgs = prepare_messages(user_msg)
@@ -715,6 +728,28 @@ async def approve(req: ApproveReq) -> Dict[str, Any]:
         memory.update_command(req.id, "denied", "Kullanici reddetti.", -1)
         return _resolve_pending(item, True, 0,
                                 "Kullanici reddetti; hicbir sey calistirilmadi.")
+
+    if item["kind"] == "restore":
+        ok, res = await asyncio.to_thread(features2.restore_version,
+                                         item["path"], item["version"])
+        memory.update_command(req.id, "approved" if ok else "error", res,
+                              0 if ok else -1)
+        return _resolve_pending(item, ok, 0 if ok else -1,
+                                ("Surum geri alindi: " + res) if ok else res)
+
+    if item["kind"] == "test":
+        jid = item.get("job", "")
+
+        async def _run_tests() -> None:
+            res = await asyncio.to_thread(features2.run_tests,
+                                          item.get("path", "."))
+            res["done"] = True
+            TEST_JOBS[jid] = res
+
+        asyncio.create_task(_run_tests())
+        memory.update_command(req.id, "approved", "Test kosucusu baslatildi.", 0)
+        return _resolve_pending(item, True, 0,
+                                "Test kosucusu baslatildi; sonuc panelde.")
 
     if item["kind"] == "write":
         ok, res = await asyncio.to_thread(safety.write_file, item["path"], item["content"])
@@ -1012,6 +1047,241 @@ async def export_report(format: str = "md", from_ts: float = 0.0,
     return {"ok": True, "path": saved["path"], "name": saved["name"],
             "bytes": saved["bytes"], "messages": len(msgs), "commands": len(cmds),
             "format": fmt}
+
+
+# --- FAZ 2 UCLARI (1/2): profiller, surum gecmisi, yedekleme ---
+
+PROFILE_KEY = "profile"
+ACTIVE_PROFILE = "balanced"
+ACTIVE_CTX = CONTEXT_TOKENS
+TEST_JOBS: Dict[str, Dict[str, Any]] = {}
+_SCHED_STARTED = False
+
+
+class RestoreReq(BaseModel):
+    path: str = ""
+    version: str = ""
+
+
+class BackupReq(BaseModel):
+    keep: int = 14
+
+
+class ProfileReq(BaseModel):
+    profile: str = "balanced"
+
+
+class ScaffoldReq(BaseModel):
+    template: str = ""
+    name: str = ""
+    folder: str = ""
+
+
+class TestReq(BaseModel):
+    path: str = "."
+
+
+class SpellReq(BaseModel):
+    text: str = ""
+
+
+class ScheduleReq(BaseModel):
+    id: str = ""
+    name: str = ""
+    interval_min: int = 60
+    action: str = ""
+    args: str = ""
+
+
+def _workspace_rel(path: str) -> str:
+    """Mutabol yolu workspace'e gore goreli yola cevirir."""
+    path = (path or "").strip()
+    if not path:
+        return ""
+    if not os.path.isabs(path):
+        return os.path.normpath(path).replace("\\", "/")
+    try:
+        ws = os.path.normpath(os.path.abspath(safety.WORKSPACE)).lower()
+        p = os.path.normpath(os.path.abspath(path)).lower()
+    except Exception:
+        return ""
+    if p.startswith(ws + os.sep):
+        return os.path.relpath(os.path.abspath(path), safety.WORKSPACE).replace("\\", "/")
+    return ""
+
+
+def current_profile() -> Dict[str, Any]:
+    """Aktif enerji profilini DB'den okur ve global durumu gunceller."""
+    global ACTIVE_PROFILE, ACTIVE_CTX
+    info = features2.profile_info(memory.get_setting(PROFILE_KEY, "balanced"))
+    ACTIVE_PROFILE = info["id"]
+    ACTIVE_CTX = int(info["ctx"])
+    return info
+
+
+def worker_allowed() -> bool:
+    return current_profile().get("worker") != "paused"
+
+
+@app.get("/api/profile")
+async def profile_get() -> Dict[str, Any]:
+    info = current_profile()
+    return {"profile": info["id"], "label": info["label"], "ctx": info["ctx"],
+            "orb": info["orb"], "worker": info["worker"], "desc": info["desc"],
+            "options": features2.profile_options()}
+
+
+@app.post("/api/profile")
+async def profile_set(req: ProfileReq) -> Dict[str, Any]:
+    info = features2.profile_info(req.profile)
+    memory.set_setting(PROFILE_KEY, info["id"])
+    current_profile()
+    return {"ok": True, "profile": info["id"], "label": info["label"],
+            "ctx": info["ctx"], "orb": info["orb"], "worker": info["worker"]}
+
+
+@app.get("/api/versions")
+async def versions_list(path: str = "") -> Dict[str, Any]:
+    rel = _workspace_rel(path)
+    items = await asyncio.to_thread(features2.list_versions, rel)
+    return {"items": items, "count": len(items), "path": rel}
+
+
+@app.get("/api/versions/diff")
+async def versions_diff(path: str = "", version: str = "") -> Dict[str, Any]:
+    rel = _workspace_rel(path)
+    return await asyncio.to_thread(features2.version_diff, rel, version)
+
+
+@app.post("/api/versions/restore")
+async def versions_restore(req: RestoreReq) -> Dict[str, Any]:
+    """Geri alma onay ister (guvenlik kapisi)."""
+    rel = _workspace_rel(req.path)
+    if not rel:
+        return {"ok": False, "error": "Dosya yolu workspace disinda."}
+    items = features2.list_versions(rel)
+    if not any(i["id"] == req.version for i in items):
+        return {"ok": False, "error": "Surum bulunamadi."}
+    cid = "res_" + uuid.uuid4().hex[:8]
+    reason = "Surum geri al: " + rel + " (" + req.version + ")"
+    pending[cid] = {"id": cid, "kind": "restore", "path": rel, "version": req.version,
+                    "command": reason, "reason": reason, "risk": "warn",
+                    "why": "Dosya secilen eski surume dondurulacak.",
+                    "ts": time.time()}
+    memory.log_command(cid, reason, reason, "warn")
+    return {"ok": True, "approval_id": cid,
+            "approval_card": {"id": cid, "kind": "restore", "command": reason,
+                               "reason": reason, "risk": "warn"}}
+
+
+@app.get("/api/backup/list")
+async def backup_list() -> Dict[str, Any]:
+    items = await asyncio.to_thread(features2.list_backups)
+    return {"items": items}
+
+
+@app.post("/api/backup/workspace")
+async def backup_workspace(req: BackupReq) -> Dict[str, Any]:
+    """Workspace'i simdi yedekler (data/backups altina zip)."""
+    keep = max(1, min(30, int(req.keep or 14)))
+    return await asyncio.to_thread(features2.backup_workspace, keep)
+
+
+# --- FAZ 2 UCLARI (2/2): sablon, test kosucusu, denetleyici, yazim, zamanlayici ---
+
+@app.get("/api/templates")
+async def templates_list() -> Dict[str, Any]:
+    return {"items": await asyncio.to_thread(features2.list_templates)}
+
+
+@app.post("/api/templates/scaffold")
+async def templates_scaffold(req: ScaffoldReq) -> Dict[str, Any]:
+    """Sablonu workspace/ altina olusturur (yeni proje)."""
+    return await asyncio.to_thread(features2.scaffold_template,
+                                  req.template, req.name, req.folder)
+
+
+@app.post("/api/tests/run")
+async def tests_run(req: TestReq) -> Dict[str, Any]:
+    """Test kosucusu onay ister; onaydan sonra calisir."""
+    jid = "test_" + uuid.uuid4().hex[:8]
+    cid = "tst_" + uuid.uuid4().hex[:8]
+    rel = (req.path or ".").strip()
+    reason = "Test kosucusu calistir: " + rel
+    pending[cid] = {"id": cid, "kind": "test", "path": rel, "job": jid,
+                    "command": reason, "reason": reason, "risk": "warn",
+                    "why": "Test dosyalari calistirilacak (onay gerekir).",
+                    "ts": time.time()}
+    memory.log_command(cid, reason, reason, "warn")
+    TEST_JOBS[jid] = {"done": False, "path": rel, "started": time.time()}
+    return {"ok": True, "job": jid, "approval_id": cid,
+            "approval_card": {"id": cid, "kind": "test", "command": reason,
+                               "reason": reason, "risk": "warn"}}
+
+
+@app.get("/api/tests/result")
+async def tests_result(job: str = "") -> Dict[str, Any]:
+    return TEST_JOBS.get(job, {"done": False, "error": "Is bulunamadi."})
+
+
+@app.get("/api/lint")
+async def lint(path: str = ".") -> Dict[str, Any]:
+    """AST tabanli bagimlilik / kullanilmayan import denetimi."""
+    return await asyncio.to_thread(features2.lint_project, path or ".")
+
+
+@app.post("/api/spellcheck")
+async def spellcheck(req: SpellReq) -> Dict[str, Any]:
+    """Yerel Turkce yazim denetimi."""
+    return features2.spellcheck(req.text or "")
+
+
+@app.get("/api/scheduler")
+async def scheduler_list() -> Dict[str, Any]:
+    return {"items": features2.scheduler_items(memory),
+            "actions": features2.SCHED_ACTIONS}
+
+
+@app.post("/api/scheduler/add")
+async def scheduler_add(req: ScheduleReq) -> Dict[str, Any]:
+    return features2.add_schedule(memory, req.name, req.interval_min,
+                                  req.action, req.args)
+
+
+@app.post("/api/scheduler/remove")
+async def scheduler_remove(req: ScheduleReq) -> Dict[str, Any]:
+    return {"ok": features2.remove_schedule(memory, req.id)}
+
+
+def _scheduler_loop() -> None:
+    """30 saniyede bir due gorevleri calistirir (arka planda)."""
+    while True:
+        try:
+            for item in features2.due_schedules(memory):
+                res = features2.run_schedule(memory, item)
+                try:
+                    memory.set_setting("log.scheduler",
+                                       json.dumps({"ts": time.time(),
+                                                   "id": item.get("id"),
+                                                   "action": item.get("action"),
+                                                   "ok": res.get("ok")},
+                                                  ensure_ascii=False))
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        time.sleep(30)
+
+
+@app.on_event("startup")
+def start_scheduler() -> None:
+    global _SCHED_STARTED
+    if _SCHED_STARTED:
+        return
+    _SCHED_STARTED = True
+    current_profile()
+    import threading
+    threading.Thread(target=_scheduler_loop, daemon=True).start()
 
 
 # --- TUM API ROTALARI BITTI; simdi statik dosya yakalayici (en sonda olmali) ---
