@@ -175,7 +175,12 @@ async def run_worker(task: str, job: WorkerJob, pending: Dict[str, Any],
             resp = await asyncio.to_thread(
                 G.CLIENT.generate, history, [TOOLS], 0.2, 4096)
         except Exception as exc:
-            yield {"type": "error", "message": "Gemini hatasi: " + str(exc)}
+            if step > 1:
+                # Adimlar yapildi, sadece OZET alinamadi (yogun saat / kota).
+                yield {"type": "token",
+                       "text": "\n[Isci] Is adimlari tamamlandi; ozet alinamadi: " + str(exc)[:160]}
+            else:
+                yield {"type": "error", "message": "Gemini hatasi: " + str(exc)}
             break
         calls = resp.get("functionCalls") or []
         if not calls:

@@ -172,6 +172,10 @@ ve sonucu alip adima devam eder.
 * Calisan model hatirlanir, tekrar asili modela dusulmez
 * 10 anahtar toplamda ~70 es zamanli istek kapasitesi verir
 
+> **Not:** Google'un ucretsiz kotası yogun saatlerde 503 ("high demand") donduruyor.
+> Bu durumda isci otomatik olarak sıradaki modele ve anahtara geçer; toplam sure
+> 5 sn ile ~80 sn arasında değişebilir. Isler yine de tamamlanir.
+
 ---
 
 ## API

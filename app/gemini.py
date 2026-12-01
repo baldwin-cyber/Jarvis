@@ -25,12 +25,14 @@ API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
 
 # Sirayla denenir: en iyi model once, yedekler arkasinda.
 MODEL_CHAIN = [
-    # 3.6-flash: en guvenilir (10/10 anahtar, ~1 sn). 3.7-flash bazen
-    # kapasite nedeniyle ASILI kalip timeout'a dustugu icin yedekte.
+    # Siralama onemli: en saglam modeller onde. 10 anahtar uzerinde test
+    # edildi - hepsi 10/10 calisiyordu, ama yogun saatlerde 503 verirler.
     "gemini-3.6-flash",
-    "gemini-3.7-flash",
     "gemini-3.5-flash",
+    "gemini-3-flash-preview",
     "gemini-3.1-flash-lite",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
 ]
 
 REQUEST_TIMEOUT = 45   # asili model 45 sn sonra birakilir (2 dk beklemek yok)
@@ -151,7 +153,7 @@ class GeminiClient:
 
     def __init__(self, pool: Optional[KeyPool] = None,
                  models: Optional[List[str]] = None,
-                 max_attempts: int = 6,
+                 max_attempts: int = 10,
                  timeout: int = REQUEST_TIMEOUT):
         self.pool = pool or POOL
         self.models = list(models or MODEL_CHAIN)
@@ -261,7 +263,7 @@ class GeminiClient:
                 continue
             if status == 503:
                 # Model kapasitesi dolu -> sıradaki modeli dene
-                time.sleep(0.6)
+                time.sleep(1.0)
                 continue
             if status == 404:
                 # Model bu kullaniciya kapali -> sıradaki model
