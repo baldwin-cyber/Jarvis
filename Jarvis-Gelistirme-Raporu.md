@@ -779,6 +779,7 @@ LLM agirlik guncellemesi **degil** — 2 cekirdekli bu makinede pratikte degil.
 | 5 | `_DOSYA_UZANTI` regex'inde "js" alternatifi "json"dan once geliyordu | "config.json" -> "config.js" olarak kesiliyordu | uzantilar en uzundan kisaya siralandi |
 | 6 | `_YOL_IPATU` goreli yollari kesiyordu | "app/server.py" -> "/server.py" | goreli yol + surucu harfi destegi |
 | 7 | Farsca ve Arapca tam esit puan aliyordu | Farsca metni "ar" olarak tespit ediliyordu | ayirt edici harfler (Farsi y/k, Arapca ي) + esitlik bozucu |
+| 8 | Turkce kelime listesi yetersizdi; belirsiz tespitte hep "en" donduruluyordu | "bana kahve tarifi ver" -> Ingilizce (guven 0.15) -> cevap Turkceye cevrilmiyordu | Turkce listesi ~230 kelimeye genisletildi; belirsiz durumda en guclu aday donduruluyor; esikler 0.3 -> 0.12 |
 
 ### Dogrulama
 

@@ -127,6 +127,47 @@ DILLER = [
 ]
 
 
+# Gunluk Turkce cümleler: her biri dogru tespit edilmeli.
+TURKCE_GUNLUK = [
+    "bana kahve tarifi ver",
+    "kahve nasil yapilir",
+    "bana bir sey yapabilir misin",
+    "bugun hava nasil",
+    "lutfen dosyayi oku",
+    "aciklama yapar misin",
+    "bu hatayi duzelt",
+    "bana bir yazi yaz",
+    "ne yapabiliyorsun",
+    "tesekkurler",
+    "merhaba",
+    "bu kod ne ise yarar",
+    "ornek kod ver",
+    "kendini tanit",
+    "bana bir plan yap",
+    "seni seviyorum",
+    "napaliyorsun",
+    "gorusmek uzere",
+    "buyrun masada",
+    "yemek tarifi istiyorum",
+    "bana sohbet ozelligini anlat",
+]
+
+# Turkce kelime listesi genisletildiginde diger dillerde yanlis pozitif
+# olusmamalidir.
+CAPRAZ = [
+    ("es", "quiero ver el menu del restaurante por favor"),
+    ("it", "vorrei vedere il menu del ristorante per favore"),
+    ("pt", "quero ver o menu do restaurante por favor"),
+    ("nl", "ik wil graag het menu van het restaurant zien"),
+    ("de", "ich moechte gerne die karte vom restaurant sehen"),
+    ("fr", "je voudrais voir le menu du restaurant sil vous plait"),
+    ("en", "I would like to see the restaurant menu please"),
+    ("en", "thanks you were very helpful"),
+    ("en", "what are you doing"),
+    ("en", "I need a food recipe please"),
+]
+
+
 # ---------------------------------------------------------------------
 # 1) ALT AJAN 1 - Sohbet Muhafizi
 # ---------------------------------------------------------------------
@@ -192,6 +233,30 @@ def test_dil_tespiti():
     bilgi("dil tespiti", "%d/%d" % (dogru, len(DILLER)))
     ok("dil tespiti en az %90", dogru >= 0.9 * len(DILLER),
        "%d/%d" % (dogru, len(DILLER)))
+
+    tr_dogru = 0
+    for metin in TURKCE_GUNLUK:
+        t = translator.dil_tespit(metin)
+        if t["lang"] == "tr" and t["conf"] >= 0.3:
+            tr_dogru += 1
+        else:
+            ok("gunluk turkce | " + metin, False,
+               "tespit=" + t["lang"] + " conf=" + str(t["conf"]))
+    ok("gunluk turkce cumleler dogru tespit edildi",
+       tr_dogru == len(TURKCE_GUNLUK),
+       "%d/%d" % (tr_dogru, len(TURKCE_GUNLUK)))
+    bilgi("gunluk turkce", "%d/%d" % (tr_dogru, len(TURKCE_GUNLUK)))
+
+    cp_dogru = 0
+    for beklenen, metin in CAPRAZ:
+        t = translator.dil_tespit(metin)
+        if t["lang"] == beklenen:
+            cp_dogru += 1
+        else:
+            ok("capraz dil | " + beklenen + " | " + metin[:28], False,
+               "tespit=" + t["lang"])
+    ok("capraz dil yanlis pozitif yok", cp_dogru == len(CAPRAZ),
+       "%d/%d" % (cp_dogru, len(CAPRAZ)))
 
 
 # ---------------------------------------------------------------------

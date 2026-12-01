@@ -686,7 +686,9 @@ async def chat(req: ChatReq) -> StreamingResponse:
         ceviri_saglayici = ""
         ceviri_aktif = bool(translator.AYAR.get("aktif"))
         hedef_dil = translator.AYAR.get("model_dil", "en")
-        if ceviri_aktif and dil_bilgi["lang"] != hedef_dil and dil_bilgi.get("conf", 0) >= 0.3:
+        # Istem her zaman Ingilizceye gider; bu yuzden dusuk guvenli
+        # tespit bile zararsizdir (ingilizce metin aynen gecer).
+        if ceviri_aktif and dil_bilgi["lang"] != hedef_dil and dil_bilgi.get("conf", 0) >= 0.12:
             try:
                 # Istem cevirisi icin HIZ onceligi: yerel model sicak onbellekte
                 # 1-2 sn surer, gemini kotada 20 sn+ bekleyebilir.
@@ -796,7 +798,10 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # --- Cevabi kullanici diline geri cevir (kod bloklari korunur)
         cevap_ceviri = None
         if (ceviri_aktif and translator.AYAR.get("yanit_dili") and text
-                and dil_bilgi["lang"] != "en" and dil_bilgi.get("conf", 0) >= 0.3):
+                and dil_bilgi["lang"] != "en" and dil_bilgi.get("conf", 0) >= 0.12):
+            # Ceviri beklerken arayuz "ceviriliyor" bilgisi gosterir.
+            yield sse({"type": "translation_pending", "lang": dil_bilgi["lang"],
+                       "ad": dil_bilgi["ad"]})
             try:
                 # Cevap cevirisi icin KALITE onceligi: gemini once, zaman
                 # asimi olursa yerel modele dusulur.

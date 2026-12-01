@@ -261,13 +261,15 @@ def dil_tespit(metin: str) -> Dict[str, Any]:
     conf = round(en_iyi_puan / toplam, 3) if toplam > 0 else 0.0
     guven = min(1.0, en_iyi_puan / 8.0) * (0.5 + 0.5 * conf)
 
-    if en_iyi_puan < 1.2:
-        # Yeterli kanit yok: ceviri yapmak riskli, belirsiz olarak isaretle.
-        return {"lang": "en", "ad": "Ingilizce", "en_ad": "English",
-                "conf": round(min(0.3, guven), 3), "method": "belirsiz",
-                "skorlar": dict(sirali[:5])}
     ad = DILLER.get(en_iyi_dil, ("?", "?"))[0]
     en_ad = DILLER.get(en_iyi_dil, ("?", "?"))[1]
+    if en_iyi_puan < 1.2:
+        # Yeterli kanit yok: en guclu aday dil olarak isaretlenir, guven dusuk
+        # kalir. Once "en" donduruluyordu; bu durumda Turkce bir mesaj ceviri
+        # katmanina hic girmedigi icin cevap Ingilizce kaliyordu.
+        return {"lang": en_iyi_dil, "ad": ad, "en_ad": en_ad,
+                "conf": round(min(0.3, guven), 3), "method": "belirsiz",
+                "skorlar": dict(sirali[:5])}
     yontem = "script" if (en_cok and en_oran > 0.5 and en_iyi_dil == en_cok) else "stopword"
     return {"lang": en_iyi_dil, "ad": ad, "en_ad": en_ad,
             "conf": round(guven, 3), "method": yontem,

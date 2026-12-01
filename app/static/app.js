@@ -824,8 +824,21 @@
             }
             break;
 
+          // Ceviri basladi: baloncuk soluklastirilir, rozet bilgi verir
+          case 'translation_pending':
+            bubble.style.opacity = '0.55';
+            if (el.metaLang) {
+              el.metaLang.title = 'Cevriliyor: ' + (ev.ad || ev.lang || '') + '...';
+            }
+            break;
+
           // Cevap, kullanici diline cevrildi: baloncuk metnini degistir
           case 'translation':
+            bubble.style.opacity = '';
+            if (el.metaLang) {
+              el.metaLang.title = 'Algilanan dil: ' + (ev.ad || ev.lang || '') +
+                ' | Cevrildi (' + (ev.saglayici || '') + ')';
+            }
             if (ev.text) {
               buffer = ev.text;
               flush();
@@ -864,6 +877,7 @@
         }
       },
       onDone: function () {
+        bubble.style.opacity = '';
         bubble.innerHTML = renderText(buffer);
         if (!buffer.trim()) {
           bubble.innerHTML = '<span style="color:var(--txt-faint)">(yanıt alınamadı)</span>';
