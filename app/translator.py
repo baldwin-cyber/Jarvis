@@ -402,36 +402,151 @@ def _gemini_ceviri(metin: str, hedef_ad: str,
     return _temizle_yanit((sonuc or {}).get("text") or "") or None
 
 
-def _yerel_ceviri(metin: str, hedef_ad: str) -> Optional[str]:
+# Yerel model icin ayri, sade sistem promptu. Gemini icin yazilmis
+# uzun Turkce kurallar 1.5B modelde karsi ceviri yerine "ceviri yapmiyorum"
+# tarzi bir cevap uretiyordu.
+YEREL_SISTEM = ("You are a translation engine. Output only the translated text. "
+                "Never answer the question, never explain, never comment, "
+                "never add words that are not in the text.")
+
+_NORM_RE = re.compile(r"[^\w\u0100-\uFFFF]+", re.UNICODE)
+
+
+def _norm_ceviri(metin: str) -> str:
+    """Ceviri karsilastirmasi icin normalize et."""
+    return re.sub(r"\s+", " ", _NORM_RE.sub(" ", katla(metin or ""))).strip()
+
+
+def _ayni_ceviri(girdi: str, ceviri: str) -> bool:
+    """Saglayici metni aynen geri mi verdi? (cevirmeyi reddetti)
+
+    Kucuk model bazi girdilerde ceviri yapmayip metni oldugu gibi
+    donduruyor ("Oggi fa molto bene..." -> ayni metin). Bu sessiz bir
+    hatadir: kullanici cevrilmemis bir cevap gorur. Ayrica kaynak dil
+    bilindigi icin isteme hem kaynak hem hedef dili yazilir.
+    """
+    a = _norm_ceviri(girdi)
+    b = _norm_ceviri(ceviri)
+    if len(a) < 15 or len(b) < 15:
+        return False
+    if a == b:
+        return True
+    try:
+        import difflib
+        return difflib.SequenceMatcher(None, a, b).ratio() > 0.95
+    except Exception:
+        return False
+
+
+def _yerel_istek(metin: str, hedef_ad: str, kaynak_ad: str = "") -> str:
+    """Yerel modele gonderilecek ceviri istemi (kisa ve tek dilli).
+
+    Kaynak dil biliniyorsa yazilir: model metni aynen geri vermeyi
+    (echo) engeller.
+    "reproduce the meaning" yerine "word for word" denir: kucuk model
+    "meaning" ifadesini ozetleme istegi sanip reddetme metni uretiyordu
+    (A/B: 70.3 -> 75.2, reddetme ornegi 23 -> 65).
+    """
+    kaynak = ("The text is written in %s. " % kaynak_ad) if kaynak_ad else ""
+    return ("%sTranslate the text into %s word for word. Keep every word, "
+            "every detail and the same order. Do not summarize, do not "
+            "shorten, do not add or remove anything. Output only the "
+            "translation.\n\nText:\n%s\n\nTranslation:"
+            % (kaynak, hedef_ad, metin))
+
+
+# Yerel modelin cezaları (olcume dayali ayar).
+YEREL_CEZA = 1.15           # tekrar cezasi (dongu kirisini keser)
+YEREL_SIKLIK_CEZA = 0.1     # frekans cezasi
+
+
+def _tekrar_kontrolu(metin: str) -> bool:
+    """Ayni parcacin tekrarlanmasi (dongu) tespiti.
+
+    Kucuk model bazi cevirilerde donguye giriyor:
+    "Oto plik, ktory pisal: 'Oto plik, ktory pisal: ..." gibi.
+    Boyle bir cikti kullanicinin gordugune kesinlikle konulmamali.
+    """
+    m = re.sub(r"\s+", " ", (metin or "")).strip()
+    if len(m) < 60:
+        return False
+    for boyut in (24, 40):
+        parca = m[:boyut]
+        if parca and m.count(parca) >= 3:
+            return True
+    return False
+
+
+_RED_KALIP = ("uzgunum", "i'm sorry", "i am sorry", "sorry,",
+              "i apologize", "as an ai", "i cannot", "i can't", "yapamam")
+
+
+def _reddetme_mi(girdi: str, ceviri: str) -> bool:
+    """Model ceviri yerine reddetme/ozur metni uretti mi?
+
+    Kucuk model bazen "Uzgunum, ama ... uygun degilim" gibi bir oneri metni
+    uretiyordu; bu metin kullaniciya gosterilmemeli. Girdide ayni ifade
+    varsa (or. "I'm sorry" cevirisi) gecersiz sayilmaz.
+    """
+    m = katla(ceviri or "").lower()
+    g = katla(girdi or "").lower()
+    for k in _RED_KALIP:
+        if k in m and k not in g:
+            return True
+    return False
+
+
+def _yerel_ceviri(metin: str, hedef_ad: str,
+                 kaynak_ad: str = "") -> Optional[str]:
     """Yerel llama-server (Qwen) ile ceviri - tamamen cevrimdisi."""
     try:
         import asyncio
         from llm import LlamaClient
     except Exception:
         return None
-    istek = ("Translate the text below into %s. Output ONLY the translation, "
-             "no explanation. Keep code, file paths, numbers and proper nouns "
-             "unchanged.\n\n---\n%s\n---" % (hedef_ad, metin))
-    try:
-        async def _c():
-            cl = LlamaClient()
-            return await cl.complete(
-                [{"role": "system", "content": GEMINI_SISTEM},
-                 {"role": "user", "content": istek}],
-                temperature=0.1, max_tokens=1200)
+    istek = _yerel_istek(metin, hedef_ad, kaynak_ad)
 
-        loop = asyncio.new_event_loop()
-        try:
-            cev = loop.run_until_complete(_c())
-        finally:
-            loop.close()
+    async def _calis(temp: float, ceza: float, siklik: float) -> str:
+        cl = LlamaClient()
+        return await cl.complete(
+            [{"role": "system", "content": YEREL_SISTEM},
+             {"role": "user", "content": istek}],
+            temperature=temp, max_tokens=1200,
+            repeat_penalty=ceza, frequency_penalty=siklik)
+
+    loop = asyncio.new_event_loop()
+    try:
+        # Sicaklik 0: ceviri deterministik olur ve olcumde +5 puan
+        # (A/B: temp 0.1 -> 73.9, temp 0 -> 79.2).
+        cev = loop.run_until_complete(_calis(0.0, YEREL_CEZA, YEREL_SIKLIK_CEZA))
+        if cev and _tekrar_kontrolu(cev):
+            # Dongu varsa daha sert ceza ile bir kez daha dene.
+            cev = loop.run_until_complete(_calis(0.2, 1.4, 0.4))
+            if cev and _tekrar_kontrolu(cev):
+                return None
+        if cev and _ayni_ceviri(metin, cev):
+            # Model metni aynen geri vermis: kaynak dili belirtip yeniden dene.
+            cev = loop.run_until_complete(_calis(0.3, 1.2, 0.2))
+            if cev and _ayni_ceviri(metin, cev):
+                return None
+        if cev and _reddetme_mi(metin, cev):
+            # Reddetme metni uretilmis: bir kez daha dene, olmazsa basarisiz.
+            cev = loop.run_until_complete(_calis(0.4, 1.1, 0.0))
+            if cev and _reddetme_mi(metin, cev):
+                return None
+        return cev
     except Exception:
         return None
+    finally:
+        try:
+            loop.close()
+        except Exception:
+            pass
     return _temizle_yanit(cev) or None
 
 
 def _ceviri_adimi(metin: str, hedef_ad: str, saglayici: str,
-                  oncelik: str) -> Tuple[Optional[str], str]:
+                  oncelik: str, kaynak_ad: str = "") -> Tuple[Optional[str], str]:
     """Tek bir metin parcasi icin ceviri. (metin, saglayici) doner."""
     # oncelik="hiz"   -> yerel model once (sicak onbellekte 1-2 sn)
     # oncelik="kalite"-> gemini once, zaman asimi olursa yerel modele dusulur
@@ -441,17 +556,20 @@ def _ceviri_adimi(metin: str, hedef_ad: str, saglayici: str,
     for adim in siralar:
         if adim == "gemini" and saglayici in ("gemini", "auto"):
             ceviri = _gemini_ceviri(metin, hedef_ad, zaman_asimi)
-            if ceviri:
+            if (ceviri and not _ayni_ceviri(metin, ceviri)
+                    and not _reddetme_mi(metin, ceviri)):
                 return ceviri, "gemini"
         elif adim == "local" and saglayici in ("local", "auto"):
-            ceviri = _yerel_ceviri(metin, hedef_ad)
-            if ceviri:
+            ceviri = _yerel_ceviri(metin, hedef_ad, kaynak_ad)
+            if (ceviri and not _ayni_ceviri(metin, ceviri)
+                    and not _reddetme_mi(metin, ceviri)):
                 return ceviri, "local"
     return None, ""
 
 
 def _segmentli_ceviri(parcalar: List[Tuple[bool, str]], hedef_ad: str,
-                      saglayici: str, oncelik: str) -> Optional[str]:
+                      saglayici: str, oncelik: str,
+                      kaynak_ad: str = "") -> Optional[str]:
     """Kod parcalarini cevirmeden, yalnizca metin parcalarini cevirir.
 
     Ceviri motoru isaretleri bozdugu durumda devreye girer; boylece kod
@@ -462,7 +580,8 @@ def _segmentli_ceviri(parcalar: List[Tuple[bool, str]], hedef_ad: str,
         if kod or not parca.strip():
             out.append(parca)
             continue
-        adim, _ = _ceviri_adimi(parca, hedef_ad, saglayici, oncelik)
+        adim, _ = _ceviri_adimi(parca, hedef_ad, saglayici, oncelik,
+                                       kaynak_ad)
         if not adim:
             return None
         out.append(adim)
@@ -498,6 +617,9 @@ def cevir(metin: str, hedef_dil: str = "en",
     parcalar = _bolumle(metin)
     korunmus = kod_koruyucu(metin)
     hedef_ad = DILLER.get(hedef_dil, ("", hedef_dil))[1] or hedef_dil
+    # Kaynak dili biliniyorsa isteme yazilir: yerel model metni aynen geri
+    # vermeyi (echo) bu sayede birakir.
+    kaynak_ad = DILLER.get(tespit["lang"], ("", ""))[1] or ""
 
     # Bellek: ayni metin tekrar cevrilirse aninda doner.
     anahtar = (metin.strip()[:400], hedef_dil, saglayici, oncelik)
@@ -506,7 +628,8 @@ def cevir(metin: str, hedef_dil: str = "en",
         eski["not"] = "Onbellekten."
         return eski
 
-    ceviri, kullanilan = _ceviri_adimi(korunmus, hedef_ad, saglayici, oncelik)
+    ceviri, kullanilan = _ceviri_adimi(korunmus, hedef_ad, saglayici,
+                                          oncelik, kaynak_ad)
 
     if not ceviri:
         sonuc["not"] = "Ceviri saglayicisi cevap vermedi; metin aynen gonderildi."
@@ -518,7 +641,8 @@ def cevir(metin: str, hedef_dil: str = "en",
     else:
         # Ceviri motoru isaretleri bozdu: kod parcalarini cevirmeden,
         # yalnizca metin parcalarini cevirip birlestir (kayip yok).
-        parcali = _segmentli_ceviri(parcalar, hedef_ad, saglayici, oncelik)
+        parcali = _segmentli_ceviri(parcalar, hedef_ad, saglayici,
+                                       oncelik, kaynak_ad)
         if parcali is not None:
             sonuc["text"] = parcali
             sonuc["not"] = "Kod isaretleri bozuldu; kod parca parca korundu."

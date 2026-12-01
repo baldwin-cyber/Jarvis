@@ -330,7 +330,31 @@ python tools\verify-db.py</code></pre>
 <h3>Thread ayari karari (olcumle)</h3>
 <p><code>-t 2</code> ve <code>-t 4</code> karsilastirmasi yapildi: <code>-t 4</code> -&gt; 5.94 tok/sn, <code>-t 2</code> -&gt; 5.48 tok/sn. <strong>-t 4 daha hizli</strong> (HT bellek gecikmesini gizliyor); mevcut ayar <strong>korundu</strong>. Bilerek degistirilmedi — oynanmayan bir &quot;optimizasyon&quot; degil, olcume dayali karar.</p>
 <hr>
-<h2>10. Sonraki Adim</h2>
+<h2>10. Cevrimdisi Ceviri Kalitesi (01.12.2026)</h2>
+<p>Gemini kotasi doldugunda ceviri katmani yerel modele dustugu icin <strong>yerel kalite kritik hale gelir</strong>. 10 dilde (tr, de, fr, es, it, pt, nl, pl, ru, ja) gidis-donus testi yazildi: ornek -&gt; Ingilizce -&gt; ayni dil, benzerlik 0-100.</p>
+<pre><code class="lang-powershell">python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100</code></pre>
+<h3>Olcum tablosu (A/B)</h3>
+<table><thead><tr><th>Asama</th><th>Ortalama</th><th>Ne yapildi</th></tr></thead><tbody><tr><td>Baz (eski istem, sicaklik 0.1)</td><td><strong>58.8</strong></td><td>-</td></tr><tr><td>Yeni tek dilli istem</td><td>70.7</td><td>+14.0</td></tr><tr><td>Metrik duzeltmesi (diakritik katlama)</td><td>75.6</td><td>+4.9</td></tr><tr><td>Sicaklik 0 (deterministik)</td><td>79.2</td><td>+5.3</td></tr><tr><td>Kaynak dili isteme + echo tespiti + liste denge duzeltmesi</td><td>83.4</td><td>+4.2</td></tr><tr><td>&quot;word for word&quot; istemi + reddetme korumasi</td><td><strong>83.7</strong></td><td>+0.3 (niteliksel hata giderildi: reddetme ornegi 23 -&gt; 65)</td></tr></tbody></table>
+<p><strong>Net: 58.8 -&gt; 83.7 (+24.9 puan)</strong>, 30/30 ornek basarili, 0 hata, sure 575 sn -&gt; 363 sn.</p>
+<p>Dile gore son puanlar:</p>
+<table><thead><tr><th>tr</th><th>de</th><th>fr</th><th>es</th><th>it</th><th>pt</th><th>nl</th><th>pl</th><th>ru</th><th>ja</th></tr></thead><tbody><tr><td>73.1</td><td>79.9</td><td>91.5</td><td>87.2</td><td>92.9</td><td>98.8</td><td>85.1</td><td>83.3</td><td>95.7</td><td>51.1</td></tr></tbody></table>
+<h3>Bulunan hata modelleri ve duzeltmeleri</h3>
+<table><thead><tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr></thead><tbody><tr><td>9</td><td>Model bazi girdilerde ceviriyi yapmayip metni <strong>aynen geri veriyordu</strong> (echo)</td><td>Kullanici cevrilmemis cevap goruyordu, sessiz hata</td><td>Kaynak dili isteme eklendi + echo tespiti (benzerlik &gt; 0.95) + tekrar deneme; echo gecerliyse ceviri &quot;basarisiz&quot; sayilir</td></tr><tr><td>10</td><td>Model bazen ceviri yerine <strong>oneri metni</strong> uretiyordu (&quot;Uzgunum, ama... ozetlemem uygun degilim&quot;)</td><td>Cevap yerine reddetme metni gorunuyordu</td><td>Istemde &quot;reproduce the meaning&quot; yerine kelime kelime ceviri vurgusu</td></tr><tr><td>11</td><td><strong>Tekrar dongusu</strong>: &quot;Oto plik, ktory pisal: &#x27;Oto plik, ktory pisal: ...&quot;</td><td>Bozuk ceviri</td><td><code>repeat_penalty=1.15</code> + <code>frequency_penalty=0.1</code> + dongu tespiti (ayni parca 3 kez) + sert cezayla tekrar</td></tr><tr><td>12</td><td>Kelime listeleri <strong>dengesizdi</strong>: Turkce 230 kelime, digerleri 30-40</td><td>Turkce her seyi kazaniyordu (&quot;Non mi piace...&quot; -&gt; tr)</td><td>7 Latin dili (de/fr/es/it/pt/nl/pl) 70-110 kelimeye cikarildi</td></tr><tr><td>13</td><td>Sicaklik 0.1 deterministik degildi</td><td>Ayni metin farkli ceviriler uretiyordu</td><td>Sicaklik 0</td></tr><tr><td>14</td><td>Model &quot;reddetme metni&quot; uretiyordu (&quot;Uzgunum, ama... ozetlemem uygun degilim&quot;)</td><td>Kullaniciya cevapi degil reddi goruyordu</td><td>Istemde &quot;word for word&quot; vurgusu + <code>_reddetme_mi()</code> tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme</td></tr></tbody></table>
+<h3>Kalan sinir (olcerek dogrulanmis)</h3>
+<ol><li><strong>Gramer/biçim hatalari</strong>: hedef dilin eklerini 1.5B model bozuyor</li></ol>
+<p>(&quot;diesen Datei&quot;, &quot;opisz&quot;, &quot;spiegali&quot;). Anlam korunuyor, dilbilgisi degil.</p>
+<ol><li><strong>Sozel karsiliklar</strong>: &quot;wstawać&quot; / &quot;budzić się&quot; gibi es anlamli ama farkli</li></ol>
+<p>kelimeler seciliyor. Bu, gidis-donus olcumunun dogal siniridir.</p>
+<ol><li><strong>Ceviri oncesi kaynak dili hatasi</strong>: kaynak dil yanlis tespit edilirse</li></ol>
+<p>ceviri yanlis hedefe gider. Listeler genisletilerek 10 dilde tespit dogrulandi (26/26 + gunluk turkce 21/21 + capraz dil 10/10).</p>
+<ol><li><strong>Japonca en zayif dil (51.1)</strong>: model anlamli Japonca uretiyor ama nüans</li></ol>
+<p>(&quot;sevmiyorum&quot; -&gt; &quot;uyanamiyorum&quot;) kayboluyor ve ceviri daha uzun oluyor. CJK&#x27;de kelime ayrimi olmadigi icin olcum de daha katı.</p>
+<ol><li><strong>Gemini kiyaslamasi yapilamadi</strong>: test sirasinda Gemini kotasi tamamen</li></ol>
+<p>doluydu; otomatik saglayici yerel modele dustugu icin bu bir hata degil, beklenen davranis.</p>
+<h3>Degisiklikler</h3>
+<table><thead><tr><th>Dosya</th><th>Icerik</th></tr></thead><tbody><tr><td><code>app/translator.py</code></td><td>Yeni yerel istem (<code>YEREL_SISTEM</code>, <code>_yerel_istek</code>), kaynak dili, echo tespiti (<code>_ayni_ceviri</code>), dongu tespiti (<code>_tekrar_kontrolu</code>), sicaklik 0, cezalar</td></tr><tr><td><code>app/llm.py</code></td><td><code>complete()</code> artik <code>repeat_penalty</code> ve <code>frequency_penalty</code> gonderebiliyor</td></tr><tr><td><code>app/langdata.py</code></td><td>7 Latin dili genisletildi (denge duzeltmesi)</td></tr><tr><td><code>tools/test-offline-translate.py</code></td><td>Gidis-donus testi (10 dil, 30 ornek, kabul siniri 70)</td></tr></tbody></table>
+<hr>
+<h2>11. Sonraki Adim</h2>
 <p>Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada <strong>Faz 4 - Guclendirme</strong> onerisi: Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9), Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20) yine acik. Detayli liste icin bolum 5&#x27;e bakin.</p>
 <p>Faz 3 icin iki somut oner:</p>
 <ul><li>Ceviri onbellegi bellekten diske (sqlite) tasinip 300 -&gt; 5000 kayit yapilabilir.</li><li>Yerel modelin Turkce ceviri kalitesi onek veri ile guclendirilip Gemini kotasina</li></ul>

@@ -1,0 +1,218 @@
+{
+ "ortalama": 83.69666666666669,
+ "adet": 30,
+ "basarisiz": 0,
+ "esik": 70.0,
+ "detay": [
+  {
+   "dil": "tr",
+   "ornek": "Lütfen bu dosyayı oku ve bana ne yaptığını anlat.",
+   "ing": "Please read this file and tell me what you did.",
+   "geri": "Lütfen bu dosayı okuyun ve ne yaptığını bana anlatacakınız.",
+   "skor": 79.2
+  },
+  {
+   "dil": "tr",
+   "ornek": "Bugün hava çok güzel ve dışarı çıkmak istiyorum.",
+   "ing": "Today the weather is very beautiful and I want to go outside.",
+   "geri": "Bugün sakin bir gün ve dışarı gitmek istiyorum.",
+   "skor": 75.3
+  },
+  {
+   "dil": "tr",
+   "ornek": "Sabah kahve içmeden uyanmayı sevmiyorum.",
+   "ing": "I don't want to wake up without coffee.",
+   "geri": "Ben bir kahveyle uyamak istemiyorum.",
+   "skor": 64.9
+  },
+  {
+   "dil": "de",
+   "ornek": "Bitte lies diese Datei und erkläre mir, was sie macht.",
+   "ing": "Please read this file and tell me what it does.",
+   "geri": "Bitte lesen Sie diesen Datei und sagen Sie mir was sie tut.",
+   "skor": 76.4
+  },
+  {
+   "dil": "de",
+   "ornek": "Das Wetter ist heute sehr schön und ich möchte draußen gehen.",
+   "ing": "The weather is very nice today and I would like to go outside.",
+   "geri": "Das Wetter ist sehr schön heute und ich würde gerne draußen gehen.",
+   "skor": 90.9
+  },
+  {
+   "dil": "de",
+   "ornek": "Ich mag es nicht, ohne Kaffee aufzuwachen.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Ich mag nicht aufstehen ohne Kaffee.",
+   "skor": 71.4
+  },
+  {
+   "dil": "fr",
+   "ornek": "Lis ce fichier et explique-moi ce qu'il fait.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Lisez ce fichier et explique ce qu'il fait.",
+   "skor": 93.0
+  },
+  {
+   "dil": "fr",
+   "ornek": "Il fait très beau aujourd'hui et je voudrais sortir.",
+   "ing": "It is very beautiful today and I would like to go out.",
+   "geri": "C'est très beau aujourd'hui et je voudrais sortir.",
+   "skor": 92.0
+  },
+  {
+   "dil": "fr",
+   "ornek": "Je n'aime pas me réveiller sans café.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Je n'aime pas être réveillé sans caféine.",
+   "skor": 89.5
+  },
+  {
+   "dil": "es",
+   "ornek": "Lee este archivo y explícame qué hace.",
+   "ing": "Read this file and tell me what it does.",
+   "geri": "Lee este archivo y dime qué hace.",
+   "skor": 89.9
+  },
+  {
+   "dil": "es",
+   "ornek": "Hace muy buen tiempo hoy y me gustaría salir.",
+   "ing": "It is very good weather today and I would like to go out.",
+   "geri": "Es un buen tiempo hoy y quiero salir.",
+   "skor": 75.0
+  },
+  {
+   "dil": "es",
+   "ornek": "No me gusta despertarme sin café.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "No me gusta despertar sin café.",
+   "skor": 96.8
+  },
+  {
+   "dil": "it",
+   "ornek": "Leggi questo file e spiegami cosa fa.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Leggi questo documento e spiegali cosa fa.",
+   "skor": 83.1
+  },
+  {
+   "dil": "it",
+   "ornek": "Oggi fa molto bene e vorrei uscire.",
+   "ing": "Today it's very good and I would like to go out.",
+   "geri": "Oggi è molto bene e vorrei uscire.",
+   "skor": 95.5
+  },
+  {
+   "dil": "it",
+   "ornek": "Non mi piace svegliarmi senza caffè.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Non mi piace svegliarmi senza caffè.",
+   "skor": 100.0
+  },
+  {
+   "dil": "pt",
+   "ornek": "Leia este arquivo e explique o que ele faz.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Leia este arquivo e explique o que ele faz.",
+   "skor": 100.0
+  },
+  {
+   "dil": "pt",
+   "ornek": "O dia está muito bom e eu gostaria de sair.",
+   "ing": "The day is very good and I would like to go out.",
+   "geri": "O dia está muito bom e gostaria de sair.",
+   "skor": 96.3
+  },
+  {
+   "dil": "pt",
+   "ornek": "Não gosto de acordar sem café.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Eu não gosto de acordar sem café.",
+   "skor": 100.0
+  },
+  {
+   "dil": "nl",
+   "ornek": "Lees dit bestand en leg uit wat het doet.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Lees dit bestand en leg uit wat het doet.",
+   "skor": 100.0
+  },
+  {
+   "dil": "nl",
+   "ornek": "Het is vandaag mooi weer en ik wil naar buiten.",
+   "ing": "It's today nice weather and I want to go outside.",
+   "geri": "Het is vandaag een mooie weer en ik wil uitgaan.",
+   "skor": 83.9
+  },
+  {
+   "dil": "nl",
+   "ornek": "Ik word niet graag wakker zonder koffie.",
+   "ing": "I am not always eager to wake up without coffee.",
+   "geri": "Ik ben niet altijd uitgeput om zonder koffie te wakker worden.",
+   "skor": 71.4
+  },
+  {
+   "dil": "pl",
+   "ornek": "Przeczytaj ten plik i wyjaśnij co robi.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Odczytaj ten plik i opisując go, wyjaśnij co on robi.",
+   "skor": 85.7
+  },
+  {
+   "dil": "pl",
+   "ornek": "Dzisiaj jest bardzo piękna pogoda i chciałbym wyjść.",
+   "ing": "Today is very beautiful weather and I would like to go out.",
+   "geri": "Jutro jest bardzo piękna pogoda i chciałbym wyjść.",
+   "skor": 90.0
+  },
+  {
+   "dil": "pl",
+   "ornek": "Nie lubię budzić się bez kawy.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Nie lubię wstajć bez kawy.",
+   "skor": 74.1
+  },
+  {
+   "dil": "ru",
+   "ornek": "Прочитай этот файл и объясни, что он делает.",
+   "ing": "Read this file and explain what it does.",
+   "geri": "Читайте этот файл и объясните, что он делает.",
+   "skor": 91.8
+  },
+  {
+   "dil": "ru",
+   "ornek": "Сегодня очень хорошая погода, и я хочу выйти на улицу.",
+   "ing": "Today is very good weather, and I want to go out on the street.",
+   "geri": "Сегодня очень хорошее погода, и я хочу выйти на улицу.",
+   "skor": 96.2
+  },
+  {
+   "dil": "ru",
+   "ornek": "Я не люблю просыпаться без кофе.",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "Я не люблю просыпаться без кофеина.",
+   "skor": 95.4
+  },
+  {
+   "dil": "ja",
+   "ornek": "このファイルを読んで、何をしているか説明してください。",
+   "ing": "Read this file and explain what you are doing.",
+   "geri": "読み込みをし、何を行っているのか説明してください。",
+   "skor": 65.4
+  },
+  {
+   "dil": "ja",
+   "ornek": "今日はとても良い天気ですね、外に出たいです。",
+   "ing": "Today is very nice weather, I want to go out.",
+   "geri": "今日の天気はとても良いです。私は外出したいと思います。",
+   "skor": 44.9
+  },
+  {
+   "dil": "ja",
+   "ornek": "コーヒーなしで起きるのは好きではありません。",
+   "ing": "I don't like waking up without coffee.",
+   "geri": "私はコーヒーを飲まないと目が覚めません。",
+   "skor": 42.9
+  }
+ ]
+}

@@ -317,8 +317,8 @@ def test_ceviri():
     translator._CACHE.clear()
     gercek = translator._yerel_ceviri
 
-    def bozucu(metin, hedef_ad):
-        cev = gercek(metin, hedef_ad)
+    def bozucu(metin, hedef_ad, kaynak_ad=""):
+        cev = gercek(metin, hedef_ad, kaynak_ad)
         if not cev:
             return None
         for i in range(5):

@@ -374,6 +374,26 @@ cevrilir. Boylece 1.5B modelin zayif Turkcesi sorun olmaktan cikar.
 - **Durum:** `GET /api/translator/status` — saglayici (gemini / local / auto / none),
   model dili (en), yanit dili (kullanici dili).
 
+### Cevrimdisi mod (Gemini kotasi doldugunda)
+
+Gemini kotasi dolunca ceviri katmani yerel modele dustugu icin **yerel kalite
+olcerek yonetiliyor**. `tools\test-offline-translate.py` 10 dilde gidis-donus
+testi yapar (ornek → Ingilizce → ayni dil, 0-100 puan):
+
+```powershell
+python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
+```
+
+| Olcutu | Deger |
+|---|---|
+| Baslangic (eski istem, sicaklik 0.1) | 58.8 / 100 |
+| **Su an** | **83.7 / 100** |
+
+Yerel model icin ayri bir istem kullanilir (kaynak dili yazili, "word for word"
+vurgulu), tekrar cezasi uygulanir, "echo" (ceviriyi yapmayip metni aynen geri
+verme) ve "reddetme metni" tespit edilerek kullaniciya hicbir zaman bozuk
+cevap gosterilmez.
+
 ### Egitim
 
 `tools\train-agents.py` saf Python lojistik regresyon ile **karakter n-gram**

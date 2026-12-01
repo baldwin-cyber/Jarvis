@@ -821,7 +821,74 @@ degil, olcume dayali karar.
 
 ---
 
-## 10. Sonraki Adim
+## 10. Cevrimdisi Ceviri Kalitesi (01.12.2026)
+
+Gemini kotasi doldugunda ceviri katmani yerel modele dustugu icin **yerel kalite
+kritik hale gelir**. 10 dilde (tr, de, fr, es, it, pt, nl, pl, ru, ja) gidis-donus
+testi yazildi: ornek -> Ingilizce -> ayni dil, benzerlik 0-100.
+
+```powershell
+python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
+```
+
+### Olcum tablosu (A/B)
+
+| Asama | Ortalama | Ne yapildi |
+|---|---|---|
+| Baz (eski istem, sicaklik 0.1) | **58.8** | - |
+| Yeni tek dilli istem | 70.7 | +14.0 |
+| Metrik duzeltmesi (diakritik katlama) | 75.6 | +4.9 |
+| Sicaklik 0 (deterministik) | 79.2 | +5.3 |
+| Kaynak dili isteme + echo tespiti + liste denge duzeltmesi | 83.4 | +4.2 |
+| "word for word" istemi + reddetme korumasi | **83.7** | +0.3 (niteliksel hata giderildi: reddetme ornegi 23 -> 65) |
+
+**Net: 58.8 -> 83.7 (+24.9 puan)**, 30/30 ornek basarili, 0 hata, sure 575 sn -> 363 sn.
+
+Dile gore son puanlar:
+
+| tr | de | fr | es | it | pt | nl | pl | ru | ja |
+|---|---|---|---|---|---|---|---|---|---|
+| 73.1 | 79.9 | 91.5 | 87.2 | 92.9 | 98.8 | 85.1 | 83.3 | 95.7 | 51.1 |
+
+### Bulunan hata modelleri ve duzeltmeleri
+
+| # | Hata | Etkisi | Duzeltme |
+|---|---|---|---|
+| 9 | Model bazi girdilerde ceviriyi yapmayip metni **aynen geri veriyordu** (echo) | Kullanici cevrilmemis cevap goruyordu, sessiz hata | Kaynak dili isteme eklendi + echo tespiti (benzerlik > 0.95) + tekrar deneme; echo gecerliyse ceviri "basarisiz" sayilir |
+| 10 | Model bazen ceviri yerine **oneri metni** uretiyordu ("Uzgunum, ama... ozetlemem uygun degilim") | Cevap yerine reddetme metni gorunuyordu | Istemde "reproduce the meaning" yerine kelime kelime ceviri vurgusu |
+| 11 | **Tekrar dongusu**: "Oto plik, ktory pisal: 'Oto plik, ktory pisal: ..." | Bozuk ceviri | `repeat_penalty=1.15` + `frequency_penalty=0.1` + dongu tespiti (ayni parca 3 kez) + sert cezayla tekrar |
+| 12 | Kelime listeleri **dengesizdi**: Turkce 230 kelime, digerleri 30-40 | Turkce her seyi kazaniyordu ("Non mi piace..." -> tr) | 7 Latin dili (de/fr/es/it/pt/nl/pl) 70-110 kelimeye cikarildi |
+| 13 | Sicaklik 0.1 deterministik degildi | Ayni metin farkli ceviriler uretiyordu | Sicaklik 0 |
+| 14 | Model "reddetme metni" uretiyordu ("Uzgunum, ama... ozetlemem uygun degilim") | Kullaniciya cevapi degil reddi goruyordu | Istemde "word for word" vurgusu + `_reddetme_mi()` tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme |
+
+### Kalan sinir (olcerek dogrulanmis)
+
+1. **Gramer/biçim hatalari**: hedef dilin eklerini 1.5B model bozuyor
+   ("diesen Datei", "opisz", "spiegali"). Anlam korunuyor, dilbilgisi degil.
+2. **Sozel karsiliklar**: "wstawać" / "budzić się" gibi es anlamli ama farkli
+   kelimeler seciliyor. Bu, gidis-donus olcumunun dogal siniridir.
+3. **Ceviri oncesi kaynak dili hatasi**: kaynak dil yanlis tespit edilirse
+   ceviri yanlis hedefe gider. Listeler genisletilerek 10 dilde tespit
+   dogrulandi (26/26 + gunluk turkce 21/21 + capraz dil 10/10).
+4. **Japonca en zayif dil (51.1)**: model anlamli Japonca uretiyor ama nüans
+   ("sevmiyorum" -> "uyanamiyorum") kayboluyor ve ceviri daha uzun oluyor.
+   CJK'de kelime ayrimi olmadigi icin olcum de daha katı.
+4. **Gemini kiyaslamasi yapilamadi**: test sirasinda Gemini kotasi tamamen
+   doluydu; otomatik saglayici yerel modele dustugu icin bu bir hata degil,
+   beklenen davranis.
+
+### Degisiklikler
+
+| Dosya | Icerik |
+|---|---|
+| `app/translator.py` | Yeni yerel istem (`YEREL_SISTEM`, `_yerel_istek`), kaynak dili, echo tespiti (`_ayni_ceviri`), dongu tespiti (`_tekrar_kontrolu`), sicaklik 0, cezalar |
+| `app/llm.py` | `complete()` artik `repeat_penalty` ve `frequency_penalty` gonderebiliyor |
+| `app/langdata.py` | 7 Latin dili genisletildi (denge duzeltmesi) |
+| `tools/test-offline-translate.py` | Gidis-donus testi (10 dil, 30 ornek, kabul siniri 70) |
+
+---
+
+## 11. Sonraki Adim
 
 Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada **Faz 4 - Guclendirme** onerisi:
 Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),

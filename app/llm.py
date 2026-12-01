@@ -153,7 +153,8 @@ class LlamaClient:
         raise last_error if last_error else RuntimeError("LLM akisi basarisiz")
 
     async def complete(self, messages: List[Dict], temperature: float = 0.2,
-                       max_tokens: int = 600) -> str:
+                       max_tokens: int = 600, repeat_penalty: float = 1.0,
+                       frequency_penalty: float = 0.0) -> str:
         payload = {
             "model": self.model,
             "messages": normalize_messages(messages),
@@ -161,6 +162,12 @@ class LlamaClient:
             "max_tokens": max_tokens,
             "stream": False,
         }
+        # Tekrar cezasi: kucuk modeller bazi cevirilerde donguye giriyor
+        # ("Oto plik, ktory pisal: ..." gibi). Varsayilan 1.0 = kapali.
+        if repeat_penalty and float(repeat_penalty) != 1.0:
+            payload["repeat_penalty"] = float(repeat_penalty)
+        if frequency_penalty:
+            payload["frequency_penalty"] = float(frequency_penalty)
         async with httpx.AsyncClient(timeout=self.timeout) as c:
             r = await c.post(f"{self.base_url}/v1/chat/completions", json=payload)
             if r.status_code >= 400:

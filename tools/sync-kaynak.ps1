@@ -29,6 +29,14 @@ if (Test-Path "$SRC\data\agents") {
     Write-Output '  egitim: data\agents (veri seti + model)'
 }
 
+# 3c) Cevrimdisi gidis-donus olcum raporu
+$off = "$SRC\data\offline-roundtrip.json"
+if (Test-Path $off) {
+    New-Item -ItemType Directory -Path "$DST\data" -Force | Out-Null
+    Copy-Item $off "$DST\data\offline-roundtrip.json" -Force
+    Write-Output '  olcum: data\offline-roundtrip.json'
+}
+
 # 4) Temizlik: onbellek, bos zip, test veritabani
 Get-ChildItem $DST -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 Get-ChildItem $DST -Recurse -File -Include '*.pyc','*.db' -ErrorAction SilentlyContinue | Remove-Item -Force
