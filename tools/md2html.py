@@ -43,8 +43,8 @@ strong{color:#fff}
 
 def inline(text: str) -> str:
     out = html.escape(text)
-    out = re.sub(r"`([^`]+)`", r"<code></code>", out)
-    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong></strong>", out)
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
     out = re.sub(r"(?<![*\w])\*([^*\n]+)\*(?!\w)", r"<em>\1</em>", out)
     out = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', out)
     return out
