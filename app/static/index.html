@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <title>Jarvis — Yerel Yapay Zeka Asistanı</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="phase1.css" />
   <!-- three.js yerel olarak sunulur; çalışma anında hiçbir CDN isteği yapılmaz -->
   <script defer src="vendor/three.min.js"></script>
   <script defer src="orb2d.js"></script>
@@ -42,6 +43,19 @@
           <span class="meta-k">Çalışma</span>
           <span class="meta-v" id="meta-uptime">—</span>
         </div>
+        <div class="meta meta-perf">
+          <span class="meta-k">CPU</span>
+          <span class="meta-v" id="meta-cpu">—</span>
+        </div>
+        <div class="meta meta-perf">
+          <span class="meta-k">RAM</span>
+          <span class="meta-v" id="meta-ram">—</span>
+        </div>
+        <div class="meta meta-perf">
+          <span class="meta-k">Disk</span>
+          <span class="meta-v" id="meta-disk">—</span>
+        </div>
+        <canvas class="spark" id="spark-cpu" width="96" height="26" role="img" aria-label="CPU kullanım grafiği"></canvas>
         <div class="meta meta-conn">
           <span class="meta-k">Bağlantı</span>
           <span class="meta-v" id="meta-conn">bağlanıyor…</span>
@@ -76,6 +90,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/></svg>
         </button>
 
+        <button type="button" class="icon-btn" id="btn-notify" aria-label="Windows bildirimlerini aç" aria-pressed="true" title="Windows bildirimleri: açık">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V10a6 6 0 1 1 12 0v6l1.5 2.5h-15Z"/><path d="M10 21h4"/></svg>
+        </button>
+
+        <button type="button" class="chip-btn" id="btn-tools" aria-expanded="false" title="Araçlar: konu şeridi, oturumlar, kod arama, diff, günlük analiz, dışa aktarım">Araçlar</button>
+
         <button type="button" class="icon-btn" id="btn-files" aria-label="Dosya kontrol panelini aç" aria-expanded="false" title="Dosyalar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2A1.7 1.7 0 0 1 5.2 5.5h3.1a1.7 1.7 0 0 1 1.3.6l1 1.2h7.2a1.7 1.7 0 0 1 1.7 1.7v7.3a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7Z"/></svg>
         </button>
@@ -104,6 +124,8 @@
           <h2 class="panel-title">Konuşma</h2>
           <div class="panel-head-tools">
             <span class="conn-pill" id="conn-pill" data-state="off">çevrimdışı</span>
+            <span class="session-pill" id="session-pill" title="Aktif oturum">Oturum 1</span>
+            <button type="button" class="ghost-btn" id="btn-new-session" title="Yeni oturum başlat">Yeni Oturum</button>
             <button type="button" class="ghost-btn" id="btn-clear-log" title="Yerel görünümü temizle">Temizle</button>
           </div>
         </header>
@@ -179,6 +201,91 @@
       </div>
       <footer class="drawer-foot fs-foot">
         <span class="fs-note">Salt okunur · Windows sistem klasörleri korumalı</span>
+      </footer>
+    </section>
+
+
+    <!-- ============ ARAÇLAR PANELİ (Faz 1) ============ -->
+    <section class="drawer drawer-tools" id="tools-drawer" hidden aria-label="Araçlar">
+      <header class="drawer-head">
+        <h2 class="drawer-title">Araçlar</h2>
+        <button type="button" class="icon-btn small" id="btn-tools-close" aria-label="Araçlar panelini kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="tool-tabs" role="tablist">
+        <button type="button" class="tool-tab active" data-tab="topics" role="tab" aria-selected="true">Konu Şeridi</button>
+        <button type="button" class="tool-tab" data-tab="sessions" role="tab" aria-selected="false">Oturumlar</button>
+        <button type="button" class="tool-tab" data-tab="search" role="tab" aria-selected="false">Kod Arama</button>
+        <button type="button" class="tool-tab" data-tab="diff" role="tab" aria-selected="false">Diff</button>
+        <button type="button" class="tool-tab" data-tab="daily" role="tab" aria-selected="false">Günlük</button>
+        <button type="button" class="tool-tab" data-tab="export" role="tab" aria-selected="false">Dışa Aktar</button>
+      </div>
+      <div class="drawer-body">
+
+        <section class="tool-pane" data-pane="topics">
+          <div class="tool-row">
+            <input type="search" id="topics-filter" class="field" placeholder="Konu başlığında ara…" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-topics-refresh">Yenile</button>
+          </div>
+          <div class="topic-list" id="topic-list"></div>
+        </section>
+
+        <section class="tool-pane" data-pane="sessions" hidden>
+          <div class="tool-row">
+            <input type="text" id="session-title" class="field" placeholder="Yeni oturum adı…" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-session-new">Yeni Oturum</button>
+          </div>
+          <div class="session-list" id="session-list"></div>
+        </section>
+
+        <section class="tool-pane" data-pane="search" hidden>
+          <div class="tool-row">
+            <input type="search" id="code-q" class="field" placeholder="Kod içinde ara (ör. pygame, print, def)" autocomplete="off" />
+            <select id="code-root" class="field field-sm" title="Arama kökü"></select>
+            <label class="chk"><input type="checkbox" id="code-regex" /> regex</label>
+            <button type="button" class="ghost-btn small" id="btn-code-search">Ara</button>
+          </div>
+          <div class="code-meta" id="code-meta"></div>
+          <div class="code-list" id="code-list"></div>
+        </section>
+
+        <section class="tool-pane" data-pane="diff" hidden>
+          <div class="tool-row">
+            <input type="text" id="diff-a" class="field" placeholder="1. dosya yolu" autocomplete="off" />
+            <input type="text" id="diff-b" class="field" placeholder="2. dosya yolu" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-diff-run">Karşılaştır</button>
+          </div>
+          <div class="diff-stats" id="diff-stats"></div>
+          <div class="diff-view" id="diff-view"></div>
+        </section>
+
+        <section class="tool-pane" data-pane="daily" hidden>
+          <div class="tool-row">
+            <button type="button" class="ghost-btn small" id="btn-daily-refresh">Günlüğü Tara</button>
+            <span class="tool-note" id="daily-note"></span>
+          </div>
+          <div class="daily-view" id="daily-view"></div>
+        </section>
+
+        <section class="tool-pane" data-pane="export" hidden>
+          <div class="tool-row">
+            <span class="tool-note">Aralık</span>
+            <input type="date" id="export-from" class="field field-sm" />
+            <input type="date" id="export-to" class="field field-sm" />
+            <select id="export-format" class="field field-sm">
+              <option value="md">Markdown</option>
+              <option value="html">HTML</option>
+              <option value="csv">CSV</option>
+            </select>
+            <button type="button" class="ghost-btn small" id="btn-export">Dışa Aktar</button>
+          </div>
+          <div class="export-result" id="export-result"></div>
+        </section>
+
+      </div>
+      <footer class="drawer-foot fs-foot">
+        <span class="fs-note">Tüm araçlar yerel çalışır — internet çıkmaz.</span>
       </footer>
     </section>
 

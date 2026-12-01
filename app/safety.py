@@ -137,6 +137,21 @@ def path_allowed(path: str) -> bool:
     return True
 
 
+def protected_reason(path: str) -> str:
+    """Korunan sistem yolu mu? Degilse bos string doner.
+
+    Sunucudaki dosya paneli ve features.py (kod arama / diff) bu ortak
+    fonksiyonu kullanir; boylece "hangi yol korumali" kurali tek yerde kalir.
+    """
+    if not path:
+        return ""
+    p = os.path.normpath(os.path.abspath(path)).replace("/", "\\").lower()
+    for prot in PROTECTED_ROOTS:
+        if re.search(prot, p):
+            return "Guvenlik: bu sistem yolu korumali, erisim engellendi."
+    return ""
+
+
 def run_command(command: str, timeout: int = TIMEOUT_SEC) -> Tuple[str, int]:
     """Komutu calistirir (sandbox: calisma dizini = workspace, yonetici yok)."""
     os.makedirs(WORKSPACE, exist_ok=True)

@@ -234,8 +234,40 @@ ve sonucu alip adima devam eder.
 | POST | `/api/fs/open` | Varsayilan programda ac |
 | POST | `/api/worker` | SSE akis — dogrudan Gemini iscine gorev |
 | GET | `/api/gemini-status` | Anahtar havuzu durumu, model zinciri |
+| GET | `/api/topics` | Konu seridi (sessizlik araligina gore bloklar) |
+| GET | `/api/sessions` | Oturum listesi + aktif oturum |
+| POST | `/api/sessions` | Oturum olustur / adlandir / etkinlestir / sil |
+| GET | `/api/sessions/{id}/messages` | Oturuma ait mesajlar |
+| GET | `/api/code-search` | Yerel kod arama (dosya + icerik, regex) |
+| GET | `/api/diff` | Iki dosya arasinda satir bazli renkli diff |
+| GET | `/api/daily-report` | Gunluk log analizi (hata siniflari) |
+| GET | `/api/export` | Gecmis raporunu md/html/csv olarak disa aktarir |
+| GET/POST | `/api/notifications` | Windows bildirimleri ac/kapa |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
+
+---
+
+## Faz 1 ozellikleri (Araclar paneli)
+
+Ust cubuktaki **Araclar** dugmesi alti sekme acar; hepsi tamamen yerel calisir.
+
+| # | Ozellik | Ne yapar | Uc |
+|---|---|---|---|
+| 1 | **Birlestirilmis Gecmis + Konu Seridi** | Mesajlari 30 dk sessizlik araligina gore konu bloklarina boler, anahtar kelime cikarir | `GET /api/topics` |
+| 2 | **Yerel Kod Arama** | Secili klasorde dosya adi + icerik aramasi (regex destekli, 4 sn butce) | `GET /api/code-search` |
+| 3 | **Konu Bazli Oturum** | Oturum olustur / adlandir / etkinlestir / sil; sohbet aktif oturuma baglanir | `GET/POST /api/sessions` |
+| 6 | **Renkli Diff** | Iki dosyayi satir bazinda karsilastirir; eklenen/silinen/degen satirlar renklenir | `GET /api/diff` |
+| 10 | **Windows Bildirimleri** | Onay beklenince, gorev bitince veya hata olunca Windows toast | `GET/POST /api/notifications` |
+| 11 | **Canli Performans Izleyici** | Ust cubukta CPU/RAM/Disk + 60 noktalik CPU sparkline | `GET /api/metrics` |
+| 13 | **Gunluk Analizi** | Loglari tarar, hata siniflarini ve en cok istenen uclari ozetler | `GET /api/daily-report` |
+| 21 | **Rapor Disa Aktarma** | Gecmisi Markdown/HTML/CSV olarak masaustune yazar | `GET /api/export` |
+
+### Faz 1 testi
+
+```powershell
+python tools\test-phase1.py   # 10 kabul kriteri
+```
 
 ---
 

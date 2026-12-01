@@ -33,6 +33,7 @@ from pydantic import BaseModel
 import safety
 import gemini
 import worker
+import features
 from llm import LlamaClient
 from memory import Memory
 
@@ -248,6 +249,10 @@ memory = Memory()
 pending: Dict[str, Dict[str, Any]] = {}
 STATE: Dict[str, Any] = {"mode": "idle"}
 METRICS: Dict[str, Any] = {"tps": 0.0, "prompt_tps": 0.0, "ctx_used": 0, "last_ms": 0}
+# Aktif oturum (ozellik 3): sohbet, ozet ve gecmis bu oturuma bagli.
+ACTIVE_SESSION: int = 1
+# Performans gecmisi (ozellik 11) - sparkline icin kayan tampon.
+_PERF_HIST: List[float] = []
 
 try:
     os.makedirs(os.path.join(BASE_DIR, "static"), exist_ok=True)
@@ -325,7 +330,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     # Bu blok promptun en buyuk parcasidi; kisa tutmak ilk token suresini
     # dogrudan belirler (bu makinede her token ~63 ms).
     ctx: List[str] = []
-    summary = memory.latest_summary()
+    summary = memory.latest_summary(session_id=ACTIVE_SESSION)
     if summary:
         ctx.append("Onceki ozet: " + summary[:120])
     try:
@@ -346,7 +351,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     # Gecmis kisitli: zayif CPU'da uzun baglam her turde yeniden
     # degerlendirilir (yavas). Prompt onbellegi (LCP) sayesinde sabit
     # onek (sistem promptu) yeniden kullanilir.
-    recent = memory.recent_messages(limit=6)
+    recent = memory.recent_messages(session_id=ACTIVE_SESSION, limit=6)
 
     kept: List[Dict[str, str]] = []
     used = 0
@@ -389,12 +394,12 @@ async def maybe_summarize() -> None:
     """Eski mesajlari ozetleyerek 16K pencereyi korur."""
     try:
         total = 0
-        rows = memory.recent_messages(limit=400)
+        rows = memory.recent_messages(session_id=ACTIVE_SESSION, limit=400)
         for r in rows:
             total += est_tokens(r["content"]) + 6
         if total < CONTEXT_TOKENS * 0.65:
             return
-        old = memory.recent_messages(limit=400)[:12]
+        old = memory.recent_messages(session_id=ACTIVE_SESSION, limit=400)[:12]
         if len(old) < 6:
             return
         blob = "\n".join(f"{m['role']}: {m['content'][:600]}" for m in old)
@@ -406,8 +411,8 @@ async def maybe_summarize() -> None:
              {"role": "user", "content": blob}],
             temperature=0.1, max_tokens=350)
         if summary and len(summary.strip()) > 40:
-            memory.add_summary(summary.strip())
-            memory.delete_oldest(len(old))
+            memory.add_summary(summary.strip(), session_id=ACTIVE_SESSION)
+            memory.delete_oldest(len(old), session_id=ACTIVE_SESSION)
     except Exception:
         pass
 
@@ -442,6 +447,13 @@ async def state() -> Dict[str, Any]:
 
 @app.get("/api/metrics")
 async def metrics() -> Dict[str, Any]:
+    """Model metrikleri + sistem olcumleri (ozellik 11)."""
+    sysm = await asyncio.to_thread(features.system_metrics)
+    cpu = sysm.get("cpu_pct")
+    if cpu is not None:
+        _PERF_HIST.append(float(cpu))
+        if len(_PERF_HIST) > 60:
+            del _PERF_HIST[:-60]
     return {
         "tps": METRICS["tps"],
         "prompt_tps": METRICS["prompt_tps"],
@@ -449,12 +461,26 @@ async def metrics() -> Dict[str, Any]:
         "model": await model_display_name(),
         "uptime_s": int(time.time() - START_TIME),
         "pending": len(pending),
+        "cpu_pct": sysm.get("cpu_pct"),
+        "ram_used_mb": sysm.get("ram_used_mb"),
+        "ram_total_mb": sysm.get("ram_total_mb"),
+        "ram_pct": sysm.get("ram_pct"),
+        "disk_used_gb": sysm.get("disk_used_gb"),
+        "disk_total_gb": sysm.get("disk_total_gb"),
+        "disk_pct": sysm.get("disk_pct"),
+        "history": list(_PERF_HIST),
+        "session": ACTIVE_SESSION,
     }
 
 
 @app.get("/api/history")
-async def history(limit: int = 100) -> Dict[str, Any]:
-    return {"items": memory.recent_messages(limit=limit)}
+async def history(limit: int = 100, session: int = 0) -> Dict[str, Any]:
+    """session=0 -> tum oturumlar; session>0 -> sadece o oturum."""
+    if session and int(session) > 0:
+        items = memory.session_messages(int(session), limit=limit)
+    else:
+        items = memory.recent_messages_all(limit=limit)
+    return {"items": items, "session": ACTIVE_SESSION}
 
 
 @app.get("/api/memory")
@@ -490,7 +516,7 @@ async def _worker_stream(task: str):
     STATE["mode"] = "thinking"
     parts: List[str] = []
     try:
-        memory.add_message("user", task)
+        memory.add_message("user", task, session_id=ACTIVE_SESSION)
     except Exception:
         pass
     try:
@@ -503,9 +529,12 @@ async def _worker_stream(task: str):
     finally:
         worker.JOBS.pop(jid, None)
     out = "".join(parts).strip()
+    asyncio.create_task(push_notify("Gorev tamamlandi",
+                                    (task[:90] if task else "Isci gorevi bitti.")))
     try:
         if out:
-            memory.add_message("assistant", out, tokens=est_tokens(out))
+            memory.add_message("assistant", out, session_id=ACTIVE_SESSION,
+                               tokens=est_tokens(out))
     except Exception:
         pass
     elapsed = max(time.time() - t0, 0.001)
@@ -572,7 +601,7 @@ async def chat(req: ChatReq) -> StreamingResponse:
             return
 
         try:
-            memory.add_message("user", user_msg)
+            memory.add_message("user", user_msg, session_id=ACTIVE_SESSION)
         except Exception as exc:
             # Veritabani hatasi akisi BOZMASIN; sadece kayit atlanir.
             yield sse({"type": "error", "message": "Kayit hatasi: " + str(exc)})
@@ -606,6 +635,8 @@ async def chat(req: ChatReq) -> StreamingResponse:
                                         "command": item["command"], "reason": reason,
                                         "risk": risk, "why": why, "ts": time.time()}
                         memory.log_command(cid, item["command"], reason, risk)
+                        asyncio.create_task(push_notify(
+                            "Onay bekleniyor", str(item["command"])[:120]))
                         yield sse({"type": "command", "id": cid, "command": item["command"],
                                    "reason": reason, "risk": risk})
                     elif item["kind"] == "write":
@@ -624,6 +655,7 @@ async def chat(req: ChatReq) -> StreamingResponse:
                 if time.time() - t0 > 900:
                     raise TimeoutError("Zaman asimi")
         except Exception as exc:
+            asyncio.create_task(push_notify("Jarvis hatasi", str(exc)[:120]))
             yield sse({"type": "error", "message": str(exc)})
 
         for item in parser.flush():
@@ -638,7 +670,8 @@ async def chat(req: ChatReq) -> StreamingResponse:
         store_text = raw_text or text
         try:
             if store_text:
-                memory.add_message("assistant", store_text, tokens=est_tokens(store_text))
+                memory.add_message("assistant", store_text, session_id=ACTIVE_SESSION,
+                                   tokens=est_tokens(store_text))
         except Exception as exc:
             # ASLA akisi yarida kesme: istemci "IncompleteRead" alir.
             yield sse({"type": "error", "message": "Kayit hatasi: " + str(exc)})
@@ -817,6 +850,168 @@ async def fs_open(req: FsOpenReq) -> Dict[str, Any]:
         return {"ok": False, "error": "Bu isletim sistemi desteklemiyor."}
     except Exception as exc:
         return {"ok": False, "error": str(exc)}
+
+
+
+# --- FAZ 1 UCLARI: konu seridi, oturum, kod arama, diff, gunluk, export, bildirim ----
+
+NOTIFY_KEY = "notify.enabled"
+
+
+def notify_enabled() -> bool:
+    return memory.get_setting(NOTIFY_KEY, "1") != "0"
+
+
+async def push_notify(title: str, body: str) -> None:
+    """Windows bildirimi (ozellik 10). Hata durumunda sessizce gec."""
+    if not notify_enabled():
+        return
+    try:
+        await asyncio.to_thread(features.notify, title, body)
+    except Exception:
+        pass
+
+
+class NotifyReq(BaseModel):
+    enabled: bool = True
+
+
+class SessionReq(BaseModel):
+    id: int = 0
+    title: str = ""
+    action: str = "create"     # create | rename | delete | activate
+
+
+@app.get("/api/notifications")
+async def notifications_get() -> Dict[str, Any]:
+    return {"enabled": notify_enabled()}
+
+
+@app.post("/api/notifications")
+async def notifications_set(req: NotifyReq) -> Dict[str, Any]:
+    memory.set_setting(NOTIFY_KEY, "1" if req.enabled else "0")
+    return {"ok": True, "enabled": bool(req.enabled)}
+
+
+@app.get("/api/topics")
+async def topics(gap: int = 1800, limit: int = 40) -> Dict[str, Any]:
+    """Konu seridi (ozellik 1): sessizlik araligina gore bolunmus bloklar."""
+    try:
+        items = memory.topic_blocks(gap_sec=max(60, int(gap)), limit=min(80, int(limit)))
+    except Exception as exc:
+        return {"items": [], "error": str(exc)}
+    return {"items": items, "session": ACTIVE_SESSION}
+
+
+@app.get("/api/sessions")
+async def sessions_list() -> Dict[str, Any]:
+    """Oturum listesi (ozellik 3)."""
+    try:
+        items = memory.list_sessions()
+    except Exception as exc:
+        return {"items": [], "active": ACTIVE_SESSION, "error": str(exc)}
+    return {"items": items, "active": ACTIVE_SESSION}
+
+
+@app.post("/api/sessions")
+async def sessions_action(req: SessionReq) -> Dict[str, Any]:
+    """Oturum olustur / yeniden adlandir / sil / etkinlestir."""
+    global ACTIVE_SESSION
+    act = (req.action or "create").strip().lower()
+    try:
+        if act == "create":
+            sid = memory.create_session(req.title)
+            return {"ok": True, "id": sid, "active": ACTIVE_SESSION}
+        if act == "rename":
+            ok = memory.rename_session(int(req.id), req.title)
+            return {"ok": bool(ok), "id": req.id}
+        if act == "delete":
+            n = memory.delete_session(int(req.id))
+            if int(req.id) == ACTIVE_SESSION:
+                ACTIVE_SESSION = 1
+            return {"ok": True, "deleted": n, "active": ACTIVE_SESSION}
+        if act == "activate":
+            known = {s["id"] for s in memory.list_sessions()}
+            sid = int(req.id) or 1
+            if sid not in known:
+                return {"ok": False, "error": "Oturum bulunamadi."}
+            ACTIVE_SESSION = sid
+            return {"ok": True, "active": ACTIVE_SESSION}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": False, "error": "Bilinmeyen islem: " + act}
+
+
+@app.get("/api/sessions/{sid}/messages")
+async def sessions_messages(sid: int, limit: int = 100) -> Dict[str, Any]:
+    try:
+        items = memory.session_messages(int(sid), limit=min(500, int(limit)))
+    except Exception as exc:
+        return {"items": [], "error": str(exc)}
+    return {"items": items, "session": int(sid)}
+
+
+@app.get("/api/code-search")
+async def code_search(q: str = "", root: str = "", regex: bool = False,
+                       limit: int = 40) -> Dict[str, Any]:
+    """Yerel kod arama (ozellik 2)."""
+    try:
+        return await asyncio.to_thread(features.code_search, q, root, regex,
+                                      max(1, min(120, int(limit))))
+    except Exception as exc:
+        return {"ok": False, "error": str(exc), "hits": [], "files": 0}
+
+
+@app.get("/api/diff")
+async def diff(path: str = "", other: str = "") -> Dict[str, Any]:
+    """Iki dosya arasinda renkli diff (ozellik 6)."""
+    if not path or not other:
+        return {"ok": False, "error": "Iki dosya yolu da verilmeli."}
+    try:
+        return await asyncio.to_thread(features.diff_files, path, other)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+@app.get("/api/daily-report")
+async def daily_report() -> Dict[str, Any]:
+    """Gunluk log analizi (ozellik 13)."""
+    try:
+        return await asyncio.to_thread(features.daily_report, True)
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+@app.get("/api/export")
+async def export_report(format: str = "md", from_ts: float = 0.0,
+                        to_ts: float = 0.0) -> Dict[str, Any]:
+    """Gecmis/komut raporunu disa aktarir (ozellik 21)."""
+    fmt = (format or "md").strip().lower()
+    if fmt not in ("md", "html", "csv"):
+        return {"ok": False, "error": "Bilinmeyen format (md | html | csv)."}
+    try:
+        msgs = memory.messages_between(float(from_ts),
+                                       float(to_ts) if to_ts else None)
+        cmds = memory.commands_between(float(from_ts),
+                                       float(to_ts) if to_ts else None)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    lo = time.strftime("%d.%m.%Y", time.localtime(float(from_ts))) if from_ts else "basi"
+    hi = time.strftime("%d.%m.%Y", time.localtime(float(to_ts))) if to_ts else "simdi"
+    meta = {"range": lo + " - " + hi}
+    try:
+        if fmt == "md":
+            content = features.export_markdown(msgs, cmds, meta)
+        elif fmt == "html":
+            content = features.export_html(msgs, cmds, meta)
+        else:
+            content = features.export_csv(msgs, cmds, meta)
+        saved = features.save_export(fmt, content)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "path": saved["path"], "name": saved["name"],
+            "bytes": saved["bytes"], "messages": len(msgs), "commands": len(cmds),
+            "format": fmt}
 
 
 # --- TUM API ROTALARI BITTI; simdi statik dosya yakalayici (en sonda olmali) ---

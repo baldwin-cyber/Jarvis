@@ -233,3 +233,155 @@ class Memory:
             self.conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)",
                               (key, value))
             self.conn.commit()
+
+    # ---------- oturum yonetimi (ozellik 3) ----------
+    def list_sessions(self) -> List[Dict[str, Any]]:
+        """Oturum listesi + mesaj sayilari."""
+        rows = self.conn.execute(
+            "SELECT s.id, s.title, s.created, s.updated, "
+            "(SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id) AS n_msgs, "
+            "(SELECT COUNT(*) FROM summaries x WHERE x.session_id = s.id) AS n_summ "
+            "FROM sessions s ORDER BY s.updated DESC").fetchall()
+        return [dict(r) for r in rows]
+
+    def create_session(self, title: str = "") -> int:
+        """Yeni oturum olusturur, id doner."""
+        now = time.time()
+        title = (title or "").strip() or ("Oturum " + time.strftime("%d.%m %H:%M"))
+        with self.lock:
+            cur = self.conn.execute(
+                "INSERT INTO sessions (title, created, updated) VALUES (?,?,?)",
+                (title, now, now))
+            self.conn.commit()
+            return int(cur.lastrowid)
+
+    def rename_session(self, sid: int, title: str) -> bool:
+        title = (title or "").strip()
+        if not title:
+            return False
+        with self.lock:
+            cur = self.conn.execute(
+                "UPDATE sessions SET title=?, updated=? WHERE id=?",
+                (title, time.time(), sid))
+            self.conn.commit()
+            return cur.rowcount > 0
+
+    def delete_session(self, sid: int) -> int:
+        """Oturumu ve mesajlarini siler. Ana oturum (id=1) silinmez."""
+        sid = int(sid)
+        if sid == 1:
+            return 0
+        with self.lock:
+            n = self.conn.execute(
+                "SELECT COUNT(*) FROM messages WHERE session_id=?", (sid,)).fetchone()[0]
+            self.conn.execute("DELETE FROM summaries WHERE session_id=?", (sid,))
+            self.conn.execute("DELETE FROM messages WHERE session_id=?", (sid,))
+            self.conn.execute("DELETE FROM sessions WHERE id=?", (sid,))
+            self.conn.commit()
+            return n
+
+    def recent_messages_all(self, limit: int = 100) -> List[Dict[str, Any]]:
+        """Tum oturumlarin mesajlari (en yeni en basta, kronolojik doner)."""
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, session_id, role, content, ts, tokens FROM messages "
+                "ORDER BY id DESC LIMIT ?", (int(limit),)).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
+    def session_messages(self, session_id: int = 1, limit: int = 100) -> List[Dict[str, Any]]:
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, role, content, ts, tokens FROM messages "
+                "WHERE session_id=? ORDER BY id DESC LIMIT ?",
+                (int(session_id), int(limit))).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
+    # ---------- konu seridi (ozellik 1) ----------
+    def topic_blocks(self, gap_sec: int = 1800, limit: int = 40) -> List[Dict[str, Any]]:
+        """Mesajlari sessizlik araligina gore bloklara boler, konu basligi uretir."""
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, session_id, role, content, ts FROM messages "
+                "ORDER BY ts ASC").fetchall()
+        blocks: List[Dict[str, Any]] = []
+        cur: Optional[Dict[str, Any]] = None
+        prev_ts = 0.0
+        for r in rows:
+            if cur is None or (r["ts"] - prev_ts) > gap_sec or \
+                    cur["session_id"] != r["session_id"]:
+                cur = {"session_id": r["session_id"], "start": r["ts"], "end": r["ts"],
+                       "count": 0, "user_texts": [], "words": []}
+                blocks.append(cur)
+            cur["count"] += 1
+            cur["end"] = r["ts"]
+            prev_ts = r["ts"]
+            text = (r["content"] or "").strip()
+            if r["role"] == "user" and text and len(cur["user_texts"]) < 3:
+                cur["user_texts"].append(text)
+            cur["words"].extend(_words(text))
+        out: List[Dict[str, Any]] = []
+        for b in reversed(blocks[-limit:]):
+            title = (b["user_texts"][0] if b["user_texts"] else "(sohbet)")[:70]
+            title = " ".join(title.split())
+            counts: Dict[str, int] = {}
+            for w in b["words"]:
+                counts[w] = counts.get(w, 0) + 1
+            keyword = ""
+            for w, c in sorted(counts.items(), key=lambda x: -x[1]):
+                if c >= 2:
+                    keyword = w
+                    break
+            out.append({
+                "session_id": b["session_id"],
+                "title": title,
+                "keyword": keyword,
+                "count": b["count"],
+                "start": b["start"],
+                "end": b["end"],
+                "date": time.strftime("%d.%m.%Y", time.localtime(b["start"])),
+                "time": time.strftime("%H:%M", time.localtime(b["start"])),
+            })
+        return out
+
+    # ---------- disa aktarma (ozellik 21) ----------
+    def messages_between(self, from_ts: float = 0.0, to_ts: Optional[float] = None,
+                         limit: int = 5000) -> List[Dict[str, Any]]:
+        hi = to_ts if to_ts is not None else time.time() + 60
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, session_id, role, content, ts, tokens FROM messages "
+                "WHERE ts >= ? AND ts <= ? ORDER BY ts ASC LIMIT ?",
+                (float(from_ts), float(hi), int(limit))).fetchall()
+        return [dict(r) for r in rows]
+
+    def commands_between(self, from_ts: float = 0.0, to_ts: Optional[float] = None,
+                          limit: int = 5000) -> List[Dict[str, Any]]:
+        hi = to_ts if to_ts is not None else time.time() + 60
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT * FROM commands WHERE ts >= ? AND ts <= ? "
+                "ORDER BY ts ASC LIMIT ?", (float(from_ts), float(hi), int(limit))).fetchall()
+        return [dict(r) for r in rows]
+
+
+# ---------- konu basligi icin kelime cikarimi ----------
+STOPWORDS = {
+    "bir", "bu", "ve", "ile", "icin", "gibi", "cok", "daha", "ne", "var", "yok",
+    "de", "da", "ki", "mi", "mi", "mu", "mu", "ben", "sen", "biz", "siz", "ama",
+    "ancak", "veya", "sonra", "once", "sey", "her", "tum", "bunu", "bunlar",
+    "istiyorum", "istiyor", "yap", "yapar", "yapmak", "ol", "olsun", "oldu",
+    "gibi", "kadar", "sonra", "nasil", "nedir", "kim", "hangi", "mi", "mi",
+    "the", "this", "that", "with", "from", "have", "will", "your", "you",
+    "for", "and", "not", "but", "are", "was", "were", "can", "would",
+}
+
+
+def _words(text: str) -> List[str]:
+    """Metinden anlamli kelimeleri cikarir (konu anahtar kelimesi icin)."""
+    out: List[str] = []
+    for tok in re.findall(r"[A-Za-z0-9_]{4,}", (text or "").lower()):
+        if tok in STOPWORDS:
+            continue
+        out.append(tok)
+    return out
+

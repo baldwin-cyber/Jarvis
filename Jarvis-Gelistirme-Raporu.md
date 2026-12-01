@@ -527,6 +527,10 @@ Profil degisimi arayuze bir olay yayar, indirme seridi aninda guncellenir. Zaten
 
 ## 5. Fazlama Yol Haritasi
 
+> **DURUM (01.12.2026):** Faz 1'deki 8 ozelligin tamami uygulandi ve dogrulandi.
+> Test: `python tools\test-phase1.py` -> **10/10 kriter gecti**.
+> Yeni dosya: `app/features.py`; yeni arayuz: ust cubuktaki **Araclar** paneli (6 sekme).
+
 ### Faz 1 - Hizli kazanc (dusuk risk, 1-2 gun)
 
 | # | Ozellik | Neden once |

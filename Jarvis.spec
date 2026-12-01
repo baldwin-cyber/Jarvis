@@ -61,7 +61,7 @@ other_mods = [
 
 hidden = fastapi_mods + starlette_mods + uvicorn_mods + webview_mods + other_mods
 
-excluded = ['server', 'llm', 'memory', 'safety', 'gemini', 'worker',
+excluded = ['server', 'llm', 'memory', 'safety', 'gemini', 'worker', 'features',
             'tkinter', 'numpy', 'pandas',
             'matplotlib', 'scipy', 'pytest', 'IPython', 'jupyter']
 

@@ -1,0 +1,187 @@
+/* =========================================================
+   Jarvis - Faz 1 arayuz stilleri
+   Araclar paneli, performans gostergesi, konu seridi,
+   kod arama, diff, gunluk analiz, disa aktarma
+   ========================================================= */
+
+.meta-perf { min-width: 52px; }
+
+.spark {
+  align-self: center;
+  width: 96px; height: 26px;
+  margin-left: 4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--stroke);
+}
+
+.drawer-tools { width: min(560px, 92vw); }
+
+.tool-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--stroke);
+}
+.tool-tab {
+  font: inherit; font-size: 11.5px;
+  padding: 6px 11px;
+  color: var(--txt-faint);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tool-tab:hover { color: var(--txt-dim); background: var(--glass); }
+.tool-tab.active {
+  color: var(--txt);
+  background: var(--mode-soft);
+  border-color: color-mix(in srgb, var(--mode) 45%, transparent);
+}
+
+.tool-pane { display: flex; flex-direction: column; gap: 10px; }
+.tool-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tool-note { font-size: 11px; color: var(--txt-faint); }
+.field-sm { width: auto; min-width: 118px; padding: 6px 9px; font-size: 12px; }
+.chk {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--txt-dim);
+}
+
+.topic-list, .session-list, .code-list {
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.topic-item, .code-hit {
+  display: flex; flex-direction: column; gap: 3px;
+  width: 100%; text-align: left;
+  padding: 8px 10px;
+  color: var(--txt);
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  font: inherit; cursor: pointer;
+}
+.topic-item:hover, .code-hit:hover {
+  border-color: var(--stroke-strong);
+  background: var(--glass-strong);
+}
+.topic-item .item-time { margin-left: 0; }
+
+.session-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+}
+.session-item.active {
+  border-color: color-mix(in srgb, var(--mode) 50%, transparent);
+  background: var(--mode-soft);
+}
+.session-main {
+  flex: 1; display: flex; flex-direction: column; gap: 2px;
+  background: none; border: 0; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; padding: 4px 2px;
+}
+.session-title { font-size: 12.5px; color: var(--txt); }
+.session-meta { font-size: 10.5px; color: var(--txt-faint); }
+.ghost-btn.danger { color: var(--blocked); border-color: rgba(255, 95, 109, 0.35); }
+
+.session-pill {
+  font-size: 11px; color: var(--accent);
+  border: 1px solid rgba(79, 214, 255, 0.35);
+  border-radius: 999px; padding: 2px 9px;
+  max-width: 140px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+
+.code-meta { font-size: 11px; color: var(--txt-faint); font-family: var(--mono); }
+.code-line {
+  font-family: var(--mono); font-size: 11.5px; color: var(--txt-dim);
+  white-space: pre-wrap; word-break: break-all;
+  max-height: 44px; overflow: hidden;
+}
+
+.diff-stats { font-size: 11.5px; color: var(--txt-dim); font-family: var(--mono); }
+.diff-view {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  overflow: auto; max-height: 62vh;
+}
+.diff-table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--mono); font-size: 11.5px;
+}
+.diff-table td {
+  padding: 2px 6px; vertical-align: top;
+  white-space: pre-wrap; word-break: break-word;
+}
+.diff-no {
+  width: 42px; text-align: right;
+  color: var(--txt-faint);
+  background: rgba(255, 255, 255, 0.02);
+  user-select: none;
+}
+.diff-txt { width: 46%; }
+.diff-equal .diff-txt { color: var(--txt-dim); }
+.diff-add { background: rgba(61, 220, 132, 0.13); }
+.diff-add .diff-txt { color: #9ff0c4; }
+.diff-del { background: rgba(255, 95, 109, 0.13); }
+.diff-del .diff-txt { color: #ffb3ba; }
+.diff-replace { background: rgba(255, 200, 87, 0.11); }
+.diff-replace .diff-txt { color: #ffd98a; }
+
+.daily-view { display: flex; flex-direction: column; gap: 8px; }
+.daily-head { font-size: 11.5px; color: var(--txt-dim); }
+.daily-h { font-size: 12px; color: var(--txt-dim); margin: 6px 0 2px; }
+.daily-list { display: flex; flex-direction: column; gap: 4px; }
+.daily-row {
+  display: grid; grid-template-columns: 42px 118px 1fr;
+  gap: 8px; align-items: baseline;
+  font-size: 11px; padding: 4px 6px;
+  border-radius: 6px; background: var(--glass);
+}
+.daily-count { font-family: var(--mono); color: var(--warn); }
+.daily-cls { font-family: var(--mono); color: var(--accent); }
+.daily-sample {
+  color: var(--txt-faint); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+
+.export-result { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.export-ok { color: var(--safe); }
+.export-path {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--txt-faint); word-break: break-all;
+}
+
+#btn-notify.active { color: var(--accent); border-color: rgba(79, 214, 255, 0.45); }
+
+/* --- Faz 1: yerlesim duzeltmeleri --- */
+.app-shell > * { min-width: 0; }
+.statusbar { min-width: 0; overflow: hidden; }
+.statusbar > * { min-width: 0; }
+.status-meta { gap: 6px 14px; }
+
+.meta-perf {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+.meta-perf .meta-k { font-size: 9px; }
+.meta-perf .meta-v { font-size: 11.5px; max-width: 108px; }
+.spark { flex: none; }
+
+.workspace { min-width: 0; }
+.panel-head-tools { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+.session-pill { max-width: 112px; }
+
+.drawer-tools { max-height: min(82vh, 760px); }
+
+.status-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 6px;
+}
+.status-meta { flex-wrap: wrap; }

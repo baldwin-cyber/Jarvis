@@ -216,6 +216,11 @@
       if (el.metaUptime) el.metaUptime.textContent = fmtDuration(m.uptime_s);
       if (m.ctx_used != null && el.metaCtx) el.metaCtx.textContent = fmtCtx(m.ctx_used);
       if (m.model && el.metaModel) el.metaModel.textContent = m.model;
+      if ($('meta-cpu')) $('meta-cpu').textContent = (m.cpu_pct != null ? m.cpu_pct + '%' : '—');
+      if ($('meta-ram')) $('meta-ram').textContent = (m.ram_used_mb != null ? Math.round(m.ram_used_mb) + ' MB' : '—');
+      if ($('meta-disk')) $('meta-disk').textContent = (m.disk_used_gb != null ? m.disk_used_gb + ' GB' : '—');
+      if (m.history && m.history.length) { perfHistory = m.history; drawSpark($('spark-cpu'), perfHistory); }
+      if (m.session != null) setSessionPill(m.session, null);
       setConn(true);
     }).catch(function () { setConn(false); });
   }
@@ -708,9 +713,11 @@
       el.memoryDrawer.hidden = true;
       el.historyDrawer.hidden = true;
       el.filesDrawer.hidden = true;
+      $('tools-drawer').hidden = true;
       el.btnMemory.setAttribute('aria-expanded', 'false');
       el.btnHistory.setAttribute('aria-expanded', 'false');
       el.btnFiles.setAttribute('aria-expanded', 'false');
+      $('btn-tools').setAttribute('aria-expanded', 'false');
     }
     drawer.hidden = !open;
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -718,6 +725,7 @@
       if (drawer === el.memoryDrawer) searchMemory(el.memorySearch ? el.memorySearch.value : '');
       else if (drawer === el.historyDrawer) loadHistory(100);
       else if (drawer === el.filesDrawer) { loadFsRoots(); listDir(fsState.path || ''); }
+      else if (drawer === $('tools-drawer')) showToolTab(currentToolTab);
     }
   }
 
@@ -1190,6 +1198,41 @@
       });
     }
 
+    // --- Faz 1: araclar paneli ---
+    $('btn-tools').addEventListener('click', function () {
+      toggleDrawer($('tools-drawer'), $('btn-tools'));
+    });
+    $('btn-tools-close').addEventListener('click', function () {
+      $('tools-drawer').hidden = true;
+      $('btn-tools').setAttribute('aria-expanded', 'false');
+    });
+    var toolTabs = document.querySelectorAll('#tools-drawer .tool-tab');
+    for (var ti = 0; ti < toolTabs.length; ti++) {
+      toolTabs[ti].addEventListener('click', function (ev) {
+        showToolTab(ev.currentTarget.getAttribute('data-tab'));
+      });
+    }
+    $('btn-new-session').addEventListener('click', function () { newSession(''); });
+    $('btn-session-new').addEventListener('click', function () {
+      var name = $('session-title').value;
+      $('session-title').value = '';
+      newSession(name);
+    });
+    $('btn-topics-refresh').addEventListener('click', loadTopics);
+    var topicTimer = 0;
+    $('topics-filter').addEventListener('input', function () {
+      clearTimeout(topicTimer);
+      topicTimer = setTimeout(loadTopics, 250);
+    });
+    $('btn-code-search').addEventListener('click', runCodeSearch);
+    $('code-q').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); runCodeSearch(); }
+    });
+    $('btn-diff-run').addEventListener('click', runDiff);
+    $('btn-daily-refresh').addEventListener('click', loadDaily);
+    $('btn-export').addEventListener('click', runExport);
+    $('btn-notify').addEventListener('click', toggleNotify);
+
     // Bellek arama (debounce)
     var memTimer = 0;
     el.memorySearch.addEventListener('input', function () {
@@ -1218,9 +1261,11 @@
         el.memoryDrawer.hidden = true;
         el.historyDrawer.hidden = true;
         el.filesDrawer.hidden = true;
+        $('tools-drawer').hidden = true;
         el.btnMemory.setAttribute('aria-expanded', 'false');
         el.btnHistory.setAttribute('aria-expanded', 'false');
         el.btnFiles.setAttribute('aria-expanded', 'false');
+        $('btn-tools').setAttribute('aria-expanded', 'false');
       }
     });
 
@@ -1230,6 +1275,470 @@
       ttsVoice = pickVoice();
     }
   }
+
+  // =========================================================
+  // Faz 1 - konu seridi, oturumlar, performans gostergesi
+  // =========================================================
+  var currentToolTab = 'topics';
+  var perfHistory = [];
+
+  function drawSpark(canvas, data) {
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (!data || data.length < 2) return;
+    ctx.beginPath();
+    for (var i = 0; i < data.length; i++) {
+      var x = 1 + (i / (data.length - 1)) * (w - 2);
+      var y = h - 2 - (Math.max(0, Math.min(100, data[i])) / 100) * (h - 4);
+      if (i === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+    }
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.lineTo(w - 1, h);
+    ctx.lineTo(1, h);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(125,211,252,0.14)';
+    ctx.fill();
+  }
+
+  function setSessionPill(id, title) {
+    if (id == null) return;
+    state.activeSession = state.activeSession || { id: id, title: '' };
+    state.activeSession.id = id;
+    if (title) state.activeSession.title = title;
+    var pill = $('session-pill');
+    if (!pill) return;
+    pill.textContent = state.activeSession.title || ('Oturum ' + id);
+    pill.setAttribute('title', 'Aktif oturum #' + id);
+  }
+
+  function showToolTab(name) {
+    currentToolTab = name;
+    var panes = document.querySelectorAll('#tools-drawer .tool-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].hidden = panes[i].getAttribute('data-pane') !== name;
+    }
+    var tabs = document.querySelectorAll('#tools-drawer .tool-tab');
+    for (var k = 0; k < tabs.length; k++) {
+      var on = tabs[k].getAttribute('data-tab') === name;
+      tabs[k].classList.toggle('active', on);
+      tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    if (name === 'topics') loadTopics();
+    else if (name === 'sessions') loadSessions();
+    else if (name === 'search') loadCodeRoots();
+    else if (name === 'daily') loadDaily();
+  }
+
+  // --- Konu seridi (ozellik 1) ---
+  function loadTopics() {
+    var list = $('topic-list');
+    if (!list) return Promise.resolve();
+    return apiGet('/api/topics?limit=60').then(function (d) {
+      renderTopics((d && d.items) || []);
+      if (d && d.session != null) setSessionPill(d.session, null);
+    }).catch(function () { renderTopics([]); });
+  }
+
+  function renderTopics(items) {
+    var list = $('topic-list');
+    if (!list) return;
+    list.innerHTML = '';
+    var f = $('topics-filter');
+    var filter = f ? f.value.toLowerCase() : '';
+    var shown = items.filter(function (t) {
+      if (!filter) return true;
+      return (t.title || '').toLowerCase().indexOf(filter) !== -1 ||
+             (t.keyword || '').toLowerCase().indexOf(filter) !== -1;
+    });
+    if (!shown.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Konu bulunamadi.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (t) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'topic-item';
+      item.setAttribute('role', 'listitem');
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var when = document.createElement('span');
+      when.className = 'item-time';
+      when.textContent = t.date + ' ' + t.time;
+      var cnt = document.createElement('span');
+      cnt.className = 'item-score';
+      cnt.textContent = t.count + ' mesaj';
+      head.appendChild(when);
+      head.appendChild(cnt);
+      if (t.keyword) {
+        var kw = document.createElement('span');
+        kw.className = 'item-role';
+        kw.textContent = t.keyword;
+        head.appendChild(kw);
+      }
+      var title = document.createElement('div');
+      title.className = 'item-text';
+      title.textContent = t.title;
+      item.appendChild(head);
+      item.appendChild(title);
+      item.addEventListener('click', function () {
+        apiGet('/api/sessions/' + t.session_id + '/messages?limit=100').then(function (d) {
+          $('tools-drawer').hidden = true;
+          $('btn-tools').setAttribute('aria-expanded', 'false');
+          $('history-drawer').hidden = false;
+          $('btn-history').setAttribute('aria-expanded', 'true');
+          renderHistory((d && d.items) || []);
+        });
+      });
+      list.appendChild(item);
+    });
+  }
+
+  // --- Oturumlar (ozellik 3) ---
+  function loadSessions() {
+    var list = $('session-list');
+    if (!list) return Promise.resolve();
+    return apiGet('/api/sessions').then(function (d) {
+      renderSessions((d && d.items) || [], d && d.active);
+      if (d && d.active != null) setSessionPill(d.active, null);
+    }).catch(function () { renderSessions([], 1); });
+  }
+
+  function renderSessions(items, active) {
+    var list = $('session-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Oturum yok.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'session-item' + (s.id === active ? ' active' : '');
+      var main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'session-main';
+      var t = document.createElement('span');
+      t.className = 'session-title';
+      t.textContent = s.title;
+      var meta = document.createElement('span');
+      meta.className = 'session-meta';
+      meta.textContent = s.n_msgs + ' mesaj - ' + fmtTime(s.updated);
+      main.appendChild(t);
+      main.appendChild(meta);
+      main.addEventListener('click', function () { activateSession(s.id, s.title); });
+      row.appendChild(main);
+      if (s.id !== 1) {
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'ghost-btn small danger';
+        del.textContent = 'Sil';
+        del.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (!window.confirm('"' + s.title + '" oturumu silinsin mi?')) return;
+          apiPost('/api/sessions', { action: 'delete', id: s.id }).then(function (r) {
+            toast(r && r.ok ? 'Oturum silindi' : 'Silinemedi');
+            loadSessions();
+          });
+        });
+        row.appendChild(del);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function activateSession(id, title) {
+    apiPost('/api/sessions', { action: 'activate', id: id }).then(function (r) {
+      if (!r || !r.ok) { toast((r && r.error) || 'Oturum acilamadi'); return; }
+      setSessionPill(r.active, title);
+      $('chat-log').innerHTML = '';
+      loadSessions();
+      loadHistory(100);
+      toast('Aktif oturum: ' + (title || ('#' + r.active)));
+    });
+  }
+
+  function newSession(title) {
+    var t = title || '';
+    apiPost('/api/sessions', { action: 'create', title: t }).then(function (r) {
+      if (!r || !r.ok) { toast('Oturum olusturulamadi'); return; }
+      activateSession(r.id, t || ('Oturum ' + r.id));
+    });
+  }
+
+  // --- Yerel kod arama (ozellik 2) ---
+  var codeRootsLoaded = false;
+  function loadCodeRoots() {
+    var sel = $('code-root');
+    if (!sel || codeRootsLoaded) return;
+    codeRootsLoaded = true;
+    var ws = document.createElement('option');
+    ws.value = '';
+    ws.textContent = 'Calisma klasoru (workspace)';
+    sel.appendChild(ws);
+    apiGet('/api/fs/roots').then(function (d) {
+      (d.items || []).forEach(function (r) {
+        var o = document.createElement('option');
+        o.value = r.path;
+        o.textContent = r.label;
+        sel.appendChild(o);
+      });
+    }).catch(function () { });
+  }
+
+  function runCodeSearch() {
+    var list = $('code-list');
+    if (!list) return;
+    var q = $('code-q') ? $('code-q').value : '';
+    var root = $('code-root') ? $('code-root').value : '';
+    var rx = $('code-regex') && $('code-regex').checked;
+    if (!q.trim()) { toast('Arama metni bos'); return; }
+    $('code-meta').textContent = 'Araniyor...';
+    list.innerHTML = '';
+    apiGet('/api/code-search?q=' + encodeURIComponent(q) +
+           '&root=' + encodeURIComponent(root) +
+           '&regex=' + (rx ? 'true' : 'false') + '&limit=60').then(function (d) {
+      if (!d.ok) { $('code-meta').textContent = d.error || 'Arama basarisiz.'; return; }
+      $('code-meta').textContent = d.files + ' dosya tarandi, ' + d.hits.length +
+        ' eslesme, ' + d.ms + ' ms' + (d.truncated ? ' (sure siniri)' : '');
+      renderCodeHits(d.hits || []);
+    }).catch(function (e) {
+      $('code-meta').textContent = 'Arama hatasi: ' + e.message;
+    });
+  }
+
+  function renderCodeHits(hits) {
+    var list = $('code-list');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!hits.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'Eslesme yok.';
+      list.appendChild(empty);
+      return;
+    }
+    hits.forEach(function (h) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'code-hit';
+      var head = document.createElement('div');
+      head.className = 'item-head';
+      var f = document.createElement('span');
+      f.className = 'item-role';
+      f.textContent = h.rel;
+      var l = document.createElement('span');
+      l.className = 'item-time';
+      l.textContent = 'satir ' + h.line_no;
+      head.appendChild(f);
+      head.appendChild(l);
+      var code = document.createElement('div');
+      code.className = 'code-line';
+      code.textContent = h.line;
+      row.appendChild(head);
+      row.appendChild(code);
+      row.addEventListener('click', function () {
+        $('diff-a').value = h.path;
+        showToolTab('diff');
+        toast('Diff icin ikinci dosya yolunu gir');
+      });
+      list.appendChild(row);
+    });
+  }
+
+  // --- Renkli diff (ozellik 6) ---
+  function runDiff() {
+    if (!$('diff-view')) return;
+    var a = $('diff-a').value.trim();
+    var b = $('diff-b').value.trim();
+    if (!a || !b) { toast('Iki dosya yolu da gerekli'); return; }
+    $('diff-stats').textContent = 'Hesaplaniyor...';
+    $('diff-view').innerHTML = '';
+    apiGet('/api/diff?path=' + encodeURIComponent(a) + '&other=' + encodeURIComponent(b))
+      .then(function (d) {
+        if (!d.ok) { $('diff-stats').textContent = d.error || 'Diff uretilemedi.'; return; }
+        var st = d.stats || {};
+        $('diff-stats').textContent = d.a_name + ' -> ' + d.b_name + '  |  +' +
+          st.added + ' eklenen, -' + st.removed + ' silinen, ~' + st.changed +
+          ' degisen, ' + d.rows.length + ' satir';
+        renderDiff(d.rows || []);
+      }).catch(function (e) {
+        $('diff-stats').textContent = 'Diff hatasi: ' + e.message;
+      });
+  }
+
+  function renderDiff(rows) {
+    var box = $('diff-view');
+    if (!box) return;
+    box.innerHTML = '';
+    var table = document.createElement('table');
+    table.className = 'diff-table';
+    var tb = document.createElement('tbody');
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.className = 'diff-' + r.type;
+      var a = document.createElement('td');
+      a.className = 'diff-no';
+      a.textContent = r.a_no == null ? '' : String(r.a_no);
+      var b = document.createElement('td');
+      b.className = 'diff-no';
+      b.textContent = r.b_no == null ? '' : String(r.b_no);
+      var la = document.createElement('td');
+      la.className = 'diff-txt';
+      la.textContent = r.a;
+      var lb = document.createElement('td');
+      lb.className = 'diff-txt';
+      lb.textContent = r.b;
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(la); tr.appendChild(lb);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    box.appendChild(table);
+  }
+
+  // --- Gunluk analiz (ozellik 13) ---
+  function loadDaily() {
+    if (!$('daily-view')) return Promise.resolve();
+    $('daily-note').textContent = 'Taraniyor...';
+    return apiGet('/api/daily-report').then(function (d) {
+      $('daily-note').textContent = (d && d.ms != null ? d.ms + ' ms' : '');
+      renderDaily(d);
+    }).catch(function (e) {
+      $('daily-note').textContent = '';
+      $('daily-view').innerHTML = '';
+      var err = document.createElement('div');
+      err.className = 'empty-note';
+      err.textContent = 'Gunluk okunamadi: ' + e.message;
+      $('daily-view').appendChild(err);
+    });
+  }
+
+  function renderDaily(d) {
+    var box = $('daily-view');
+    if (!box || !d) return;
+    box.innerHTML = '';
+    var head = document.createElement('div');
+    head.className = 'daily-head';
+    head.textContent = d.date + ' - ' + d.total_lines + ' log satiri, ' +
+      ((d.requests && d.requests.total) || 0) + ' istek, ' + (d.error_total || 0) + ' hata';
+    box.appendChild(head);
+    var errors = d.errors || [];
+    var t = document.createElement('h4');
+    t.className = 'daily-h';
+    t.textContent = 'Hata siniflari';
+    box.appendChild(t);
+    if (!errors.length) {
+      var ok = document.createElement('div');
+      ok.className = 'empty-note';
+      ok.textContent = 'Loglarda hata sinifi bulunamadi.';
+      box.appendChild(ok);
+    } else {
+      var list = document.createElement('div');
+      list.className = 'daily-list';
+      errors.forEach(function (e) {
+        var row = document.createElement('div');
+        row.className = 'daily-row';
+        var n = document.createElement('span');
+        n.className = 'daily-count';
+        n.textContent = e.count + 'x';
+        var c = document.createElement('span');
+        c.className = 'daily-cls';
+        c.textContent = e.cls;
+        var s = document.createElement('span');
+        s.className = 'daily-sample';
+        s.textContent = e.sample || '';
+        row.appendChild(n); row.appendChild(c); row.appendChild(s);
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    }
+    var reqs = (d.requests && d.requests.by_path) || [];
+    if (reqs.length) {
+      var t2 = document.createElement('h4');
+      t2.className = 'daily-h';
+      t2.textContent = 'En cok istenen uclar';
+      box.appendChild(t2);
+      var l2 = document.createElement('div');
+      l2.className = 'daily-list';
+      reqs.forEach(function (r) {
+        var row = document.createElement('div');
+        row.className = 'daily-row';
+        var n = document.createElement('span');
+        n.className = 'daily-count';
+        n.textContent = r[1] + 'x';
+        var c = document.createElement('span');
+        c.className = 'daily-cls';
+        c.textContent = r[0];
+        row.appendChild(n); row.appendChild(c);
+        l2.appendChild(row);
+      });
+      box.appendChild(l2);
+    }
+  }
+
+  // --- Rapor disa aktarma (ozellik 21) ---
+  function runExport() {
+    if (!$('export-result')) return;
+    var fmt = $('export-format').value;
+    var from = $('export-from').value;
+    var to = $('export-to').value;
+    var fromTs = from ? new Date(from + 'T00:00:00').getTime() / 1000 : 0;
+    var toTs = to ? new Date(to + 'T23:59:59').getTime() / 1000 : 0;
+    $('export-result').textContent = 'Hazirlaniyor...';
+    apiGet('/api/export?format=' + encodeURIComponent(fmt) +
+           '&from_ts=' + fromTs + '&to_ts=' + toTs).then(function (d) {
+      if (!d.ok) { $('export-result').textContent = d.error || 'Disa aktarma basarisiz.'; return; }
+      $('export-result').innerHTML = '';
+      var ok = document.createElement('div');
+      ok.className = 'export-ok';
+      ok.textContent = 'Hazir: ' + d.name + ' (' + d.messages + ' mesaj, ' +
+        d.commands + ' komut, ' + d.bytes + ' bayt)';
+      var p = document.createElement('div');
+      p.className = 'export-path';
+      p.textContent = d.path;
+      $('export-result').appendChild(ok);
+      $('export-result').appendChild(p);
+      toast('Rapor masaustune yazildi');
+    }).catch(function (e) {
+      $('export-result').textContent = 'Hata: ' + e.message;
+    });
+  }
+
+  // --- Windows bildirim (ozellik 10) ---
+  function updateNotifyButton(on) {
+    var b = $('btn-notify');
+    if (!b) return;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Windows bildirimlerini kapat' : 'Windows bildirimlerini ac');
+    b.title = 'Windows bildirimleri: ' + (on ? 'acik' : 'kapali');
+  }
+
+  function loadNotifyState() {
+    return apiGet('/api/notifications').then(function (d) {
+      updateNotifyButton(!!(d && d.enabled));
+    }).catch(function () { });
+  }
+
+  function toggleNotify() {
+    var b = $('btn-notify');
+    var on = !(b && b.getAttribute('aria-pressed') === 'true');
+    apiPost('/api/notifications', { enabled: on }).then(function (d) {
+      updateNotifyButton(!!(d && d.enabled));
+      toast(on ? 'Windows bildirimleri acik' : 'Windows bildirimleri kapali');
+    }).catch(function () { });
+  }
+
+  // ===== FAZ1-BOLUM-2 =====
 
   // =========================================================
   // Başlatma
@@ -1261,6 +1770,8 @@
     });
     loadPending();
     loadHistory(100);
+    loadNotifyState();
+    loadSessions();
 
     // Periyodik metrikler
     // Metrikler: istekler yigilmasin diye ust uste binmez (onceki bitmeden
