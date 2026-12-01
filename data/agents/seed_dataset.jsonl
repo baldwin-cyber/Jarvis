@@ -1,0 +1,260 @@
+{"text":"Merhaba, nasılsın?","label":"chat","action":"chat","lang":"tr"}
+{"text":"Hey, how are you doing today?","label":"chat","action":"chat","lang":"en"}
+{"text":"İyi geceler, iyi uykular dilerim.","label":"chat","action":"chat","lang":"tr"}
+{"text":"Good night, sleep tight.","label":"chat","action":"chat","lang":"en"}
+{"text":"Teşekkür ederim, çok yardımcı oldun.","label":"chat","action":"chat","lang":"tr"}
+{"text":"Thanks a lot, that really helped me out.","label":"chat","action":"chat","lang":"en"}
+{"text":"Tamam, anladım.","label":"chat","action":"chat","lang":"tr"}
+{"text":"Got it, makes sense now.","label":"chat","action":"chat","lang":"en"}
+{"text":"Bugün hava çok güzel, değil mi?","label":"chat","action":"chat","lang":"tr"}
+{"text":"The weather is lovely today, isn't it?","label":"chat","action":"chat","lang":"en"}
+{"text":"2+2 kaç eder?","label":"chat","action":"chat","lang":"tr"}
+{"text":"What is 7 times 8?","label":"chat","action":"chat","lang":"en"}
+{"text":"Seni seviyorum, harika bir asistansın.","label":"chat","action":"chat","lang":"tr"}
+{"text":"I really like you, you are an awesome assistant.","label":"chat","action":"chat","lang":"en"}
+{"text":"Napıyorsun şu anda?","label":"chat","action":"chat","lang":"tr"}
+{"text":"What are you up to right now?","label":"chat","action":"chat","lang":"en"}
+{"text":"Biraz moralim bozuk, moral verir misin?","label":"chat","action":"chat","lang":"tr"}
+{"text":"I am feeling a bit down, cheer me up a little.","label":"chat","action":"chat","lang":"en"}
+{"text":"Kahve mi çay mı tercih edersin?","label":"chat","action":"chat","lang":"tr"}
+{"text":"Do you prefer coffee or tea?","label":"chat","action":"chat","lang":"en"}
+{"text":"Spor yapmayı ihmal ediyorum, motivasyon lazım.","label":"chat","action":"chat","lang":"tr"}
+{"text":"I keep postponing my workout, any motivation?","label":"chat","action":"chat","lang":"en"}
+{"text":"Kedim yine mobilyayı mahvetti.","label":"chat","action":"chat","lang":"tr"}
+{"text":"My cat destroyed the couch again.","label":"chat","action":"chat","lang":"en"}
+{"text":"Günün en güzel anı neydi sence?","label":"chat","action":"chat","lang":"tr"}
+{"text":"What was the best part of your day?","label":"chat","action":"chat","lang":"en"}
+{"text":"Yarın tatil, çok mutluyum.","label":"chat","action":"chat","lang":"tr"}
+{"text":"Tomorrow is my holiday, I am so happy.","label":"chat","action":"chat","lang":"en"}
+{"text":"Tamamdır, sonra konuşalım.","label":"chat","action":"chat","lang":"tr"}
+{"text":"I missed you so much.","label":"chat","action":"chat","lang":"en"}
+{"text":"Nasıl bir gün geçirdin, bir şeyler oldu mu?","label":"chat","action":"chat","lang":"tr"}
+{"text":"Günaydın, güzel bir gün olsun!","label":"chat","action":"chat","lang":"tr"}
+{"text":"Good morning, have a great day!","label":"chat","action":"chat","lang":"en"}
+{"text":"Yorgunum ama biraz sonra dinlenirim.","label":"chat","action":"chat","lang":"tr"}
+{"text":"klasördeki dosyaları listeler misin?","label":"chat","action":"chat","lang":"tr"}
+{"text":"could you list the files in the folder?","label":"chat","action":"chat","lang":"en"}
+{"text":"Çalışırken müzik dinlemek hoşuma gidiyor.","label":"chat","action":"chat","lang":"tr"}
+{"text":"Hazırım, ne zaman başlayalım?","label":"chat","action":"chat","lang":"tr"}
+{"text":"Python nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is Python?","label":"chat","action":"question","lang":"en"}
+{"text":"Liste nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is a list?","label":"chat","action":"question","lang":"en"}
+{"text":"Bir dosya nedir, dosya sistemi nasıl işliyor?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is a file?","label":"chat","action":"question","lang":"en"}
+{"text":"API ne demek?","label":"chat","action":"question","lang":"tr"}
+{"text":"What does an API mean?","label":"chat","action":"question","lang":"en"}
+{"text":"Bu kod ne yapıyor?","label":"chat","action":"question","lang":"tr"}
+{"text":"What does this code do?","label":"chat","action":"question","lang":"en"}
+{"text":"Derleyici ne işe yarar?","label":"chat","action":"question","lang":"tr"}
+{"text":"What does a compiler do?","label":"chat","action":"question","lang":"en"}
+{"text":"Algoritma nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Algoritma kavramını basit bir örnekle açıklar mısın?","label":"chat","action":"question","lang":"tr"}
+{"text":"Veritabanı ile dosya sistemi arasındaki fark nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Git branch ne işe yarar?","label":"chat","action":"question","lang":"tr"}
+{"text":"Sanal ortam nedir, neden oluşturulur?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is a virtual environment?","label":"chat","action":"question","lang":"en"}
+{"text":"Sen kimsin?","label":"chat","action":"question","lang":"tr"}
+{"text":"Who are you?","label":"chat","action":"question","lang":"en"}
+{"text":"Ne yapabilirsin?","label":"chat","action":"question","lang":"tr"}
+{"text":"What can you do?","label":"chat","action":"question","lang":"en"}
+{"text":"Nasıl çalışıyorsun?","label":"chat","action":"question","lang":"tr"}
+{"text":"How do you work?","label":"chat","action":"question","lang":"en"}
+{"text":"Hangi modeli kullanıyorsun?","label":"chat","action":"question","lang":"tr"}
+{"text":"Which model do you use?","label":"chat","action":"question","lang":"en"}
+{"text":"RAM kullanıyor musun?","label":"chat","action":"question","lang":"tr"}
+{"text":"Do you use RAM?","label":"chat","action":"question","lang":"en"}
+{"text":"Sözlük nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is a dictionary?","label":"chat","action":"question","lang":"en"}
+{"text":"Regex nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Decorator nedir, ne işe yarar?","label":"chat","action":"question","lang":"tr"}
+{"text":"Lambda nedir, nerede kullanılır?","label":"chat","action":"question","lang":"tr"}
+{"text":"Recursion kavramı tam olarak nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"JSON formatı nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Docker ne işe yarar?","label":"chat","action":"question","lang":"tr"}
+{"text":"JSONL ile CSV arasındaki fark ne?","label":"chat","action":"question","lang":"tr"}
+{"text":"Test yazmanın mantığı nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Kodda hata ayıklamak nasıl yapılır?","label":"chat","action":"question","lang":"tr"}
+{"text":"async ve await nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Kütüphane ile framework arasındaki fark nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"Yazılımda cache nedir?","label":"chat","action":"question","lang":"tr"}
+{"text":"What is the difference between a list and a tuple?","label":"chat","action":"question","lang":"en"}
+{"text":"Explain what a module is in Python.","label":"chat","action":"question","lang":"en"}
+{"text":"How do I read this stack trace?","label":"chat","action":"question","lang":"en"}
+{"text":"Bana bir şiir yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write me a poem.","label":"chat","action":"creative","lang":"en"}
+{"text":"Kısa bir hikaye anlat.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Tell me a short story.","label":"chat","action":"creative","lang":"en"}
+{"text":"Yılbaşı mesajı yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Draft a new year message.","label":"chat","action":"creative","lang":"en"}
+{"text":"Müdüre e-posta taslağı hazırla.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a short cover letter.","label":"chat","action":"creative","lang":"en"}
+{"text":"Motivasyon sözü yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Give me a motivational quote.","label":"chat","action":"creative","lang":"en"}
+{"text":"Akşam yemeği için bir yemek tarifi öner.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Suggest a dinner recipe.","label":"chat","action":"creative","lang":"en"}
+{"text":"Meme yazısı üret.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Make up a meme caption.","label":"chat","action":"creative","lang":"en"}
+{"text":"CV özeti yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a CV summary.","label":"chat","action":"creative","lang":"en"}
+{"text":"Yeni kahve dükkanı için bir slogan bul.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Come up with a slogan for a coffee shop.","label":"chat","action":"creative","lang":"en"}
+{"text":"Doğum günü mesajı yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a birthday message.","label":"chat","action":"creative","lang":"en"}
+{"text":"Düğün tebrik konuşması yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a toast for a wedding.","label":"chat","action":"creative","lang":"en"}
+{"text":"Hediye için kısa bir teşekkür notu yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a short thank you note.","label":"chat","action":"creative","lang":"en"}
+{"text":"Uygulama tanıtım metni yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a product description.","label":"chat","action":"creative","lang":"en"}
+{"text":"Blog yazısı için taslak hazırla.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Draft a blog post outline.","label":"chat","action":"creative","lang":"en"}
+{"text":"Elektrikli süpürge için reklam sloganı yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write an advertisement tagline.","label":"chat","action":"creative","lang":"en"}
+{"text":"Müzik grubu için kısa bir biyografi yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a band biography.","label":"chat","action":"creative","lang":"en"}
+{"text":"Film önerileri ver ve nedenlerini yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Suggest three movie recommendations with reasons.","label":"chat","action":"creative","lang":"en"}
+{"text":"Tatil için günlük program yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Resim için alt metin açıklaması yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Bir romanın kapanış paragrafını yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Şaka anlat.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Kibar bir iş görüşmesi için meslek kartı hazırla.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Yeni ürün için lansman metni yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Sosyal medya paylaşımı için kısa bir tweet yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a tweet announcing our launch.","label":"chat","action":"creative","lang":"en"}
+{"text":"Çocuklar için kısa bir tekerleme yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Sebzeli bir yemek için tarif yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Podcast için açılış metni yaz.","label":"chat","action":"creative","lang":"tr"}
+{"text":"Write a bedtime story for kids.","label":"chat","action":"creative","lang":"en"}
+{"text":"Nişan teklifi için kısa bir mektup taslağı yazar mısın?","label":"chat","action":"creative","lang":"tr"}
+{"text":"main.py dosyasını oluştur ve içine bir Merhaba Dünya scripti yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"Create a new file called game.py with a simple snake game.","label":"task","action":"write","lang":"en"}
+{"text":"workspace klasöründe utils.py adlı yeni bir dosya yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"Write a python script that renames all files in a folder.","label":"task","action":"write","lang":"en"}
+{"text":"Verileri diske kaydetmek için save_data.py dosyası oluştur.","label":"task","action":"write","lang":"tr"}
+{"text":"Add a new function to utils.py that formats currency.","label":"task","action":"write","lang":"en"}
+{"text":"README.md dosyasına kurulum adımlarını yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"Write the HTML and CSS for a login page.","label":"task","action":"write","lang":"en"}
+{"text":"requirements.txt dosyasına gerekli paketleri yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"Create a JSON file with sample user data.","label":"task","action":"write","lang":"en"}
+{"text":"styles.css dosyası yaz ve butonları mavi yap.","label":"task","action":"write","lang":"tr"}
+{"text":"Write a bash script that backs up the database.","label":"task","action":"write","lang":"en"}
+{"text":"index.html içine bir iletişim formu ekle ve HTML kodunu yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"Generate a makefile for the project.","label":"task","action":"write","lang":"en"}
+{"text":"notlar.txt dosyasına bugünkü toplantı notlarını yaz.","label":"task","action":"write","lang":"tr"}
+{"text":"config.yaml dosyası oluştur ve uygulama ayarlarını içine koy.","label":"task","action":"write","lang":"tr"}
+{"text":"ogrenci.py dosyasını yaz, sınıf ortalaması hesaplasın.","label":"task","action":"write","lang":"tr"}
+{"text":"docker-compose.yml dosyası yaz ve iki servis tanımla.","label":"task","action":"write","lang":"tr"}
+{"text":"Write unit tests for the calculator module in test_calc.py.","label":"task","action":"write","lang":"en"}
+{"text":"grafik.py dosyasını yaz ve bir çizgi grafiği çizsin.","label":"task","action":"write","lang":"tr"}
+{"text":"ana.py dosyasındaki fonksiyon adını düzenle, snake_case olsun.","label":"task","action":"edit","lang":"tr"}
+{"text":"Rename the variables in server.py to be more readable.","label":"task","action":"edit","lang":"en"}
+{"text":"README.md dosyasındaki eski bilgileri güncelle.","label":"task","action":"edit","lang":"tr"}
+{"text":"Update the docs folder markdown files with the new API usage.","label":"task","action":"edit","lang":"en"}
+{"text":"config.py dosyasına yeni bir ayar seçeneği ekle.","label":"task","action":"edit","lang":"tr"}
+{"text":"Fix the typo in the about page html.","label":"task","action":"edit","lang":"en"}
+{"text":"index.html dosyasındaki renk şemasını koyu tema olacak şekilde düzenle.","label":"task","action":"edit","lang":"tr"}
+{"text":"Add pagination to the users table in dashboard.html.","label":"task","action":"edit","lang":"en"}
+{"text":"styles.css içindeki tekrar eden blokları temizle.","label":"task","action":"edit","lang":"tr"}
+{"text":"Edit the timeout value in config.yaml to 30 seconds.","label":"task","action":"edit","lang":"en"}
+{"text":"main.py dosyasındaki hata mesajı yazımını düzelt.","label":"task","action":"edit","lang":"tr"}
+{"text":"Refactor the duplicated validation code in api.py.","label":"task","action":"edit","lang":"en"}
+{"text":"ogrenci.py dosyasına öğrenci silme özelliği ekle.","label":"task","action":"edit","lang":"tr"}
+{"text":"package.json dosyasına yeni bir script ekle.","label":"task","action":"edit","lang":"tr"}
+{"text":"Replace the old logo image reference in the css file.","label":"task","action":"edit","lang":"en"}
+{"text":"docker-compose.yml içindeki volume yolunu düzenle.","label":"task","action":"edit","lang":"tr"}
+{"text":"main.py dosyasını çalıştır ve çıktıyı göster.","label":"task","action":"run","lang":"tr"}
+{"text":"Run the script in the scripts folder and show the output.","label":"task","action":"run","lang":"en"}
+{"text":"projedeki testleri pytest ile koştur.","label":"task","action":"run","lang":"tr"}
+{"text":"Run the unit tests and report the failures.","label":"task","action":"run","lang":"en"}
+{"text":"requirements.txt içindeki paketleri pip ile kur.","label":"task","action":"run","lang":"tr"}
+{"text":"Install the dependencies from requirements.txt.","label":"task","action":"run","lang":"en"}
+{"text":"docker-compose.yml dosyasını up ile başlat.","label":"task","action":"run","lang":"tr"}
+{"text":"Start the dev server and tell me the port.","label":"task","action":"run","lang":"en"}
+{"text":"npm run build komutunu çalıştır.","label":"task","action":"run","lang":"tr"}
+{"text":"Run the build command for the frontend folder.","label":"task","action":"run","lang":"en"}
+{"text":"ogrenci.py dosyasını çalıştır ve ortalama hesabını kontrol et.","label":"task","action":"run","lang":"tr"}
+{"text":"Execute the lint check on the src directory.","label":"task","action":"run","lang":"en"}
+{"text":"build.sh betiğini çalıştır.","label":"task","action":"run","lang":"tr"}
+{"text":"tests klasöründeki test dosyalarını çalıştır.","label":"task","action":"run","lang":"tr"}
+{"text":"Run the database migration script in db/migrate.py.","label":"task","action":"run","lang":"en"}
+{"text":"server.py dosyasını başlat ve localhost çıktısını paylaş.","label":"task","action":"run","lang":"tr"}
+{"text":"config.json dosyasını oku ve içeriğini özetle.","label":"task","action":"read","lang":"tr"}
+{"text":"Read the config.json file and explain the values.","label":"task","action":"read","lang":"en"}
+{"text":"main.py dosyasının içeriğini oku ve ne yaptığını açıkla.","label":"task","action":"read","lang":"tr"}
+{"text":"Read the source code in main.py and explain what it does.","label":"task","action":"read","lang":"en"}
+{"text":"README.md dosyasını oku.","label":"task","action":"read","lang":"tr"}
+{"text":"Open the README.md and summarize it.","label":"task","action":"read","lang":"en"}
+{"text":"logs/app.log dosyasını oku ve hata kayıtlarını bul.","label":"task","action":"read","lang":"tr"}
+{"text":"Read the log file and list the errors.","label":"task","action":"read","lang":"en"}
+{"text":"data/users.csv dosyasını oku ve ilk beş satırı göster.","label":"task","action":"read","lang":"tr"}
+{"text":"Read data.csv and show the first rows.","label":"task","action":"read","lang":"en"}
+{"text":"requirements.txt dosyasını oku ve paket listesini ver.","label":"task","action":"read","lang":"tr"}
+{"text":"src klasöründeki dosya yapısını oku ve özetle.","label":"task","action":"read","lang":"tr"}
+{"text":"package.json dosyasını oku ve scriptleri listele.","label":"task","action":"read","lang":"tr"}
+{"text":"Read package.json and list the scripts.","label":"task","action":"read","lang":"en"}
+{"text":"docs/kurulum.md dosyasını oku.","label":"task","action":"read","lang":"tr"}
+{"text":"settings.yaml dosyasındaki ayarları oku ve açıkla.","label":"task","action":"read","lang":"tr"}
+{"text":"workspace klasöründeki .py dosyalarını listele.","label":"task","action":"list","lang":"tr"}
+{"text":"List the python files in the workspace folder.","label":"task","action":"list","lang":"en"}
+{"text":"projedeki tüm klasörleri listele.","label":"task","action":"list","lang":"tr"}
+{"text":"Show me all the directories in the project root.","label":"task","action":"list","lang":"en"}
+{"text":"data klasöründeki dosyaları isimleriyle listele.","label":"task","action":"list","lang":"tr"}
+{"text":"List the files inside the data directory.","label":"task","action":"list","lang":"en"}
+{"text":"src içindeki dosyaları boyutlarıyla listele.","label":"task","action":"list","lang":"tr"}
+{"text":"List the contents of the config folder with sizes.","label":"task","action":"list","lang":"en"}
+{"text":"tests klasöründeki test dosyalarını listele.","label":"task","action":"list","lang":"tr"}
+{"text":"Show the changed files in the git repository.","label":"task","action":"list","lang":"en"}
+{"text":"docs klasöründeki markdown dosyalarını listele.","label":"task","action":"list","lang":"tr"}
+{"text":"ana dizindeki .txt dosyalarını listele.","label":"task","action":"list","lang":"tr"}
+{"text":"List the JSON files under src.","label":"task","action":"list","lang":"en"}
+{"text":"tests klasöründeki her test dosyasının adını ve satır sayısını listele.","label":"task","action":"list","lang":"tr"}
+{"text":"projeyi derle ve hata çıktısını göster.","label":"task","action":"build","lang":"tr"}
+{"text":"Build the project and show the build log.","label":"task","action":"build","lang":"en"}
+{"text":"docker-compose.yml ile imajı oluştur.","label":"task","action":"build","lang":"tr"}
+{"text":"Compile the C++ source into an executable.","label":"task","action":"build","lang":"en"}
+{"text":"frontend klasöründe production build al.","label":"task","action":"build","lang":"tr"}
+{"text":"Create a production bundle for the web app.","label":"task","action":"build","lang":"en"}
+{"text":"pip ile paketi derle ve dağıtım dosyası üret.","label":"task","action":"build","lang":"tr"}
+{"text":"Build the wheel package for the python module.","label":"task","action":"build","lang":"en"}
+{"text":"Makefile içindeki build hedefini çalıştır.","label":"task","action":"build","lang":"tr"}
+{"text":"Run the make build command.","label":"task","action":"build","lang":"en"}
+{"text":"electron uygulamasını paketle.","label":"task","action":"build","lang":"tr"}
+{"text":"Bundle the electron app for windows.","label":"task","action":"build","lang":"en"}
+{"text":"statik siteyi derle ve dist klasörüne çıktı al.","label":"task","action":"build","lang":"tr"}
+{"text":"main.py dosyasındaki hata mesajını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"Fix the error in main.py.","label":"task","action":"fix","lang":"en"}
+{"text":"ogrenci.py dosyasındaki hatayı düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"Fix the failing test in test_parser.py.","label":"task","action":"fix","lang":"en"}
+{"text":"testlerdeki hatayı düzelt ve testlerin geçmesini sağla.","label":"task","action":"fix","lang":"tr"}
+{"text":"Correct the bug in the login form validation.","label":"task","action":"fix","lang":"en"}
+{"text":"server.py dosyasındaki bağlantı hatasını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"Resolve the circular import in the utils package.","label":"task","action":"fix","lang":"en"}
+{"text":"README.md içindeki yanlış komutu düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"app.js dosyasındaki null hatasını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"Fix the broken path in the build script.","label":"task","action":"fix","lang":"en"}
+{"text":"CSS dosyasındaki hizalama hatasını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"veritabanı bağlantı hatasını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"Repair the error handling in the api client.","label":"task","action":"fix","lang":"en"}
+{"text":"requirements.txt içindeki sürüm çakışmasını düzelt.","label":"task","action":"fix","lang":"tr"}
+{"text":"yeni bir platformer oyunu için oyun.py dosyası oluştur.","label":"task","action":"create","lang":"tr"}
+{"text":"Create a new pygame platformer in game.py.","label":"task","action":"create","lang":"en"}
+{"text":"projede yeni bir utils klasörü oluştur ve içine __init__.py koy.","label":"task","action":"create","lang":"tr"}
+{"text":"Scaffold a new flask app in app.py.","label":"task","action":"create","lang":"en"}
+{"text":"veritabanı için bir migration dosyası oluştur.","label":"task","action":"create","lang":"tr"}
+{"text":"Create a git hook script for pre-commit checks.","label":"task","action":"create","lang":"en"}
+{"text":"yeni bir API endpoint'i oluştur, /health rotasını ekle.","label":"task","action":"create","lang":"tr"}
+{"text":"Generate a new pytest fixture file conftest.py.","label":"task","action":"create","lang":"en"}
+{"text":"proje için bir Makefile oluştur.","label":"task","action":"create","lang":"tr"}
+{"text":"grafik çizen bir fonksiyon dosyası oluştur, chart.py olsun.","label":"task","action":"create","lang":"tr"}
+{"text":"CLI uygulaması için cmd.py dosyası oluştur.","label":"task","action":"create","lang":"tr"}
+{"text":"unit test dosyası oluştur, test_utils.py.","label":"task","action":"create","lang":"tr"}
+{"text":"kod tabanında TODO yorumlarını ara ve listele.","label":"task","action":"search","lang":"tr"}
+{"text":"Search the repo for the term deprecated_function.","label":"task","action":"search","lang":"en"}
+{"text":"workspace içinde deprecated_function kullanımını ara.","label":"task","action":"search","lang":"tr"}
+{"text":"grep for TODO comments across the src folder.","label":"task","action":"search","lang":"en"}
+{"text":"proje içinde print ifadelerini grep ile bul.","label":"task","action":"search","lang":"tr"}
+{"text":"hata mesajını log dosyalarında ara.","label":"task","action":"search","lang":"tr"}
+{"text":"python dosyalarında os.path kullanımını ara.","label":"task","action":"search","lang":"tr"}
+{"text":"config değerlerini tüm dosyalarda ara.","label":"task","action":"search","lang":"tr"}

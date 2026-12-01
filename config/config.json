@@ -62,5 +62,23 @@
       ],
       "approval": "write_file / edit_file / run_build -> kullanici onayi (blocked asla calismaz)"
     }
+  },
+  "agents": {
+    "aktif": true,
+    "modelYolu": "data/agents/model.json",
+    "esik": 0.55,
+    "altAjanlar": [
+      "Sohbet Muhafizi (sohbet mi, yazilim gorevi mi?)",
+      "Komut Avcisi (eylem + hedef cikarimi)"
+    ],
+    "not": "Egitim: python tools\\train-agents.py  (saf python, saniyeler)"
+  },
+  "translator": {
+    "aktif": true,
+    "saglayici": "auto",
+    "model_dil": "en",
+    "yanit_dili": true,
+    "dil_sayisi": 157,
+    "not": "Dil tespiti langdata.py ile (paket/model dosyasi yok). Ceviri: once gemini (hizli, 100+ dil), olmazsa yerel Qwen. Kod bloklari ceviride korunur."
   }
 }

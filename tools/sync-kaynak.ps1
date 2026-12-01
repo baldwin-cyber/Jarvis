@@ -21,6 +21,14 @@ foreach ($d in @('config','scripts','tools','templates','workspace','assets')) {
     }
 }
 
+# 3b) Egitim veri seti + siniflandirici modeli (veritabani kopyalanmaz)
+if (Test-Path "$SRC\data\agents") {
+    if (Test-Path "$DST\data\agents") { Remove-Item "$DST\data\agents" -Recurse -Force }
+    New-Item -ItemType Directory -Path "$DST\data" -Force | Out-Null
+    Copy-Item "$SRC\data\agents" "$DST\data\agents" -Recurse -Force
+    Write-Output '  egitim: data\agents (veri seti + model)'
+}
+
 # 4) Temizlik: onbellek, bos zip, test veritabani
 Get-ChildItem $DST -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 Get-ChildItem $DST -Recurse -File -Include '*.pyc','*.db' -ErrorAction SilentlyContinue | Remove-Item -Force

@@ -292,10 +292,18 @@ _WORK_RE = re.compile("|".join(WORK_PATTERNS), re.I)
 
 
 def is_work_task(message: str) -> bool:
-    """Mesaj bir yazilim is gorevi mi? (dosya yazma, duzenleme, derleme...)"""
+    """Mesaj bir yazilim is gorevi mi? (dosya yazma, duzenleme, derleme...)
+
+    Once ALT AJANLAR karar verir (Sohbet Muhafizi + Komut Avcisi).
+    Boylece "bana bir siir yaz" gibi sohbetler isciye gitmez.
+    """
     if not message:
         return False
-    return bool(_WORK_RE.search(message))
+    try:
+        import agents
+        return agents.analiz_et(message)["sohbet"]["tur"] == "gorev"
+    except Exception:
+        return bool(_WORK_RE.search(message))
 
 
 def _short_result(result: Dict[str, Any]) -> str:

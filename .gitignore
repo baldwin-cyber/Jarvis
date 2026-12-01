@@ -23,6 +23,10 @@ workspace/games/
 *.zip
 *.rar
 
+# Calisma ani artefaktlari (test projeleri, surum anlik goruntuleri)
+workspace/.versions/
+workspace/*-test-projesi/
+
 # Editor / OS
 .vscode/
 .idea/

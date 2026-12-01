@@ -701,12 +701,135 @@ rozeti** (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gor
 
 ---
 
-## 9. Sonraki Adim
+## 9. Faz 3 Uygulama Notlari (01.12.2026)
 
-Faz 1 ve Faz 2 tamamlandi. Sirada **Faz 3 - Derinlestirme** var:
+Faz 3'te iki dert ayni anda cozuldu: **sohbet metinleri komut gibi algilaniyordu**
+ve **model bozuk / Ingilizce cevap veriyordu**. Iki alt ajan, bir ceviri katmani ve
+egitilmis bir siniflandirici eklendi.
+Test: `python tools\test-agents.py` -> **148/148 kriter gecti**.
+
+### Kok neden analizi
+
+| Semptom | Kok neden | Cozum |
+|---|---|---|
+| "bana bir siir yaz" komuta donusuyor | `worker.py::is_work_task()` regex'i "yaz / oku / listele" gibi genel kelimeleri eslestiriyordu | Sohbet Muhafizi once karar verir (kural + model) |
+| Cevaplar bozuk / Ingilizce | 1.5B modelin Turkcesi zayif **ve** ceviri katmaninda iki ayri hata vardi | Model her zaman Ingilizce konusur, cevap ceviri katmanindan gecer |
+| Kod bloklari ceviride kayboluyordu | Maske isareti `chr(1)` kontrol karakteriydi; yerel model bunlari sessizce sildi | ASCII isaret + kayip kontrolu + parca parca yedek |
+
+### Yeni ve degisen dosyalar
+
+| Dosya | Icerik |
+|---|---|
+| `app/agents.py` | Alt ajan 1 (Sohbet Muhafizi) + Alt ajan 2 (Komut Avcisi) |
+| `app/translator.py` | Dil tespiti + ceviri katmani + kod koruma + onbellek |
+| `app/langdata.py` | 157 dil imza tablosu + 52 yazi sistemi araligi |
+| `app/server.py` | 6 yeni uc + SSE olaylari (`agents`, `language`, `translation`) |
+| `app/worker.py` | `is_work_task()` artik once alt ajana soruyor |
+| `app/static/index.html`, `app/static/app.js` | DIL / TUR gostergeleri + "Dil: TR→EN" anahtari |
+| `tools/train-agents.py` | Saf Python lojistik regresyon egitimi |
+| `tools/test-agents.py` | 148 kabul kriteri |
+| `data/agents/seed_dataset.jsonl` | 260 elle etiketli ornek |
+| `data/agents/model.json` | Egitilmis model (4096 kova, 80.8 KB) |
+
+### Alt ajanlar
+
+| Ajan | Karar | Yontem |
+|---|---|---|
+| **Sohbet Muhafizi** | sohbet / gorev | Kural motoru (eylem + kod hedefi + yaratici + soru sinyalleri) ve belirsiz durumda egitilmis model (esik 0.55) |
+| **Komut Avcisi** | eylem + hedef | Eylem listesi (write / edit / run / read / list / build / fix / create / search) + dosya/yol ayristirma |
+
+Sohbet yolunda modelin urettigi `<CMD>` / `<WRITE>` etiketleri bastirilir
+(guvenlik agi) ve kullaniciya bilgi notu gonderilir. Gorev yolunda mesaj Gemini
+iscisine gider.
+
+### Dil katmani (157 dil)
+
+| Adim | Mekanizma | Oncelik |
+|---|---|---|
+| 1 | Dil tespiti: IDF agirlikli kelime imzasi + onek/ek eslesmesi + 52 yazi sistemi araligi | - |
+| 2 | Istem Ingilizceye cevrilir | "hiz" (yerel model, 1-3 sn) |
+| 3 | Model Ingilizce cevap verir | - |
+| 4 | Cevap kullanici diline geri cevrilir | "kalite" (Gemini, 25 sn zaman asimi, yerel yedek) |
+
+Kod bloklari maskelenir (`<<KOD0>>`); ceviri motoru isareti bozarsa kod parcalarina
+**dokunulmadan** yalnizca metin parcalari cevrilip birlestirilir. Onbellek 300 kayit.
+
+### Egitim
+
+`tools\train-agents.py` saf Python lojistik regresyon kullanir: karakter n-gram
+(3/4/5) ozellikleri md5 ile 4096 kovaya hashlenir, 40 epoch SGD ile agirliklar guncellenir.
+LLM agirlik guncellemesi **degil** — 2 cekirdekli bu makinede pratikte degil.
+
+| Metrik | Deger |
+|---|---|
+| Egitim suresi | **0.69 sn** |
+| Ornek sayisi | 300 (260 seed + 40 otomatik etiketli gecmis) |
+| Egitim dogrulugu | %100 |
+| Test dogrulugu | %96.7 (58/60) |
+| Model dosyasi | 80.8 KB |
+
+### Bulunan ve duzeltilen gercek hatalar
+
+| # | Hata | Etkisi | Duzeltme |
+|---|---|---|---|
+| 1 | `_gemini_ceviri()` imzasinda `zaman_asimi` parametresi yoktu ama govde icinde kullaniliyordu | NameError -> **Gemini cevirisi hicbir zaman calismiyordu** | parametre eklendi (`zaman_asimi: int = 25`) |
+| 2 | `cevir()` 3 argumanla cagriyordu | TypeError -> HTTP 500; cevap cevirisi sessizce yutuluyordu | imza ile cagri hizalandi |
+| 3 | `/api/translate` async elemanin icinde engelleyici cagri yapiyordu | Yerel saglayici aninda basarisiz (event loop icinde `run_until_complete`) | `asyncio.to_thread(...)` ile ayri is parcacigina alindi |
+| 4 | Kod maskesi `chr(1)` kontrol karakteriydi | Yerel model isareti siliyordu -> **kod modele hic ulasamiyordu** | ASCII isaret + kayip kontrolu + parca parca yedek |
+| 5 | `_DOSYA_UZANTI` regex'inde "js" alternatifi "json"dan once geliyordu | "config.json" -> "config.js" olarak kesiliyordu | uzantilar en uzundan kisaya siralandi |
+| 6 | `_YOL_IPATU` goreli yollari kesiyordu | "app/server.py" -> "/server.py" | goreli yol + surucu harfi destegi |
+| 7 | Farsca ve Arapca tam esit puan aliyordu | Farsca metni "ar" olarak tespit ediliyordu | ayirt edici harfler (Farsi y/k, Arapca ي) + esitlik bozucu |
+
+### Dogrulama
+
+| Kontrol | Sonuc |
+|---|---|
+| `tools\test-agents.py` | **148/148** kriter gecti |
+| `tools\test-phase1.py` | 10/10 (regresyon) |
+| `tools\test-phase2.py` | 14/14 (regresyon) |
+| Dil tespiti | 26/26 dil (Latin, Kiril, Yunan, Arap, Farsi, Urdu, Ibran, Devanagari, Bengal, Tay, Han, Hangul, Kana) |
+| Alt ajan dogrulugu | 24/24 ornek (12 sohbet + 12 gorev) |
+| Model dogrulugu | egitim %100, test %96.7, seed uzerinde %99.2 |
+| Tarayicida uctan uca | Turkce mesaj -> DIL=Turkce, TUR=Sohbet, **cevap Turkce ve bozulmadan** dondu |
+| Onay kuyrugu | Sohbet mesajinda hicbir komut / onay uretilmedi |
+| Kod korumasi | Isaret bozan saglayiciya karsi yedek yol dogrulandi (kod kaybolmadi) |
+
+### Performans olcumleri
+
+| Olcutu | Deger | Not |
+|---|---|---|
+| Alt ajan analizi | **1.54 ms** / mesaj | LLM cagrisi yok, saf Python |
+| Dil tespiti | **0.62 ms** / metin | 157 dil, sifir bagimlilik |
+| Egitim suresi | **0.69 sn** | 300 ornek, 40 epoch |
+| Istem cevirisi (yerel, sicak) | ~1.3 sn | "hiz" onceligi |
+| Cevap cevirisi (Gemini) | 2-21 sn | kota yogunluk degisken |
+| Cevap cevirisi (yerel) | 5-8 sn | yedek yol |
+| RAM | 11.79 GB toplam / 6.92 GB kullanilir (%59) | 4.87 GB bos |
+| llama-server | 1290 MB | `--cache-type-k/v q8_0`, `-c 16384` |
+| Jarvis API (uvicorn) | 61 MB | - |
+| Model disk kullanimi | 469 MB (0.5B) / 940 MB (1.5B) / 2374 MB (Gemma 3 4B) | - |
+
+### Thread ayari karari (olcumle)
+
+`-t 2` ve `-t 4` karsilastirmasi yapildi: `-t 4` -> 5.94 tok/sn,
+`-t 2` -> 5.48 tok/sn. **-t 4 daha hizli** (HT bellek gecikmesini gizliyor);
+mevcut ayar **korundu**. Bilerek degistirilmedi — oynanmayan bir "optimizasyon"
+degil, olcume dayali karar.
+
+---
+
+## 10. Sonraki Adim
+
+Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada **Faz 4 - Guclendirme** onerisi:
 Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),
-Docstring / Yorum Uretici (17), Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20).
+Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20) yine acik.
 Detayli liste icin bolum 5'e bakin.
+
+Faz 3 icin iki somut oner:
+- Ceviri onbellegi bellekten diske (sqlite) tasinip 300 -> 5000 kayit yapilabilir.
+- Yerel modelin Turkce ceviri kalitesi onek veri ile guclendirilip Gemini kotasina
+  bagimlilik azaltilabilir (simdilik yerel ceviri kirik cevaplar veriyor; bu yuzden
+  cevap cevirisinde Gemini oncelikli tutuluyor).
 
 
 ---

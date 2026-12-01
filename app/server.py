@@ -35,6 +35,8 @@ import gemini
 import worker
 import features
 import features2
+import agents
+import translator
 from llm import LlamaClient
 from memory import Memory
 
@@ -235,6 +237,16 @@ class ApproveReq(BaseModel):
     approved: bool
 
 
+class AnalyzeReq(BaseModel):
+    message: str = ""
+
+
+class TranslateReq(BaseModel):
+    text: str = ""
+    target: str = "en"
+    provider: Optional[str] = None
+
+
 class FsOpenReq(BaseModel):
     path: str = ""
 
@@ -313,7 +325,8 @@ def clean_prompt_text(text: str) -> str:
     return out
 
 
-def prepare_messages(user_text: str) -> List[Dict[str, str]]:
+def prepare_messages(user_text: str, model_text: Optional[str] = None,
+                      sohbet: bool = False) -> List[Dict[str, str]]:
     """Baglami hazirlar.
 
     HIZ NOTU (onemli): llama.cpp'nin KV onbellegi, yeni promptun onceki
@@ -325,7 +338,13 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
       * Gecmis user/assistant siralamasi korunur (Gemma 3 sablonu bunu
         zorunlu kilar).
     """
-    msgs: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    ceviri_acik = bool(translator.AYAR.get("aktif"))
+    if sohbet:
+        sistem = (agents.SOHBET_SYSTEM_PROMPT_EN if ceviri_acik
+                  else agents.SOHBET_SYSTEM_PROMPT)
+    else:
+        sistem = agents.SYSTEM_PROMPT_EN if ceviri_acik else SYSTEM_PROMPT
+    msgs: List[Dict[str, str]] = [{"role": "system", "content": sistem}]
 
     # --- Degisken baglam (ozet + bellek notlari) ONCE hesaplanir.
     # Bu blok promptun en buyuk parcasidi; kisa tutmak ilk token suresini
@@ -347,7 +366,7 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
 
     total_budget = min(MAX_PROMPT_TOKENS, ACTIVE_CTX - RESERVED_TOKENS)
     ctx_text = "\n\n".join(ctx)
-    budget = total_budget - est_tokens(SYSTEM_PROMPT) - est_tokens(ctx_text)
+    budget = total_budget - est_tokens(sistem) - est_tokens(ctx_text)
 
     # Gecmis kisitli: zayif CPU'da uzun baglam her turde yeniden
     # degerlendirilir (yavas). Prompt onbellegi (LCP) sayesinde sabit
@@ -385,7 +404,8 @@ def prepare_messages(user_text: str) -> List[Dict[str, str]]:
     if len(msgs) > 1 and msgs[-1]["role"] == "user":
         msgs.pop()
 
-    final = ("\n\n".join(ctx) + "\n\n" + user_text) if ctx else user_text
+    son_mesaj = model_text if model_text else user_text
+    final = ("\n\n".join(ctx) + "\n\n" + son_mesaj) if ctx else son_mesaj
     METRICS["ctx_used"] = used
     msgs.append({"role": "user", "content": final})
     return msgs
@@ -429,6 +449,62 @@ async def index() -> Response:
 @app.get("/favicon.ico")
 async def favicon() -> Response:
     return Response(status_code=204)
+
+
+@app.get("/api/agents/status")
+async def agents_status() -> Dict[str, Any]:
+    """Alt ajanlarin durumu (Sohbet Muhafizi + Komut Avcisi)."""
+    return agents.durum()
+
+
+@app.post("/api/agents/analyze")
+async def agents_analyze(req: AnalyzeReq) -> Dict[str, Any]:
+    """Mesaji analiz eder: sohbet mi, yazilim gorevi mi? (yan etkisiz)"""
+    return agents.analiz_et(req.message or "")
+
+
+@app.get("/api/detect-language")
+async def detect_language(q: str = "") -> Dict[str, Any]:
+    """Dil tespiti (157 dil kapsami)."""
+    return translator.dil_tespit(q or "")
+
+
+@app.post("/api/translate")
+async def translate(req: TranslateReq) -> Dict[str, Any]:
+    """Metni cevirir (kod bloklari korunur).
+
+    Yerel saglayici llama-server'i senkron cagirir ve kendi event loop'unu
+    kurar; bu yuzden async isleyicinin icinde dogrudan cagrilmamali.
+    (Dogrudan cagrildiginda yerel saglayici aninda basarisiz oluyordu.)
+    """
+    return await asyncio.to_thread(translator.cevir, req.text or "",
+                                   req.target or "en", req.provider or None)
+
+
+@app.get("/api/translator/status")
+async def translator_status() -> Dict[str, Any]:
+    """Ceviri katmaninin durumu."""
+    return translator.durum()
+
+
+class TranslatorSettingsReq(BaseModel):
+    aktif: Optional[bool] = None
+    saglayici: Optional[str] = None
+    yanit_dili: Optional[bool] = None
+
+
+@app.post("/api/translator/settings")
+async def translator_settings(req: TranslatorSettingsReq) -> Dict[str, Any]:
+    """Ceviri katmani ayarlarini degistirir (aktif / saglayici / yanit dili)."""
+    ayar = {}
+    if req.aktif is not None:
+        ayar["aktif"] = bool(req.aktif)
+    if req.saglayici:
+        ayar["saglayici"] = str(req.saglayici).strip().lower()
+    if req.yanit_dili is not None:
+        ayar["yanit_dili"] = bool(req.yanit_dili)
+    translator.ayarla(**ayar)
+    return translator.durum()
 
 
 @app.get("/api/state")
@@ -593,9 +669,42 @@ async def chat(req: ChatReq) -> StreamingResponse:
             yield sse({"type": "state", "mode": "idle"})
             return
 
-        # Otomatik yonlendirme: is gorevleri Gemini iscine gider.
+        # --- ALT AJAN 1 + 2: bu mesaj sohbet mi, yazilim gorevi mi?
+        # Eski kural "yaz/oku/listele" gibi genel kelimelere takilip
+        # sohbeti de isciye gonderiyordu; artik iki alt ajan karar veriyor.
+        ajan = agents.analiz_et(user_msg)
+        sohbet_mi = ajan["sohbet"]["tur"] == "sohbet"
+        yield sse({"type": "agents", "tur": ajan["sohbet"]["tur"],
+                   "guven": ajan["sohbet"]["guven"],
+                   "eylem": ajan["komut"]["eylem"],
+                   "hedef": ajan["komut"]["hedef"],
+                   "gerekce": ajan["sohbet"]["gerekce"]})
+
+        # --- DIL KATMANI: tespit et, modele Ingilizce gonder
+        dil_bilgi = translator.dil_tespit(user_msg)
+        model_msg = user_msg
+        ceviri_saglayici = ""
+        ceviri_aktif = bool(translator.AYAR.get("aktif"))
+        hedef_dil = translator.AYAR.get("model_dil", "en")
+        if ceviri_aktif and dil_bilgi["lang"] != hedef_dil and dil_bilgi.get("conf", 0) >= 0.3:
+            try:
+                # Istem cevirisi icin HIZ onceligi: yerel model sicak onbellekte
+                # 1-2 sn surer, gemini kotada 20 sn+ bekleyebilir.
+                cev = await asyncio.to_thread(translator.cevir, user_msg, hedef_dil,
+                                             None, "hiz")
+            except Exception:
+                cev = {"ok": False}
+            if cev.get("ok") and cev.get("text"):
+                model_msg = cev["text"]
+                ceviri_saglayici = cev.get("saglayici", "")
+        yield sse({"type": "language", "lang": dil_bilgi["lang"],
+                   "ad": dil_bilgi["ad"], "conf": dil_bilgi["conf"],
+                   "cevirdi": bool(ceviri_saglayici),
+                   "saglayici": ceviri_saglayici})
+
+        # Otomatik yonlendirme: ALT AJANLAR belirler.
         mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
-        if mode == "worker" or (mode == "auto" and worker.is_work_task(user_msg)):
+        if mode == "worker" or (mode == "auto" and not sohbet_mi and ajan["yonlendirme"] == "isci"):
             if not worker_allowed():
                 yield sse({"type": "worker", "phase": "start",
                            "text": "Isci profilde bekletildi (Pil profili). Yerel modele devam ediliyor."})
@@ -607,7 +716,7 @@ async def chat(req: ChatReq) -> StreamingResponse:
                 return
 
         try:
-            msgs = prepare_messages(user_msg)
+            msgs = prepare_messages(user_msg, model_text=model_msg, sohbet=sohbet_mi)
         except Exception as exc:
             yield sse({"type": "error", "message": f"Baglam hatasi: {exc}"})
             yield sse({"type": "state", "mode": "idle"})
@@ -628,6 +737,12 @@ async def chat(req: ChatReq) -> StreamingResponse:
                                               max_tokens=req.max_tokens):
                 raw_parts.append(ev["text"])
                 for item in parser.feed(ev["text"]):
+                    if sohbet_mi and item["kind"] in ("cmd", "write"):
+                        # Sohbet modunda komut uretilmez (guvenlik agi).
+                        not_txt = "\n[Not] Mesaj sohbet olarak yorumlandi; komut calistirilmadi."
+                        shown.append(not_txt)
+                        yield sse({"type": "token", "text": not_txt})
+                        continue
                     if item["kind"] == "token":
                         if item["text"]:
                             if t_first is None:
@@ -677,10 +792,31 @@ async def chat(req: ChatReq) -> StreamingResponse:
                 yield sse({"type": "token", "text": item["text"]})
 
         text = "".join(shown).strip()
+
+        # --- Cevabi kullanici diline geri cevir (kod bloklari korunur)
+        cevap_ceviri = None
+        if (ceviri_aktif and translator.AYAR.get("yanit_dili") and text
+                and dil_bilgi["lang"] != "en" and dil_bilgi.get("conf", 0) >= 0.3):
+            try:
+                # Cevap cevirisi icin KALITE onceligi: gemini once, zaman
+                # asimi olursa yerel modele dusulur.
+                cevap_ceviri = await asyncio.to_thread(translator.cevir, text,
+                                                       dil_bilgi["lang"],
+                                                       None, "kalite")
+            except Exception:
+                cevap_ceviri = None
+            if cevap_ceviri and cevap_ceviri.get("ok") and cevap_ceviri.get("text"):
+                yield sse({"type": "translation", "text": cevap_ceviri["text"],
+                           "lang": dil_bilgi["lang"], "ad": dil_bilgi["ad"],
+                           "saglayici": cevap_ceviri.get("saglayici", "")})
+
         # Bellege ham cevabi yaziyoruz (etiketler dahil) -> model kendi
         # formatini gecmisten ogrenir. Ekrandaki metin etiketsizdir.
         raw_text = "".join(raw_parts).strip()
         store_text = raw_text or text
+        if cevap_ceviri and cevap_ceviri.get("ok") and cevap_ceviri.get("text"):
+            # Kullaniciya gosterilen metin Turkce/ozgun dilde saklanir.
+            store_text = cevap_ceviri["text"]
         try:
             if store_text:
                 memory.add_message("assistant", store_text, session_id=ACTIVE_SESSION,

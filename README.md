@@ -17,6 +17,8 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Dosya kontrol paneli** | Arayuzden klasor gezme, dosya onizleme, varsayilan programda acma (salt okunur). |
 | **SQLite hafiza** | Tum konusmalar FTS5 ile aranabilir; 16K baglam penceresi, eski mesajlar ozetlenerek karsilastirilir. |
 | **Sesli kullanim** | Mikrofon (Web Speech API) + cevaplari sesli okuma, Turkce ses secimi. |
+| **Alt ajanlar** | Iki gomulu alt ajan mesaji once "sohbet mi, gorev mi" diye siniflandirir. Sohbetse komut uretilmez; gorevse eylem + hedef cikarilip isciye gider. |
+| **Dil katmani (157 dil)** | Mesaj modele Ingilizce gider, cevap kullanici diline geri cevrilir. Kod bloklari ceviride korunur. |
 | **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
 
 ---
@@ -258,6 +260,12 @@ ve sonucu alip adima devam eder.
 | GET | `/api/spellcheck` | Turkce yazim denetimi |
 | GET | `/api/scheduler` | Zamanlanmis gorevler |
 | POST | `/api/scheduler` | Zamanlanmis gorev ekler / kaldirir |
+| GET | `/api/agents/status` | Alt ajanlarin durumu (Sohbet Muhafizi + Komut Avcisi) |
+| POST | `/api/agents/analyze` | Mesaji analiz eder: sohbet mi, gorev mi? (yan etkisiz) |
+| GET | `/api/detect-language?q=` | Dil tespiti (157 dil kapsami) |
+| POST | `/api/translate` | Metni cevirir (kod bloklari korunur) |
+| GET | `/api/translator/status` | Ceviri katmaninin durumu |
+| POST | `/api/translator/settings` | Ceviri ayarlari (aktif / saglayici / yanit dili) |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
@@ -324,6 +332,69 @@ python tools\test-phase2.py   # 14 kabul kriteri
 
 ---
 
+## Faz 3 ozellikleri (Alt ajanlar + Dil katmani)
+
+Faz 3 iki dert halinde cozuluyor: **sohbeti komut sanmak** ve **bozuk / Ingilizce
+cevap vermek**. Iki alt ajan, bir ceviri katmani ve egitilmis bir siniflandirici eklendi.
+
+### Alt ajanlar (yerel, LLM cagrisi yok)
+
+| # | Ajan | Ne yapar |
+|---|---|---|
+| 23 | **Sohbet Muhafizi** | Mesaj sohbet mi, yazilim gorevi mi? Kural motoru + egitilmis siniflandirici birlikte karar verir. |
+| 24 | **Komut Avcisi** | Gorev mesajindan eylemi (`write`, `edit`, `run`, `read`, `list`, `build`, `fix`, `create`, `search`) ve hedefi (dosya / yol) cikarir. |
+
+Onceden `worker.py` icindeki `is_work_task()` regex'i "yaz", "oku",
+"listele" gibi genel kelimeleri yakaliyordu; **"bana bir siir yaz"** cevabi bile
+Gemini iscisine gidiyordu. Artik:
+
+- **sohbet** -> yerel model + sistem promptu ("hicbir komut uretme"), cevapta
+  `<CMD>` / `<WRITE>` etiketi uretirse bastirilir (guvenlik agi).
+- **gorev** -> Komut Avcisi eylem + hedefi cikarir, isciye yonlendirilir.
+
+Ust cubukta **TUR** gostergesi her mesajda karari yazar (Sohbet / Gorev).
+
+### Dil katmani (157 dil)
+
+Kullanici ne yazarsa modele **Ingilizce** gider, cevap **kullanici diline geri**
+cevrilir. Boylece 1.5B modelin zayif Turkcesi sorun olmaktan cikar.
+
+| Adim | Ne olur |
+|---|---|
+| 1 | Mesajin dili tespit edilir (157 dil, 52 yazi sistemi, sifir paket/basim) |
+| 2 | Istem Ingilizceye cevrilir, kod bloklari korunur — "hiz" onceligi: yerel model (1-3 sn) |
+| 3 | Model Ingilizce cevap verir |
+| 4 | Cevap kullanici diline geri cevrilir — "kalite" onceligi: Gemini, yerel yedek |
+
+- **Kod korumasi:** kod bloklari `<<KOD0>>` isaretiyle maskelenir. Ceviri motoru
+  isareti bozarsa kod parcalarina dokunmadan, yalnizca metin parcalari cevrilip
+  birlestirilir — kod icerigi hicbir kosulda kaybolmaz.
+- **Onbellek:** 300 kayit; ayni metin aninda doner.
+- **Anahtar:** ust cubuktaki **Dil: TR→EN** cipini tiklayarak kapatilabilir.
+- **Durum:** `GET /api/translator/status` — saglayici (gemini / local / auto / none),
+  model dili (en), yanit dili (kullanici dili).
+
+### Egitim
+
+`tools\train-agents.py` saf Python lojistik regresyon ile **karakter n-gram**
+(3/4/5) ozelliklerini 4096 kovaya hashler ve siniflandiriciyi egitir. LLM agirlik
+guncellemesi degil — 2 cekirdekli bu makinede pratikte degil.
+
+```powershell
+python tools\train-agents.py   # 0.7 sn, 300 ornek, test dogrulugu %96.7
+```
+
+Veri seti: `data/agents/seed_dataset.jsonl` (260 elle etiketli ornek, %60 TR /
+%40 EN) + veritabanindan kural motoruyla otomatik etiketlenen 40 ornek.
+
+### Dogrulama
+
+```powershell
+python tools\test-agents.py   # 148 kabul kriteri (alt ajan + dil + ceviri + egitim + API)
+```
+
+---
+
 ## Klasor yapisi
 
 ```
@@ -333,11 +404,14 @@ Jarvis/
     llm.py         llama-server istemcisi, rol normalizasyonu
     memory.py      SQLite (WAL + FTS5)
     safety.py      risk siniflandirma, yol korumasi, sandbox
+    agents.py      alt ajanlar (Sohbet Muhafizi + Komut Avcisi)
+    translator.py  dil tespiti + ceviri katmani (TR<->EN ve 157 dil)
+    langdata.py    157 dil imza tablosu + 52 yazi sistemi araligi
     static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css, phase1.css, phase2.css)
   templates/      proje sablonlari (pygame-platformer, threejs-scene, fastapi-service, cli-tool)
   assets/          logo + ikon
   config/          config.json
-  data/            kanonik veritabani (jarvis.db) + backup/
+  data/            kanonik veritabani (jarvis.db) + backup/ + agents/ (egitim veri seti + model)
   models/          *.gguf  (git'e girmez)
   runtime/         llama.cpp binary (git'e girmez)
   scripts/         start/stop, sohbet, model indirme
@@ -362,6 +436,8 @@ python tools\test-api.py       # API uc noktalari
 python tools\test-command.py   # uctan uca komut -> onay -> calistirma
 python tools\test-phase1.py   # Faz 1 ozellikleri (10 kabul kriteri)
 python tools\test-phase2.py   # Faz 2 ozellikleri (14 kabul kriteri)
+python tools\test-agents.py   # Faz 3: alt ajanlar + dil katmani + egitim (148 kriter)
+python tools\train-agents.py  # Alt ajan siniflandiricisini yeniden egitir (0.7 sn)
 python tools\verify-db.py     # veritabani butunlugu (10 kabul kriteri)
 ```
 

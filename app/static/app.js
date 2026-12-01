@@ -22,6 +22,9 @@
     metaTps: $('meta-tps'),
     metaUptime: $('meta-uptime'),
     metaConn: $('meta-conn'),
+    metaLang: $('meta-lang'),
+    metaAgents: $('meta-agents'),
+    btnTranslator: $('btn-translator'),
     connPill: $('conn-pill'),
     btnMic: $('btn-mic'),
     btnMic2: $('btn-mic-2'),
@@ -802,6 +805,33 @@
             flush();
             break;
 
+          // Alt ajan 1 karari: sohbet mi, yazilim gorevi mi?
+          case 'agents':
+            if (el.metaAgents) {
+              el.metaAgents.textContent = (ev.tur === 'gorev') ? 'Görev' : 'Sohbet';
+              el.metaAgents.title = (ev.gerekce || '') +
+                ' (güven ' + (ev.guven != null ? ev.guven : '-') + ')';
+            }
+            break;
+
+          // Dil katmani: algilanan dil ve modele gonderim dili
+          case 'language':
+            if (el.metaLang) {
+              el.metaLang.textContent = ev.ad || ev.lang || '—';
+              el.metaLang.title = 'Algılanan dil: ' + (ev.ad || ev.lang) +
+                ' (güven ' + (ev.conf != null ? ev.conf : '-') + ')' +
+                (ev.cevirdi ? ' | Modele İngilizce gönderildi (' + (ev.saglayici || '') + ')' : '');
+            }
+            break;
+
+          // Cevap, kullanici diline cevrildi: baloncuk metnini degistir
+          case 'translation':
+            if (ev.text) {
+              buffer = ev.text;
+              flush();
+            }
+            break;
+
           case 'worker':
             buffer += '\n\u26A1 ' + (ev.text || '') + '\n\n';
             flush();
@@ -1248,6 +1278,15 @@
     $('btn-sched-add').addEventListener('click', addSchedule);
     $('btn-sched-refresh').addEventListener('click', loadSchedule);
     if ($('btn-profile')) $('btn-profile').addEventListener('click', cycleProfile);
+    if (el.btnTranslator) {
+      el.btnTranslator.addEventListener('click', function () {
+        var aktif = !(state.translator && state.translator.aktif);
+        apiPost('/api/translator/settings', { aktif: aktif }).then(function () {
+          loadTranslatorState();
+        }).catch(function (e) { showError('Dil katmanı değiştirilemedi: ' + e.message); });
+      });
+      loadTranslatorState();
+    }
     $('btn-versions').addEventListener('click', function () {
       if (!fsState.selected) { toast('Once bir dosya secin'); return; }
       var box = $('ver-list');
@@ -1790,6 +1829,24 @@
       if (PROFILE_DEFAULTS[i].id === id) return PROFILE_DEFAULTS[i].label;
     }
     return id || '-';
+  }
+
+  // --- Dil katmani (ceviri) -------------------------------------------
+  function loadTranslatorState() {
+    return apiGet('/api/translator/status').then(function (d) {
+      if (!d) return null;
+      state.translator = d;
+      var b = el.btnTranslator;
+      if (b) {
+        b.textContent = d.aktif ? 'Dil: TR→EN' : 'Dil: kapalı';
+        b.classList.toggle('active', !!d.aktif);
+        b.title = d.aktif
+          ? 'Dil katmanı açık: mesajın ' + (d.dil_sayisi || '157') + ' dil tespitiyle algılanır, ' +
+            'modele İngilizce gönderilir, cevap özgün diline geri çevrilir. Tıklayarak kapat.'
+          : 'Dil katmanı kapalı: mesaj doğrudan modele gider. Tıklayarak aç.';
+      }
+      return d;
+    }).catch(function () { return null; });
   }
 
   function updateProfileButton() {
