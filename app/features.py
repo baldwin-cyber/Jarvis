@@ -380,6 +380,9 @@ def notify(title: str, body: str, timeout: int = 12) -> Dict[str, Any]:
 
 _CPU_LAST = {"idle": None, "kernel": None, "user": None}
 
+# Uygulama baslangicindaki CPU tabani: ilk olcum anlamli olsun.
+_CPU_BASE = None
+
 
 class _FILETIME(ctypes.Structure):
     _fields_ = [("dwLowDateTime", ctypes.c_ulong),
@@ -408,9 +411,13 @@ def _cpu_percent() -> Optional[float]:
         return None
     last = _CPU_LAST
     if last["idle"] is None:
-        last["idle"], last["kernel"], last["user"] = cur
-        return None
-    prev_idle, prev_k, prev_u = last["idle"], last["kernel"], last["user"]
+        # Ilk ornek: baslangic tabaniyla karsilastir (anlamli deger).
+        if _CPU_BASE is None:
+            last["idle"], last["kernel"], last["user"] = cur
+            return None
+        prev_idle, prev_k, prev_u = _CPU_BASE
+    else:
+        prev_idle, prev_k, prev_u = last["idle"], last["kernel"], last["user"]
     last["idle"], last["kernel"], last["user"] = cur
     idle_d = cur[0] - prev_idle
     k_d = cur[1] - prev_k
@@ -448,6 +455,9 @@ def _ram_info() -> Optional[Dict[str, float]]:
 
 
 def system_metrics() -> Dict[str, Any]:
+    global _CPU_BASE
+    if _CPU_BASE is None:
+        _CPU_BASE = _cpu_times()
     """CPU / RAM / disk olcumleri (ozellik 11)."""
     out: Dict[str, Any] = {"cpu_pct": None, "ram_used_mb": None,
                            "ram_total_mb": None, "ram_pct": None,
