@@ -848,18 +848,17 @@ Dile gore son puanlar:
 
 | tr | de | fr | es | it | pt | nl | pl | ru | ja |
 |---|---|---|---|---|---|---|---|---|---|
-| 73.1 | 79.9 | 91.5 | 87.2 | 92.9 | 98.8 | 85.1 | 83.3 | 95.7 | 51.1 |
+| 73.1 | 79.6 | 91.5 | 87.2 | 92.9 | 98.8 | 85.1 | 83.3 | 94.5 | 51.1 |
 
 ### Bulunan hata modelleri ve duzeltmeleri
 
 | # | Hata | Etkisi | Duzeltme |
 |---|---|---|---|
 | 9 | Model bazi girdilerde ceviriyi yapmayip metni **aynen geri veriyordu** (echo) | Kullanici cevrilmemis cevap goruyordu, sessiz hata | Kaynak dili isteme eklendi + echo tespiti (benzerlik > 0.95) + tekrar deneme; echo gecerliyse ceviri "basarisiz" sayilir |
-| 10 | Model bazen ceviri yerine **oneri metni** uretiyordu ("Uzgunum, ama... ozetlemem uygun degilim") | Cevap yerine reddetme metni gorunuyordu | Istemde "reproduce the meaning" yerine kelime kelime ceviri vurgusu |
+| 10 | Model bazen ceviri yerine **reddetme/oneri metni** uretiyordu ("Uzgunum, ama... ozetlemem uygun degilim") | Kullaniciya cevabi degil reddi goruyordu | Istemde "reproduce the meaning" yerine "word for word" vurgusu + `_reddetme_mi()` tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme |
 | 11 | **Tekrar dongusu**: "Oto plik, ktory pisal: 'Oto plik, ktory pisal: ..." | Bozuk ceviri | `repeat_penalty=1.15` + `frequency_penalty=0.1` + dongu tespiti (ayni parca 3 kez) + sert cezayla tekrar |
-| 12 | Kelime listeleri **dengesizdi**: Turkce 230 kelime, digerleri 30-40 | Turkce her seyi kazaniyordu ("Non mi piace..." -> tr) | 7 Latin dili (de/fr/es/it/pt/nl/pl) 70-110 kelimeye cikarildi |
+| 12 | Kelime listeleri **dengesizdi**: Turkce 230 kelime, digerleri 16-34 | Turkce her seyi kazaniyordu ("Non mi piace..." -> tr) | **19 dil**in kelime listesi 64-169 kelimeye cikarildi (de/fr/es/it/pt/nl/pl + da/sv/no/cs/hu/ro/fi/uk/bg/sr/mk/be) |
 | 13 | Sicaklik 0.1 deterministik degildi | Ayni metin farkli ceviriler uretiyordu | Sicaklik 0 |
-| 14 | Model "reddetme metni" uretiyordu ("Uzgunum, ama... ozetlemem uygun degilim") | Kullaniciya cevapi degil reddi goruyordu | Istemde "word for word" vurgusu + `_reddetme_mi()` tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme |
 
 ### Kalan sinir (olcerek dogrulanmis)
 
@@ -873,9 +872,12 @@ Dile gore son puanlar:
 4. **Japonca en zayif dil (51.1)**: model anlamli Japonca uretiyor ama nüans
    ("sevmiyorum" -> "uyanamiyorum") kayboluyor ve ceviri daha uzun oluyor.
    CJK'de kelime ayrimi olmadigi icin olcum de daha katı.
-4. **Gemini kiyaslamasi yapilamadi**: test sirasinda Gemini kotasi tamamen
-   doluydu; otomatik saglayici yerel modele dustugu icin bu bir hata degil,
-   beklenen davranis.
+5. **Gemini kiyaslamasi**: test sirasinda kotasi tamamen
+   doluydu. Teslim oncesi kotasi yenilenince 4 ornekte kiyas yapildi:
+   Gemini belirgin kalitede, yerel model yavas (7-8 sn). Japonca dilinde
+   fark belirgin: yerel model "Yemek hazir, masayi kurabilir misiniz?"
+   sorusuna "食事中ですか、料理できるでしょうか？" diyor (anlam kaymis),
+   Gemini ise dogru ceviri veriyor.
 
 ### Degisiklikler
 
@@ -883,8 +885,25 @@ Dile gore son puanlar:
 |---|---|
 | `app/translator.py` | Yeni yerel istem (`YEREL_SISTEM`, `_yerel_istek`), kaynak dili, echo tespiti (`_ayni_ceviri`), dongu tespiti (`_tekrar_kontrolu`), sicaklik 0, cezalar |
 | `app/llm.py` | `complete()` artik `repeat_penalty` ve `frequency_penalty` gonderebiliyor |
-| `app/langdata.py` | 7 Latin dili genisletildi (denge duzeltmesi) |
+| `app/langdata.py` | 19 dilin kelime listesi genisletildi (denge duzeltmesi) |
 | `tools/test-offline-translate.py` | Gidis-donus testi (10 dil, 30 ornek, kabul siniri 70) |
+
+### Uctan uca dogrulama (yerel model)
+
+Ceviri katmani API ve arayuz seviyesinde ayrica dogrulandi:
+
+| Katman | Yontem | Sonuc |
+|---|---|---|
+| API | `POST /api/translate`, 4 dil, `saglayici=local` | 4/4 basarili, saglayici=local, ortalama 7.3 sn |
+| Sohbet akisi | `POST /api/chat` ham SSE okundu | `language` (tr, conf 0.895) -> `translation_pending` -> `translation` olaylari dogru sirayla geldi; yanit 40 sn |
+| Arayuz | Tarayicida Turkce mesaj gonderildi | Baloncuk Turkceye cevrildi, dil rozeti "Cevrildi (local)" gosteriyor |
+| Konsol | Tarayici konsolu | Hata yok; yalnizca three.js r150+ uyari metni |
+
+Gemini kotasi teslim sirasinda yenilenmisti, bu yuzden "auto" saglayici
+Geminiye yonlendiriyordu. Cevrimdisi yolun **zorunlu** olarak calistigini
+gormek icin saglayici gecici olarak `local` yapildi; test bittikten sonra
+`auto`ya geri alindi (kullanici onayi: "Otomatik kalsin").
+
 
 ---
 
