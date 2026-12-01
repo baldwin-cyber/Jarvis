@@ -312,6 +312,9 @@ surum** alarak her dosya degisikligini geri alinabilir hale getirir.
 
 > Profil degisikligi uygulama tarafinda aninda etkilidir. llama-server sunucu
 > tarafi baglami sabit 16384 de kalir; degistirmek icin motor yeniden baslatilmalidir.
+>
+> Test kosucusu sekmesi **calistirmaz**, sadece son kosulan isin sonucunu gosterir.
+> Calistirmak icin **Testleri Calistir** dugmesine basilir ve onay istenir.
 
 ### Faz 2 testi
 

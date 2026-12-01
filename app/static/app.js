@@ -1354,7 +1354,7 @@
     else if (name === 'search') loadCodeRoots();
     else if (name === 'daily') loadDaily();
     else if (name === 'templates') loadTemplates();
-    else if (name === 'tests') runTests();
+    else if (name === 'tests') loadLastTest();
     else if (name === 'lint') runLint();
     else if (name === 'spell') runSpell();
     else if (name === 'schedule') loadSchedule();
@@ -1952,6 +1952,18 @@
 
   // --- Testler ---
   var testJob = { id: '', timer: 0, running: false };
+
+  // Sekme acildiginda son test sonucunu gosterir; YENI calistirma yapmaz.
+  function loadLastTest() {
+    var box = $('test-summary');
+    if (!box) return;
+    apiGet('/api/tests/result').then(function (d) {
+      if (d && d.done) { renderTestResult(d); return; }
+      $('test-note').textContent = 'Henuz test calistirilmadi. Calistirmak icin "Testleri Calistir" tusuna basin.';
+    }).catch(function () {
+      $('test-note').textContent = 'Son test sonucu alinamadi.';
+    });
+  }
 
   // POST /api/tests/run (onay gerekir)
   function runTests() {

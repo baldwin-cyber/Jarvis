@@ -1055,6 +1055,7 @@ PROFILE_KEY = "profile"
 ACTIVE_PROFILE = "balanced"
 ACTIVE_CTX = CONTEXT_TOKENS
 TEST_JOBS: Dict[str, Dict[str, Any]] = {}
+LAST_TEST_JOB: Dict[str, str] = {"id": ""}
 _SCHED_STARTED = False
 
 
@@ -1214,6 +1215,7 @@ async def tests_run(req: TestReq) -> Dict[str, Any]:
                     "ts": time.time()}
     memory.log_command(cid, reason, reason, "warn")
     TEST_JOBS[jid] = {"done": False, "path": rel, "started": time.time()}
+    LAST_TEST_JOB["id"] = jid
     return {"ok": True, "job": jid, "approval_id": cid,
             "approval_card": {"id": cid, "kind": "test", "command": reason,
                                "reason": reason, "risk": "warn"}}
@@ -1221,7 +1223,11 @@ async def tests_run(req: TestReq) -> Dict[str, Any]:
 
 @app.get("/api/tests/result")
 async def tests_result(job: str = "") -> Dict[str, Any]:
-    return TEST_JOBS.get(job, {"done": False, "error": "Is bulunamadi."})
+    """job verilmezse son kosulan isi dondurur."""
+    jid = job or LAST_TEST_JOB.get("id", "")
+    if not jid:
+        return {"done": False, "error": "Henuz test calistirilmadi."}
+    return TEST_JOBS.get(jid, {"done": False, "error": "Is bulunamadi."})
 
 
 @app.get("/api/lint")

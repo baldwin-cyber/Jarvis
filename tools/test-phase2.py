@@ -48,10 +48,25 @@ def check(name, ok, detail=""):
     return bool(ok)
 
 
+def _temizle_test_klasorleri():
+    """Test klasorlerini onceki kosudan kalanlari siler.
+
+    Boylece test arka arkaya tekrar calistirilabilir olur
+    (sablon olusturma dolu klasor uzerine yazmaz).
+    """
+    import shutil
+    for ad in ("faz2-test-projesi", "faz2-testi"):
+        for yol in (os.path.join(ROOT, "workspace", ad),
+                    os.path.join(ROOT, "workspace", ".versions", ad)):
+            if os.path.isdir(yol):
+                shutil.rmtree(yol, ignore_errors=True)
+
+
 def main() -> int:
     print("=" * 70)
     print("JARVIS FAZ 2 TESTI")
     print("=" * 70)
+    _temizle_test_klasorleri()
 
     # 1) Enerji profilleri
     try:
@@ -244,6 +259,12 @@ def main() -> int:
                                      len(baks.get("items") or [])))
     except Exception as exc:
         check("14) surum gecmisi + yedek birlikte calisiyor", False, str(exc)[:70])
+
+    # test profili degistirmis olabilir; varsayilana don
+    try:
+        post("/api/profile", {"profile": "balanced"})
+    except Exception:
+        pass
 
     passed = sum(1 for _n, ok in results if ok)
     print()

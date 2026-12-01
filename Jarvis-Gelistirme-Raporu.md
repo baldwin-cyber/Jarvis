@@ -605,6 +605,9 @@ Bu makine **i5-2520M (2011)**, 2 cekirdek / 4 is parcacigi, **AVX var / AVX2 yok
 | 1 | `test-core.py` test DB'si silinemiyordu (Windows dosya kilidi) | **Duzeltildi** - once `conn.close()` cagriliyor |
 | 2 | Exe penceresi kapaninca uygulama tamamen kapaniyor ("Pencere kapandi, uygulama sonlaniyor") | **Tasarim geregi** - penceri kapaninca FastAPI de kapanir. Otomatik testler icin `run-jarvis.cmd` (uvicorn modu) kullanilmali |
 | 3 | Uvicorn modunda ve exe modunda DB yolu farkliydi | **Duzeltildi** - `_data_dir()` tek kanonik yola baglandi |
+| 4 | Test sekmesi acildiginda onay istemi olusturuyordu (sekme, test kosucusunu tetikliyordu) | **Duzeltildi** - sekme artik yalnizca son kosulan isin sonucunu gosterir; calistirma icin `Testleri Calistir` dugmesi ve onay gerekir |
+| 5 | Denetleyici "eksik import" tespitinde 13 yanlis pozitif uretiyordu (fonksiyon parametreleri, dongu degiskenleri, `with`/`except` hedefleri taninmiyordu) | **Duzeltildi** - `_collect_bindings()` ile tum baglama bicimleri toplanir; 15 bulgu -> 2 gercek bulgu, satir numaralari duzeltildi |
+| 6 | `test-phase2.py` ikinci calistirmada sablon kriteri dusuyordu (klasor dolu kalinca yazmiyor) | **Duzeltildi** - test onceki klasorleri temizler; arka arkaya calistirilabilir |
 
 ---
 
@@ -692,6 +695,9 @@ rozeti** (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gor
 | Profil `/api/state` icinde | dogrulandi |
 | `../kacis` yolu reddi | dogrulandi |
 | `app/features2.py` derleme | `py_compile` temiz |
+| Tarayicida arayuz dogrulamasi | 11 sekme acildi; Sablonlar (4 sablon), Test, Denetleyici, Yazim ve Zamanlayici sekmeleri calisti |
+| Profil dugmesi | pil / dengeli / maksimum arasinda donuyor; `/api/state` ile dogrulandi |
+| Onay kuyrugu | Test sekmesi acilinca kuyruk bos kalir (0 bekleyen onay) |
 
 ---
 

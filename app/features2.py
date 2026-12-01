@@ -510,6 +510,62 @@ def _parse_test_output(output: str, runner: str) -> Dict[str, Any]:
 # OZELLIK 16 - Bagimlilik + kullanilmayan import denetleyici
 # =====================================================================
 
+# python 3.8 uyumu: match desenleri yoksa bos tuple -> isinstance her zaman False
+_MATCH_AS = getattr(ast, "MatchAs", ())
+_MATCH_STAR = getattr(ast, "MatchStar", ())
+_MATCH_MAPPING = getattr(ast, "MatchMapping", ())
+
+
+def _target_names(target: Any) -> set:
+    """Bir atama / for / with hedefinden baglanan isimleri toplar."""
+    out = set()
+    if target is None:
+        return out
+    if isinstance(target, ast.Name):
+        out.add(target.id)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        for el in target.elts:
+            out |= _target_names(el)
+    elif isinstance(target, ast.Starred):
+        out |= _target_names(target.value)
+    return out
+
+
+def _collect_bindings(tree: ast.AST) -> set:
+    """Modul icinde baglanan tum isimler (parametre, dongu, with, except, walrus...)."""
+    bound = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.arg):
+            bound.add(node.arg)
+        elif isinstance(node, ast.Assign):
+            for t in node.targets:
+                bound |= _target_names(t)
+        elif isinstance(node, ast.AnnAssign):
+            bound |= _target_names(node.target)
+        elif isinstance(node, ast.AugAssign):
+            bound |= _target_names(node.target)
+        elif isinstance(node, ast.NamedExpr):
+            bound |= _target_names(node.target)
+        elif isinstance(node, (ast.For, ast.AsyncFor)):
+            bound |= _target_names(node.target)
+        elif isinstance(node, ast.comprehension):
+            bound |= _target_names(node.target)
+        elif isinstance(node, ast.withitem):
+            bound |= _target_names(node.optional_vars)
+        elif isinstance(node, ast.ExceptHandler):
+            if node.name:
+                bound.add(node.name)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            bound |= set(node.names)
+        elif isinstance(node, _MATCH_AS) and getattr(node, "name", None):
+            bound.add(node.name)
+        elif isinstance(node, _MATCH_STAR) and getattr(node, "name", None):
+            bound.add(node.name)
+        elif isinstance(node, _MATCH_MAPPING) and getattr(node, "rest", None):
+            bound.add(node.rest)
+    return bound
+
+
 def lint_project(path: str = ".") -> Dict[str, Any]:
     """AST tabanli statik analiz: kullanilmayan/eksik/dongusel/cift import."""
     try:
@@ -559,12 +615,15 @@ def lint_project(path: str = ".") -> Dict[str, Any]:
 
         imported: Dict[str, Dict[str, Any]] = {}
         used = set()
+        used_lines: Dict[str, int] = {}
         defined = set()
         local_imports: List[str] = []
 
         for node in ast.walk(tree):
             if isinstance(node, ast.Name):
                 used.add(node.id)
+                if isinstance(node.ctx, ast.Load) and node.id not in used_lines:
+                    used_lines[node.id] = node.lineno
             elif isinstance(node, ast.Attribute):
                 n = node
                 while isinstance(n, ast.Attribute):
@@ -592,6 +651,8 @@ def lint_project(path: str = ".") -> Dict[str, Any]:
                                        "name": alias.name}
                     if mod:
                         local_imports.append(mod.split(".")[0])
+
+        defined |= _collect_bindings(tree)
 
         # ayni modul iki kez import edilmis mi
         seen_modules: Dict[str, int] = {}
@@ -622,7 +683,8 @@ def lint_project(path: str = ".") -> Dict[str, Any]:
                 continue
             if name.startswith("_"):
                 continue
-            issues.append({"file": rel_file, "line": 0, "kind": "missing_import",
+            issues.append({"file": rel_file, "line": used_lines.get(name, 0),
+                           "kind": "missing_import",
                            "msg": "'%s' kullaniliyor ama import/defined degil (NameError riski)." % name})
 
         graph[mod] = [m for m in local_imports if m in module_names and m != mod]
