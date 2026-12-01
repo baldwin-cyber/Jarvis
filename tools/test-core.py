@@ -44,12 +44,18 @@ print(f"  sistem dosyasi izin  : {sysdir} (beklenen False)")
 
 print("=== Bellek (SQLite) testi ===")
 from memory import Memory
-mem = Memory(os.path.join(APP, "data", "test_mem.db"))
+# Test veritabani gecici klasorde tutulur; kanonik data/ klasoru
+# yalnizca gercek kullanim icindir.
+_TEST_DB = os.path.join(os.environ.get("TEMP", "."), "jarvis_test_mem.db")
+if os.path.exists(_TEST_DB):
+    os.remove(_TEST_DB)
+mem = Memory(_TEST_DB)
 mem.add_message("user", "Jarvis Python ile oyun yapabilir mi?")
 mem.add_message("assistant", "Evet, Pygame ile yapabilir.")
 mem.add_message("user", "3D orb nasil yapilir?")
 hits = mem.search("Pygame")
 print(f"  arama sonucu: {len(hits)} kayit, ilk: {hits[0]['content'][:48] if hits else '-'}")
 print(f"  istatistik: {mem.stats()}")
-os.remove(os.path.join(APP, "data", "test_mem.db"))
+mem.conn.close()
+os.remove(_TEST_DB)
 print("  test veritabani temizlendi")

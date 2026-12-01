@@ -1,6 +1,7 @@
 """SQLite tabanli konusma hatirlama + komut gunlugu."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import sqlite3
@@ -13,14 +14,43 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def _data_dir() -> str:
-    """PyInstaller ile paketlendiginde veri klasoru yazilabilir olmali."""
+    r"""Tek kanonik veri klasoru: Jarvis kokundeki "data".
+
+    Frozen (exe) ve kaynak (uvicorn) modlarinda AYNI dosya kullanilir.
+    Once frozen mod exe\data, kaynak mod app\data acardi; iki ayri
+    veritabani olusmasinin kok nedeni buydu.
+    """
     if getattr(sys, "frozen", False):
         return os.path.join(os.path.dirname(sys.executable), "data")
-    return os.path.join(BASE_DIR, "data")
+    return os.path.join(os.path.dirname(BASE_DIR), "data")   # Jarvis\data
+
+
+def _configured_db_path() -> str:
+    r"""config/config.json icindeki db.path degeri (yoksa bos string).
+
+    Mutlak yol oldugu gibi kullanilir; goreli yollar Jarvis kokune gore
+    cozulur. Boylece veritabani konumu tek yerde, yapilandirma dosyasinda
+    tutulur ve kod icinde dagilmis olmaz.
+    """
+    root = (os.path.dirname(sys.executable) if getattr(sys, "frozen", False)
+            else os.path.dirname(BASE_DIR))
+    cfg_path = os.path.join(root, "config", "config.json")
+    try:
+        with open(cfg_path, "r", encoding="utf-8") as fh:
+            cfg = json.load(fh)
+    except (OSError, ValueError):
+        return ""
+    rel = ((cfg.get("db") or {}).get("path") or "").strip()
+    if not rel:
+        return ""
+    if os.path.isabs(rel):
+        return rel
+    return os.path.join(root, rel.replace("/", os.sep).replace("\\", os.sep))
 
 
 DATA_DIR = _data_dir()
-DB_PATH = os.path.join(DATA_DIR, "jarvis.db")
+DB_PATH = _configured_db_path() or os.path.join(DATA_DIR, "jarvis.db")
+DATA_DIR = os.path.dirname(DB_PATH)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (

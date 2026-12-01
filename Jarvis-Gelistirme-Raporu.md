@@ -1,0 +1,648 @@
+# Jarvis - Gelistirme Raporu
+
+**Tarih:** 1 Aralik 2026 | **Surum:** v1.0 | **Hazirlayan:** MCode (MiniMax Code)
+**Kapsam:** Veritabani birlestirme (tamamlandi) + 22 yeni ozellik onerisi (planlandi)
+
+---
+
+## 1. Yonetici Ozeti
+
+Bu rapor iki is yapiyor:
+
+**A) Yapilan is (tamamlandi):** Jarvis'in iki ayri veritabani vardi - masaustundeki `Jarvis\data\jarvis.db` (exe) ve `Jarvis\app\data\jarvis.db` (gelistirme). Kok neden `memory.py` icindeki `_data_dir()` fonksiyonunun frozen ve kaynak modlarinda farkli klasor dondurmesiydi. Iki veritabani da tek kanonik dosyada birlestirildi, kod duzeltildi ve 10 kabul kriterinin tamami gecti.
+
+**B) Planlanan is (bu raporun oneri):** 22 yeni ozellik. Hepsi **tamamen yerel** - harici API anahtari, bulut modeli veya ucretli servis gerektirmez; ya yerel HTTP uzerinden ya da bu laptopta dogrudan calisir. Ozellikler bu makinenin sinirlarina gore tasarlandi (i5-2520M, 2 cekirdek, AVX2 yok): **kasma/donma olusturmayacak** sekilde, kaynak tuketimi her ozelligin altinda acikca yazildi.
+
+### Sayilarla ozet
+
+| Olcutu | Deger |
+|---|---|
+| Birlestirilen veritabani | 2 -> **1** |
+| Toplam mesaj | 39 + 70 = **109** |
+| Toplam komut kaydi | 10 + 22 = **32** |
+| Veri kaybi (cakisma) | **0** |
+| Kabul kriteri | **10/10 gecti** |
+| Prompt boyutu (once/sonra) | 519 -> **164** token |
+| Yerel model ilk token | ~90 sn -> **4,6 sn** |
+| Gemini anahtar havuzu | **10** anahtar |
+| Onerdigi yeni ozellik | **22** |
+
+---
+
+## 2. Mevcut Sistem Durumu
+
+### 2.1 Mimari
+
+```
+Kullanici (arayuz / mic)
+        |
+        v
+  +-------------------------------+
+  |  Yerel beyin: Qwen2.5-1.5B    |  hizli sohbet, komut onerisi
+  |  (llama.cpp, saf CPU)         |  ~4,6 sn ilk token
+  +-------------------------------+
+        |  "bu bir is gorevi mi?"
+        v
+  +-------------------------------+
+  |  Gemini isci (10 anahtar)     |  dosya yazma / duzenleme /
+  |  gemini-3.6-flash + yedekler  |  derleme komutu, cok adimli is
+  +-------------------------------+
+        |  arac cagrilari
+        v
+  +-------------------------------+
+  |  Guvenlik kapisi             |  risk siniflandirma -> onay
+  |  safety.py                    |  -> sandbox -> yazma/calistirma
+  +-------------------------------+
+        |
+        v
+   Jarvis\data\jarvis.db  (TEK kanonik veritabani)
+```
+
+### 2.2 Bileşenler ve durum
+
+| Bilesen | Durum | Not |
+|---|---|---|
+| Yerel model | Qwen2.5-1.5B-Instruct Q4_K_M (940 MB) | Aktif; 4B ve 0,5B diskte yedek |
+| Motor | llama.cpp b12856 (CPU, AVX) | `--cont-batching` acik, KV onbellegi |
+| Gemini isci | 10 anahtar, 6 model zinciri | 429 -> anahtar rotasyonu, 503 -> model rotasyonu |
+| Isci araclari | 5 adet | list/read otomatik, write/edit/run onayli |
+| Veritabani | Tek DB, 109 mesaj, 32 komut | FTS5 arama saglam |
+| Arayuz | 3B/2D cekirdek (varsayilan kapali) | Mod dugesi: Otomatik / Yerel / Isci |
+| Guvenlik | 13/13 test gecti | blocked asla calismaz |
+| Parser | 9/9 + 8/8 test gecti | Satir ici komut + ic ice kod blogu destegi |
+| Masaustu exe | 22,7 MB | Tek tikla acilan yerel pencere |
+
+### 2.3 API yuzeyi
+
+| Metot | Yol | Aciklama |
+|---|---|---|
+| POST | `/api/chat` | SSE akis (token + komut/onay olaylari) |
+| POST | `/api/worker` | SSE akis - dogrudan Gemini iscine gorev |
+| POST | `/api/approve` | Komut / dosya yazma / duzenleme onayi |
+| GET | `/api/pending` | Bekleyen onaylar |
+| GET | `/api/history` | Konusma gecmisi |
+| GET | `/api/memory?q=` | FTS5 ile hafiza arama |
+| POST | `/api/memory/clear` | Hafizayi temizle |
+| GET | `/api/state` | Model, baglam, durum, DB sayaclari |
+| GET | `/api/metrics` | Anlik TPS / surec |
+| GET | `/api/command-log` | Komut gecmisi |
+| GET | `/api/gemini-status` | Anahtar havuzu durumu, model zinciri |
+| GET | `/api/fs/roots` | Dosya paneli hizli erisim |
+| GET | `/api/fs/list?path=` | Klasor listesi (salt okunur) |
+| GET | `/api/fs/read?path=` | Dosya onizleme |
+| POST | `/api/fs/open` | Varsayilan programda ac |
+
+### 2.4 Olculen performans
+
+| Olcutu | Deger |
+|---|---|
+| Yerel model ilk token | 4,6 sn (sizgun cache ile 3,0 sn) |
+| Yerel model uretim | ~7 tok/sn |
+| Prompt degerlendirme | ~20 tok/sn (donanim siniri) |
+| Gemini isci tam gorev | 5-80 sn (Google yukune bagli) |
+| Toplam prompt | 164 token (bellek notlari kirpildi) |
+
+> **Donanim siniri:** i5-2520M (2011, 2 cekirdek, AVX var / AVX2 **yok**). Prompt degerlendirme AVX yolunda ~40 GFLOP/s tavanla sinirli - bu kod ile asilamaz, model boyutuyla cozulur. Bu yuzden asagidaki 22 ozelligin tamami CPU-dostu tasarlandi.
+
+---
+
+## 3. Veritabani Birlestirme Raporu
+
+### 3.1 Sorun
+
+Jarvis iki farkli veritabani kullaniyordu:
+
+| | EXE DB | DEV DB |
+|---|---|---|
+| Yol | `Jarvis\data\jarvis.db` | `Jarvis\app\data\jarvis.db` |
+| Boyut | 53.248 B | 73.728 B |
+| sessions | 1 | 1 |
+| messages | 39 | 70 |
+| commands | 10 | 22 |
+| ts araligi | 30.11 18:31 -> 01.12 03:52 | 30.11 13:11 -> 01.12 03:40 |
+
+`Jarvis.exe` calisirken bir DB, `uvicorn` ile calisirken digeri kullaniliyordu. Yani **hangi yoldan acarsan ac, gecmisin yarisi kayboluyordu.**
+
+### 3.2 Kok neden
+
+`app/memory.py`:
+
+```python
+def _data_dir() -> str:
+    if getattr(sys, "frozen", False):
+        return os.path.join(os.path.dirname(sys.executable), "data")   # Jarvis\data
+    return os.path.join(BASE_DIR, "data")                              # Jarvis\app\data  <- farkli!
+```
+
+**Duzeltme:** frozen olmayan durumda da Jarvis kokundeki `data` klasoru kullanilir:
+
+```python
+    return os.path.join(os.path.dirname(BASE_DIR), "data")   # Jarvis\data
+```
+
+### 3.3 Cakisma analizi (birleştirme oncesi, salt-okunur inceleme)
+
+| Kontrol | Sonuc |
+|---|---|
+| Ayni mesaj (ts + role + content) | **0** |
+| Ayni timestamp | **0** |
+| Cakisan `commands.id` | **0** |
+| Sema / FTS yapisi farki | **yok** |
+
+**Sonuc:** hicbir veri cakismasi yok - birlesik geçmis kayipsiz olusturulabilir.
+
+### 3.4 Uygulanan algoritma
+
+1. **Durdur:** DB kilidi birakmamak icin Jarvis surecleri kapatildi (yalnizca 8000 portundaki surec - scriptin kendisi python.exe oldugu icin `taskkill python.exe` yapilmadi).
+2. **Yedekle:** iki DB de `data\backup\` altina zaman damgali kopyalandi.
+3. **Salt-okunur oku:** her iki DB `file:...?mode=ro` ile acildi.
+4. **Birlestir:**
+   - `sessions`: iki kayit tek oturuma indirgendi (`created=min`, `updated=max`).
+   - `messages`: 109 satir **kronolojik siralandi ve 1..109 olarak yeniden numaralandirildi**.
+   - `commands`: 32 satir id cakismasi olmadigi icin oldugu gibi eklendi.
+   - `settings`: hedef degerler korundu.
+5. **Yeni dosyaya yaz:** `jarvis.db.merged` -> sema -> satirlar -> FTS `rebuild` -> `integrity_check` -> `VACUUM`.
+6. **Dogrula:** sayilar, bütünlük, FTS tutarliligi kontrol edilir; **gecmezse hedef DB hic degismez**.
+7. **Atomik degistir:** `os.replace()` - Windows'ta atomik degistirme.
+8. **Arsivle:** kaynak DB `data\backup\` altina tasindi, test artigi silindi.
+
+**Mesaj id'leri neden yeniden numaralandirildi?** Cunkuydu uygulama id sirasini "zaman sirasi" olarak kullanir: `recent_messages` -> `ORDER BY id DESC`, `delete_oldest` -> `ORDER BY id ASC`. Kronolojik numaralandirma bu varsayimi bozmaz, tersine guclendirir (eski mesaj dusurulurken hep en eskisi silinir).
+
+**FTS neden `rebuild` istiyor?** `messages_fts` bir "external content" FTS5 tablosu; `rowid` degeri `messages.id` ile birebir ayni. Mesaj id'leri degistigi icin indeks eski rowid'leri gosterirdi - `search()` bozulurdu.
+
+### 3.5 Sonuc
+
+| Kontrol | Deger |
+|---|---|
+| sessions | **1** |
+| messages | **109** |
+| commands | **32** |
+| messages_fts | **109** (tutarli) |
+| `PRAGMA integrity_check` | **ok** |
+| `PRAGMA foreign_key_check` | **0 hata** |
+| DB boyutu | 84 KB (VACUUM sonrasi) |
+
+**Yedekler:** `data\backup\jarvis.db.bak-20261201-055339` ve `data\backup\jarvis.app-data.bak-20261201-055339`
+
+**Geri alma (gerekirse):** `data\jarvis.db` yerine `data\backup\jarvis.db.bak-<tarih>` kopyalanir, uygulama yeniden baslatilir.
+
+### 3.6 Dogrulama (10/10 kriter gecti)
+
+| # | Kriter | Sonuc |
+|---|---|---|
+| 1 | sessions=1, messages=109, commands=32 | GECTI |
+| 2 | id araligi 1..109 ve id sirasi = ts sirasi | GECTI |
+| 3 | messages_fts = messages sayisi | GECTI |
+| 4 | integrity_check=ok, foreign_key_check bos | GECTI |
+| 5 | recent_messages(10) kronolojik ve en yeni | GECTI |
+| 6 | search() eski DB mesajini buluyor (FTS saglam) | GECTI |
+| 7 | command_log(50) tum komutlar, ts azalan | GECTI |
+| 8 | en dusuk id = en eski mesaj | GECTI |
+| 9 | `/api/state` db.messages=109, db.commands=32 | GECTI |
+| 10 | canli DB yolu kanonik (`Jarvis\data`) | GECTI |
+
+---
+
+## 4. 22 Yeni Ozellik
+
+> **Ortak kisitlar (her ozellik icin gecerli):** hicbir API anahtari / token / sifre icermez. Her ozellik ya yerel HTTP uzerinden ya da bu laptopta dogrudan calisir. 2 cekirdekli makinede kasma/donma olusturmaz - arka plan isleri varsayilan olarak kapatik, GPU is yuku yok. Sistem dosyalarina dokunmaz; yazma islemleri mevcut onay kapisindan gecer.
+
+---
+
+### Ozellik 1 - Birlesik Gecmis + Konu Seridi
+
+**Ne ise yarar:** Tek veritabaninda biriken tum konusma gecmisi; tarihe, anahtar kelimeye veya konuya gore listelenebilen bir "konu seridi". Eski mesajlar tek tikla acilip okunabilir.
+
+**Neden kullanilmali:** Birlesmeden once gecmis ikiye bolunmus, hangi DB'den acildigina gore yarisi kayboluyordu. Artik 109 mesaj tek yerde. Ama mesajlar kronolojik bir duzende duruyor - "gecen hafta oyun projesi konusduk mu?" sorusu hala cevapsiz. Konu seridi bu soruyu tek sorguyla cevaplar.
+
+**Nasil calisir:** `messages_fts` zaten FTS5 ile indeksli. Yeni bir `topics` tablosu (mesaj_id -> baslik etiketi) ve bir `/api/topics` ucu eklenir. Konu basligi ilk mesajdan turetilir veya kullanici verir. Arayuzde sol panelde tarih gruplu sekilde gosterilir.
+
+**Kaynak tuketimi:** FTS5 sorgusu, <40 ms. Depolama: 109 mesaj icin ~1 KB etiket.
+
+**Bagimliliklar:** Mevcut `memory.py` FTS altyapisi. Yeni dosya gerekmez.
+
+---
+
+### Ozellik 2 - Yerel Kod Arama Motoru
+
+**Ne ise yarar:** `workspace/` ve secilen Desktop projeleri icinde dosya adi ve dosya icerigi arama; sonuclari onizleme panelinde gosterme. Regex ve FTS5 destekli.
+
+**Neden kullanilmali:** Yerel 1.5B model dosya icerigini bilmiyor - "hangi dosyada print var?" diye sordugunda tahmin yurutiyor. Gemini isci ise dosyayi okuyup cevap verebiliyor ama her sorgu icin bir API istegi demek (kota + yavaslik). Arama yerel, anlik ve ucretsiz olmali.
+
+**Nasil calisir:** `/api/code-search?q=&root=` ucu; once FTS5 ile hizli tarama, regex istenirse Python `re` ile tarama. Sonuclar dosya yolu + satir numarasi + onizleme ile doner. Arama onbellegi (LRU, 200 sorgu) ile tekrar eden aramalarda anlik.
+
+**Kaynak tuketimi:** <50 ms/sorgu, <30 MB RAM. Indeks diske yazilmaz (cagirmada tarama) - kucuk projelerde yeterli.
+
+**Bagimliliklar:** `safety.py` yol korumasi (salt okunur).
+
+---
+
+### Ozellik 3 - Konu Bazli Oturum Yonetimi
+
+**Ne ise yarar:** "Yeni oturum" acma, oturumu adlandirma, oturum kapatma; gecmisi oturuma gore filtreleme; ozet taslama.
+
+**Neden kullanilmali:** 109 mesajin hepsi "Ana oturum" altinda - proje konusmasi, oyun konusmasi, sistem bakimi konusmasi birbirine karismis durumda. Oturum ayrimi hem modelin baglamini daraltir (daha hizli, daha isabetli cevap) hem de kullaniciya duzenli bir gecmis verir.
+
+**Nasil calisir:** `sessions` tablosu zaten var ve `messages.session_id` ile bagli. Eksik olan sey oturum yonetimi arayuzu ve API'si: `/api/sessions` (liste/olustur), `/api/sessions/{id}/messages`. Model baglaminda `recent_messages(session_id)` zaten oturuma gore calisiyor - oturum secildiginde gecmis aninda daralir.
+
+**Kaynak tuketimi:** <10 ms. Ek depolama: sifir (mevcut sema yeterli).
+
+**Bagimliliklar:** Yok - mevcut sema ile yapilabilir.
+
+---
+
+### Ozellik 4 - Dosya Surum Gecmisi + Geri Alma
+
+**Ne ise yarar:** Jarvis veya Gemini iscisi bir dosyayi yazmadan/duzenlemeden once otomatik olarak eski surumunu saklamak; arayuzden surum listesini gorup tek tikla geri almak.
+
+**Neden kullanilmali:** Gemini iscisi dosyaya yaziyor ve bu geri alinabilir bir islem degil - yazdigi kod hataliysa dosya bozulmus olur. Insan sureciyle boyle bir hatayi yakalama sansiniz. Surum gecmisi "once bir yedek al, sonra yaz" kuralini otomatiklestirir.
+
+**Nasil calisir:** `safety.write_file` ve `safety.edit_file` cagrilarindan once hedef dosya `workspace/.versions/<yol>/<zaman-damgasi>` altina kopyalanir (varsayilan 20 surum, en eskiler silinir). Arayuzde dosya panelinden surum listesi + "geri al" butonu. Geri alma da kendisi bir surum olusturur (yani geri almayi geri alabilirsiniz).
+
+**Kaynak tuketimi:** Islem basina bir dosya kopyalama (lokal disk, saniyenin altinda). Depolama: surum basina dosya boyutu; 20 surum siniri ile disk patlamaz.
+
+**Bagimliliklar:** `safety.py` icine iki yeni fonksiyon (`snapshot_file`, `restore_version`). Izin: yalnizca `workspace/` icinde.
+
+---
+
+### Ozellik 5 - Otomatik Workspace Yedekleme
+
+**Ne ise yarar:** `workspace/` klasorunun gunde 2 kez otomatik zip yedegi; arayuzden "simdi yedekle" ve "yedekten geri yukle"; eski yedeklerin sayili tutulmasi.
+
+**Neden kullanilmali:** Isciden gelen tum degisiklikler (oyun dosyalari, scriptler) tek kopyada duruyor. Disk hatasi, yanlislikla silinen klasor veya kotu yazilan dosya tum isi sifirlar. Sirasi tutulan yedekler ucuz bir sigortadir.
+
+**Nasil calisir:** Python `zipfile` ile `workspace/` -> `data/backups/workspace-<tarih>.zip`. Tetikleyici: uygulama acilirken + 12 saatte bir (Ozellik 22 zamanlayicisi veya basit `threading.Timer`). Saklama: son 14 yedek.
+
+**Kaynak tuketimi:** ~10 sn/gun (arka planda, kullanici etkilenmez). Depolama: 14 x workspace boyutu.
+
+**Bagimliliklar:** `safety.py` yol korumasi; sifir dis yazma.
+
+---
+
+### Ozellik 6 - Renkli Diff Goruntuleyici
+
+**Ne ise yarar:** Bir dosyanin iki surumunu yan yana, satir bazli renkli farkla gosterme; eklenen/silinen/degistirilen satirlar vurgulanir.
+
+**Neden kullanilmali:** "Isci dosyayi ne degistirdi?" sorusu en sik sorulan soru. Su an tek tek dosya okumak gerekiyor ve buyuk dosyalarda bu yavas. Diff 20 satirlik bir ozet verir.
+
+**Nasil calisir:** Python `difflib.SequenceMatcher` ile satır bazlı fark hesaplanir, HTML tablo olarak uretilir (evet/eklenen kirmizi, silinen yesil). Ozellik 4'un surum gecmisi ile birlikte calisir; API: `/api/diff?path=&version=`.
+
+**Kaynak tuketimi:** <100 ms (dosya boyutuna bagli, 1 MB dosyada ~200 ms). RAM: <20 MB.
+
+**Bagimliliklar:** `difflib` (standart kutuphane).
+
+---
+
+### Ozellik 7 - Yerel HTTP API Konsolu
+
+**Ne ise yarar:** Arayuzden method/URL/header/body girip istegi atmak; cevabi, donus suresini ve basliklari gormek; istegi kaydetmek ve tekrar calistirmak.
+
+**Neden kullanilmali:** Jarvis bir HTTP servis olarak calisiyor. Kendi uc noktalarini (ve gelistirme sirasinda rastgele bir API'yi) `curl` ile terminalden test etmek yerine arayuzden yapmak cok daha hizli. Ayrica istekleri kaydedebilmek tekrar calistirmayi kolaylastirir - ozellik 21'in disa aktarma altyapisini da besler.
+
+**Nasil calisir:** `/api/http-console` ucu sunucu tarafinda `urllib` ile istegi atar (async `to_thread` ile). **Guvenlik siniri: yalnizca `127.0.0.1`, `localhost` ve `::1` hedeflerine izin verilir** - dis ag erisimi yok. Istekler `settings` tablosunda saklanir.
+
+**Kaynak tuketimi:** Istek basina <1 sn (ag hizina bagli). RAM: <10 MB.
+
+**Bagimliliklar:** `gemini.py` icindeki HTTP istemci deseni (ayni hata toleransi). Guvenlik: hedef IP beyaz listesi.
+
+---
+
+### Ozellik 8 - Hizli Notlar + Pano
+
+**Ne ise yarar:** Clipboard gecmisi (son 100 oge) + hizli not defteri; kopyaladigin seyi kaybedince geri alabilir, notlari tek tikla yapistirabilirsin.
+
+**Neden kullanilmali:** Jarvis ile calisirken kopyaladigin kod, komut veya metin kaybolur; yeniden bulmak zaman alir. Notlar DB'de kalir (oturum kapansa bile).
+
+**Nasil calisir:** Windows clipboard okuma icin `powershell Get-Clipboard` (zaten kurulu) veya `ctypes` WinAPI; periyodik 1 sn tarama. Notlar `settings` tablosunda `notes.<id>` anahtariyla saklanir. Arayuzde sag panel.
+
+**Kaynak tuketimi:** <20 MB RAM. CPU: 1 sn aralikla clipboard okuma ~%0.3.
+
+**Bagimliliklar:** WinAPI/`Get-Clipboard`. Gizlilik: sadece yerel, ag yok.
+
+---
+
+### Ozellik 9 - Sistem Tray + Global Kisayol
+
+**Ne ise yarar:** Jarvis pencereyi kapatmadan sistem tepsisinde kucuk bir ikonla calismaya devam eder; `Ctrl+Alt+J` her yerden pencereyi acar; tepsi menusunden "pencereyi gizle", "yeni sohbet", "cikis" secenekleri.
+
+**Neden kullanilmali:** Yerel asistan her zaman acik durmali - pencereyi kapatmak konusmayi bitirmemeli. Global kisayol olmadan her seferinde masaustunden dosya acman gerekir. Zaten pywebview kullandigimiz icin ek maliyet dusuk.
+
+**Nasil calisir:** `pywebview` yerine/yaninda `pystray` + `keyboard` (veya WinAPI `RegisterHotKey`). Tepsi ikonu `assets/jarvis.ico`. Pencere kapatma olayi gizleme olarak yorumlanir (uygulama arka planda calisir).
+
+**Kaynak tuketimi:** ~40 MB RAM ek. CPU: <%0.5 (beklemede).
+
+**Bagimliliklar:** `pystray`, `pillow` (ikon), `keyboard` (veya ctypes WinAPI - yeni bagimlilik istemiyorsak).
+
+---
+
+### Ozellik 10 - Windows Bildirimleri (toast)
+
+**Ne ise yarar:** Isci gorevi tamamlandiginda, onay beklediginde veya bir hata olustugunda masaustunde Windows bildirimi cikmasi.
+
+**Neden kullanilmali:** Onay bekleyen bir is, ekrana bakmadigin surede unutulur ve isciden gelen degisiklikler kaybolur. Bildirim "ihtiyac duydugun anda" hatirlatir - ozellikle is 5-80 sn suren gercek bir API cagrisi oldugunda.
+
+**Nasil calisir:** PowerShell `New-BurntToastNotification` veya WinRT toast; en hafif yol: `python -c` ile `Windows.UI.Notifications` cagrisi veya hazir bir PowerShell tek satiri. Bildirimler kuyruga alinir (arayuz kapaliyken de calisir).
+
+**Kaynak tuketimi:** <1 sn, olay basina. RAM: ihmal edilebilir.
+
+**Bagimliliklar:** WinRT toast (yerel). Sunucu hicbir sey gondermez.
+
+---
+
+### Ozellik 11 - Canli Performans Izleyici
+
+**Ne ise yarar:** Uygulamanin ust barinda canli CPU/RAM kullanimi, model yanit suresi (tok/sn) ve disk yazma hizi gostergesi; sparkline grafigi.
+
+**Neden kullanilmali:** "Kasma" subjektif bir sey. Bu gosterge ile hangi isin ne kadar CPU yedigini olculebilirsin. Ozellik 12'nin (enerji profilleri) kararini bu olcum vermeli - aksi halde hisse gore karar verirsin.
+
+**Nasil calisir:** `/api/metrics` zaten TPS ve surec donuyor; genisletilip `psutil` ile CPU/RAM/process sayaci eklenir (psutil yoksa `ctypes` + `GetSystemTimes`). Arayuzde 1 sn aralikla `GET` ile yenilenir, sparkline canvas ile cizilir.
+
+**Kaynak tuketimi:** <%1 CPU, <15 MB RAM.
+
+**Bagimliliklar:** `psutil` (opsiyonel - yoksa WMI/ctypes fallback).
+
+---
+
+### Ozellik 12 - Enerji Tasarrufu Profilleri
+
+**Ne ise yarar:** "Pil / Dengeli / Maksimum Performans" profilleri. Profil degistikce: 3B cekirdek kapanir, arka plan isleri durur, model baglami kucultulur, isik animasyonlari kapatilir.
+
+**Neden kullanilmali:** Bu makine 2011 modeli bir dizustu bilgisayar. Onceki calismada 3B cekirdek tek basina 2,5 cekirdek tuketip modeli felak ediyordu; sekiz saniyelik donma yasadik. Profil sistemi "ne zaman ne kadar guc" kararini tek dugmeye indirir ve bu hatayi tekrarlamaz.
+
+**Nasil calisir:** `settings` tablosunda `profile` anahtari. Profiller:
+
+| Profil | Cekirdek | Arka plan | Baglam |
+|---|---|---|---|
+| Pil | 2D kapali | isci bekletilir | 4096 |
+| Dengeli (varsayilan) | 2D kapali | isci aktif | 16384 |
+| Maksimum | 3B/2D secilebilir | isci aktif + hizli | 16384 |
+
+Profil degisimi arayuze bir olay yayar, indirme seridi aninda guncellenir. Zaten var olan `tools/optimize-system.ps1` ile uyumlu kalinir.
+
+**Kaynak tuketimi:** Profil basina 0-15% CPU farki. Pil profilinde belirgin kazanc.
+
+**Bagimliliklar:** Yok (mevcut `jarvis.orb` ayari ve `JARVIS_CTX` ortam degiskeni kullanilir).
+
+---
+
+### Ozellik 13 - Gunluk Analizi ve Hata Ozeti
+
+**Ne ise yarar:** `jarvis-app.err.log` ve `llama-server.err.log` dosyalarini parse edip gunluk bir ozet uretmek: kac hata oldu, hangi hatalar tekrarli, model istekleri ne kadar surdu, onay bekleyen kac is var.
+
+**Neden kullanilmali:** Onceki gelistirmede "400 hatasi", "SSE IncompleteRead", "model asili kaldi" gibi sorunlar loga gomulup kaldi; ancakimda ancak log dosyasini elle acmam gerekiyordu. Gunluk ozet, sorunu kullaniciya soyler ve onarim icin gerekli veriyi biriktirir.
+
+**Nasil calisir:** Python ile log satirlari regex ile ayristirilir (zaman damgasi, seviye, mesaj). Ozet `data/logs/ozet-<tarih>.json` olarak yazilir; arayuzde "Bugun" panelinde gosterilir. Hata siniflari kural tabanli: `Traceback`, `400`, `503`, `429`, `timeout`.
+
+**Kaynak tuketimi:** Gunde 1 kez, <1 sn. RAM: ihmal edilebilir.
+
+**Bagimliliklar:** Yok (sadece dosya okuma).
+
+---
+
+### Ozellik 14 - Proje Sablonlari (Scaffold)
+
+**Ne ise yarar:** Tek tikla calisir bir proje iskeleti: Pygame platformer (zaten `workspace/games/platformer` var), three.js sahne, FastAPI servisi, sade CLI araci. Olusturulan klasor calistirilabilir durumda gelir.
+
+**Neden kullanilmali:** Her yeni proje sifirdan kuruluyor: klasor yapisi, `requirements.txt`, `main.py`, okuma dosyasi. Bu is 5-10 dakika suruyor ve her seferinde ayni. Sablonlar bu isi saniyeye indirir ve "calisan baslangic noktasi" garantiler.
+
+**Nasil calisir:** `templates/<sablon>/` klasorunden kopyalama. Degisken degistirme (`{{proje_adi}}`) ile. Arayuzde "Yeni Proje" sihirbazi: ad + sablon sec + olustur. Dosyalar `workspace/` altina yazilir (izinli bolge).
+
+**Kaynak tuketimi:** <1 sn. Bagimlilik kurulumu (pip install) kullanici onayina baglanir.
+
+**Bagimliliklar:** `safety.write_file` (izinli bolge). Sablonlar repoda kalsin.
+
+---
+
+### Ozellik 15 - Yerel Test Kosucusu
+
+**Ne ise yarar:** `workspace/` icindeki test dosyalarini (pytest/unittest) calistirip gecen/kalan/hatali ozet tablosu uretmek; hata ciktilarini gostermek.
+
+**Neden kullanilmali:** "Kod yazildi ama calisiyor mu?" sorusu her yeni dosyada tekrar ediyor. Ozellik 4 (surum gecmisi) sayesinde artik dosya bozulsa bile geri donulabiliyor - ama once testi calistirmak daha iyi. Test kosucusu bu donguyu tamamlar.
+
+**Nasil calisir:** `python -m pytest` alt surec olarak calistirilir (`safety.run_command` ile, ayni sandbox ve onay mekanizmasiyla). Cozumlucu satirlari parse edilir; ozet arayuzde tablo olarak gosterilir.
+
+**Kaynak tuketimi:** Test suresi kadar (sandbox icinde, kullanici onayindan sonra).
+
+**Bagimliliklar:** `pytest` (kurulu degilse `unittest` fallback). Guvenlik: mevcut komut onay akisi.
+
+---
+
+### Ozellik 16 - Bagimlilik + Kullanilmayan Import Denetleyici
+
+**Ne ise yarar:** AST tabanli statik analiz: kullanilmayan import, eksik import (NameError riski), dongusel import, birbirinin ayni dosyayi iki kez import etmesi.
+
+**Neden kullanilmali:** Bu kod tabaninda elle bakmak yavas ve hata-prone. `ast` modulu standart kutuphanede oldugu icin **sifir bagimlilik** ile calisir. Ozellik 15 ile birlikte "kod kalitesi" kontrolu olusur.
+
+**Nasil calisir:** Python `ast` ile dosya parse edilir; `Import`/`ImportFrom` node'lari ile isim kullanimlari karsilastirilir. Bulgu arayuzde dosya:satir olarak listelenir, tek tikla duzeltilir.
+
+**Kaynak tuketimi:** <200 ms/proje. RAM: <10 MB.
+
+**Bagimliliklar:** `ast` (standart kutuphane).
+
+---
+
+### Ozellik 17 - Docstring / Yorum Uretici (Yerel Model)
+
+**Ne ise yarar:** Secili bir fonksiyon veya sinif icin docstring ve kisa aciklama uretmek; uretilen metni tek tikla dosyaya eklemek.
+
+**Neden kullanilmali:** Kod okunabilirligi zamanla erir, ozellikle iscinin urettigi kodda. Harici bir model gerekmez - mevcut yerel 1.5B model bu is icin yeterli. Kod icerigi zaten makinede, buluta gondermeye gerek yok.
+
+**Nasil calisir:** Secili kod `llm.py` uzerinden yerel modele gonderilir (kisa sistem promptu + kisa cikti limiti). Uretilen docstring onizlenir ve kullanici onayiyla dosyaya yazilir (mevcut `safety.write_file` onay akisi).
+
+**Kaynak tuketimi:** ~4 sn/is (yerel model). Uzun dosyada parca parca ilerler.
+
+**Bagimliliklar:** Mevcut yerel model + `llm.py`. API anahtari yok.
+
+---
+
+### Ozellik 18 - Turkce Yazim Denetimi
+
+**Ne ise yarar:** Jarvis'in yazdigi ve kullanicinin yazdigi metinlerde yerel bir yazim denetimi: kucuk bir sozluk + bulanik eslesme ile en sik yazim hatalarini vurgulama.
+
+**Neden kullanilmali:** Turkce metin uretimi artik yogun (yerel model + isci ozetleri) ve yazim hatasi kalici bir sorun. Her seferinde dis servise gitmek gereksiz - sozluk yerelde tutulabilir.
+
+**Nasil calisir:** Kucuk bir sik-kullanilan hata sozlugu (`ayri`/`ayrı`, `degil`/`değil`, `misin`/`mısın`, `icinde`/`içinde`...) + kucuk bir Turkce sozluk ile Levenshtein eslesmesi. Metin yazilirken veya gonderilirken vurgulanir.
+
+**Kaynak tuketimi:** <50 ms. Sozluk: ~50 KB.
+
+**Bagimliliklar:** Yok (saf Python).
+
+---
+
+### Ozellik 19 - Disk / SSD Saglik Rozeti
+
+**Ne ise yarar:** Disk kullanim yuzdesi, bos alan, en buyuk 10 dosya, SSD wear seviyesi ve SMART saglik durumu; arayuzde rozet olarak gosterim.
+
+**Neden kullanilmali:** Model dosyalari (940 MB + 2,4 GB + 2,7 GB) ve DB yer kapliyor. Disk dolmaya baslayinca SQLite yazmalari sorun verir ve model dosyasi yer degistirir. Bu rozet "disk dolmak uzere" uyarisini erken verir.
+
+**Nasil calisir:** `Get-PSDrive` / `Get-Volume` (PowerShell) veya `ctypes` `GetDiskFreeSpaceEx`; SSD wear icin `Get-PhysicalDisk | Get-StorageReliabilityCounter` (WMI, surucu destekliyorsa). 1 dakikada bir yenilenir.
+
+**Kaynak tuketimi:** <%1 CPU (1 dk aralik), <5 MB RAM.
+
+**Bagimliliklar:** PowerShell/WMI (yerel). SSD wear surucu desteklemiyorsa "bilinmiyor" gosterilir.
+
+---
+
+### Ozellik 20 - Klavye Makro Kaydedici
+
+**Ne ise yarar:** Tus/mouse dizisi kaydetmek, tekrar oynatmak, listelemek ve silmek.
+
+**Neden kullanilmali:** Tekrarlayan uclu isler - ayni formu doldurmak, klasor yapisi kurmak, ayni komutu 5 kez yazmak - makro ile tek seferde olur. Ozellik 9'daki global kisayol ile birlikte "kendini otomasyona baglayan asistan" olur.
+
+**Nasil calisir:** `keyboard`/`pynput` ile tus olaylari kaydedilir, `ctypes` `SendInput` ile tekrar oynatilir. **Guvenlik siniri: yalnizca `workspace/` icinde tus gonderir ve her calistirmada kullanici onayi ister.** Kayitlar `settings` tablosunda saklanir.
+
+**Kaynak tuketimi:** Idle'da <%0.5 CPU. RAM: <10 MB.
+
+**Bagimliliklar:** `keyboard`/`pynput` (veya ctypes WinAPI). Izin: onay zorunlu.
+
+---
+
+### Ozellik 21 - Rapor Disa Aktarma
+
+**Ne ise yarar:** Konusma gecmisi, komut gunlugu ve performans verisini Markdown / HTML / CSV olarak disa aktarmak; belirli bir tarih araligini secmek.
+
+**Neden kullanilmali:** "Bu hafta ne yaptik" sorusunun cevabi arayuzde kalmak zorunda degil - disa aktarilip paylasilabilir, arsivlenebilir. Ozellik 22'nin zamanlanmis raporlari da ayni altyapiyi kullanir.
+
+**Nasil calisir:** `/api/export?format=md|html|csv&from=&to=` ucu; veri DB'den okunur, Markdown uretilir ve masaustune yazilir. HTML surumu bu raporun uretim deseniyle ayni sey - markdown -> HTML donusturucu.
+
+**Kaynak tuketimi:** <1 sn.
+
+**Bagimliliklar:** Mevcut `memory.py` okuma API'leri. Ag yok.
+
+---
+
+### Ozellik 22 - Hafif Gorev Zamanlayici
+
+**Ne ise yarar:** Veritabaninda saklanan tekrarli gorevler ("her 30 dakikada disk yuzdesini logla", "saatte bir workspace yedegi al", "gunde bir yazim denetimi calistir").
+
+**Neden kullanilmali:** Manuel unutulur ve isler buyudukce bakim yuk olur. Tam bir cron servisi kurmadan (ag yok, kurulum yok) ihtiyac olan otomasyonu veritabaninda kucuk bir dongu ile cozebilirsin.
+
+**Nasil calisir:** `settings` tablosunda `schedule.<id>` anahtarlari (JSON: tur, interval, action, args). Uygulama icinde 30 sn'lik bir dongu zamani kontrol eder ve due gorvleri calistirir. Calisma `safety.run_command` ile ayni onay mekanizmasindan gecer (onay gerektirmeyen okuma tipi gorevler hariç).
+
+**Kaynak tuketimi:** Gorev basina <1 sn. Dongu: 30 sn aralikla ~%0.1 CPU.
+
+**Bagimliliklar:** Mevcut `safety.py` komut onay akisi; Ozellik 5 ve 13 ile birlikte anlamli hale gelir.
+
+---
+
+## 5. Fazlama Yol Haritasi
+
+### Faz 1 - Hizli kazanc (dusuk risk, 1-2 gun)
+
+| # | Ozellik | Neden once |
+|---|---|---|
+| 1 | Birlesik Gecmis + Konu Seridi | DB birlestirmesi tamamlandi; arayuz hemen deger uretir |
+| 2 | Yerel Kod Arama Motoru | Gunluk kullanimda en cok ihtiyac duyulan sey |
+| 3 | Konu Bazli Oturum Yonetimi | Mevcut sema ile neredeyse bedava |
+| 6 | Renkli Diff Goruntuleyici | Ozellik 4'un dogal tamamlayicisi |
+| 10 | Windows Bildirimleri | Kucuk kod, anlik fayda |
+| 11 | Canli Performans Izleyici | Enerji profilleri kararini olcumle destekler |
+| 13 | Gunluk Analizi ve Hata Ozeti | Bakim yukunu azaltir |
+| 21 | Rapor Disa Aktarma | Dogrudan kullaniciya deger katar |
+
+### Faz 2 - Uretkenlik (1-2 hafta)
+
+| # | Ozellik | Not |
+|---|---|---|
+| 4 | Dosya Surum Gecmisi + Geri Alma | Isci kayiplarini onler |
+| 5 | Otomatik Workspace Yedekleme | Surum gecmisiyle birlikte tam sigorta |
+| 12 | Enerji Tasarrufu Profilleri | Pil/performance yonetimi |
+| 14 | Proje Sablonlari | Baslangic hizini artirir |
+| 15 | Yerel Test Kosucusu | Kod kalitesi dongusu |
+| 16 | Bagimlilik/Import Denetleyici | AST ile, sifir bagimlilik |
+| 18 | Turkce Yazim Denetimi | Metin kalitesi |
+| 22 | Hafif Gorev Zamanlayici | 5 ve 13'u otomatiklestirir |
+
+### Faz 3 - Derinlestirme (1 hafta+)
+
+| # | Ozellik | Not |
+|---|---|---|
+| 7 | Yerel HTTP API Konsolu | Guvenlik siniri ile (localhost) |
+| 8 | Hizli Notlar + Pano | Sureklilik gerektirir |
+| 9 | Sistem Tray + Global Kisayol | Yeni paket bagimliliklari |
+| 17 | Docstring / Yorum Uretici | Yerel model kalitesine bagli |
+| 19 | Disk / SSD Saglik Rozeti | Surucu destekligine bagli |
+| 20 | Klavye Makro Kaydedici | En riskli ozellik - onay zorunlu |
+
+---
+
+## 6. Riskler ve Sinirlar
+
+### 6.1 Donanim siniri (en onemli kisit)
+
+Bu makine **i5-2520M (2011)**, 2 cekirdek / 4 is parcacigi, **AVX var / AVX2 yok**. llama.cpp AVX yolunda calistigindan:
+
+- Prompt degerlendirme: ~20 tok/sn (teorik AVX FP32 tavanina ~%60 yakin)
+- Uretim: ~7 tok/sn (bellek bant genisligi sinirli)
+- 4B model bu makinede **~90 sn** ilk token veriyor - kullanilabilir degil
+
+**Bu yuzden:** 22 ozelligin hicbiri arka planda surekli CPU tuketmez. Periyodik olanlar (11, 13, 19) 1 dk ya da gunde 1 kez calisir; surekli calisanlar (8, 9) <%0.5 CPU harcar. Bu yuzden ozellikler eklenirken LLM tarafi **degistirilmemis** kalir.
+
+### 6.2 Guvenlik sinirlari (korunuyor)
+
+- `C:\Windows`, Program Files, System32, kayit defteri: **dokunulmaz**
+- Silme/yok etme komutlari: kalici engelli
+- **blocked** risk seviyesi: onaylansa bile calismaz
+- Her yazma / duzenleme / derleme: kullanici onayindan gecer
+- Ozellik 7 (API konsolu): yalnizca localhost - dis ag erisimi yok
+- Ozellik 20 (makro): yalnizca workspace icinde, her calistirmada onay
+- Ozellik 4 ve 5: yalnizca workspace icinde yazma
+
+### 6.3 Gemini kotasi
+
+10 anahtar kullanilir durumda ama ucretsiz planin kotasi sinirli. Yogun saatlerde 429 (kota) ve 503 (kapasite) donuyor. Sistem otomatik olarak sıradaki anahtara/modele geciyor; is yine tamamlaniyor ama toplam sure 5 sn -> 80 sn araliginda degisebiliyor. **Yeni ozelliklerin hicbiri API'ye bagli olmadigi icin bu durum onlarin calismasini etkilemiyor.**
+
+### 6.4 Bilinen acik sorunlar (bu calismada tespit edildi)
+
+| # | Sorun | Durum |
+|---|---|---|
+| 1 | `test-core.py` test DB'si silinemiyordu (Windows dosya kilidi) | **Duzeltildi** - once `conn.close()` cagriliyor |
+| 2 | Exe penceresi kapaninca uygulama tamamen kapaniyor ("Pencere kapandi, uygulama sonlaniyor") | **Tasarim geregi** - penceri kapaninca FastAPI de kapanir. Otomatik testler icin `run-jarvis.cmd` (uvicorn modu) kullanilmali |
+| 3 | Uvicorn modunda ve exe modunda DB yolu farkliydi | **Duzeltildi** - `_data_dir()` tek kanonik yola baglandi |
+
+---
+
+## 7. Kabul Kriterleri ve Test Komutlari
+
+### Veritabani birlestirme (tamamlandi - 10/10)
+
+```powershell
+python tools\verify-db.py
+# Beklenen: SONUC: 10/10 kriter gecti
+```
+
+### Birlestirme aracini tekrar calistirmak gerekirse
+
+```powershell
+python tools\merge-db.py --dry-run    # sadece rapor, hicbir sey degismez
+python tools\merge-db.py --apply      # yedekle, birlestir, dogrula, degistir
+```
+
+### Regresyon testleri
+
+```powershell
+python tools\test-core.py      # 13/13 guvenlik kurali
+python tools\test-parser.py    # 9/9 etiket ayristirma
+python tools\test-parser2.py   # 8/8 genisletilmis ayristirma
+python tools\test-e2e.py       # komut -> onay -> calistirma + blocked engelleme
+python tools\test-worker.py    # Gemini isci: yazma/derleme + onay akisi
+python tools\test-router.py    # auto/local/worker yonlendirme (5/5)
+```
+
+### Saglik kontrolu
+
+```powershell
+curl http://127.0.0.1:8000/api/state
+curl http://127.0.0.1:8000/api/gemini-status
+python tools\verify-db.py
+```
+
+---
+
+## 8. Sonraki Adim
+
+Bu rapor okunduktan sonra gelistirme **Faz 1** ile baslamasi onerilir: Birlesik Gecmis (1), Yerel Kod Arama (2), Konu Bazli Oturum (3) ve Bildirimler (10) - dort ozelligin tamami mevcut altyapiye dayanir, yeni bagimlilik gerektirmez ve en yuksek kullanim degeri bu gruptadir.
+
+---
+
+*Jarvis v1.0 - Gelistirme Raporu - 1 Aralik 2026*

@@ -115,9 +115,48 @@ kalmali; exe yanindaki `app/` klasorunu **silme**.
 
 - Dosya yazma yalnizca `workspace/` icinde yapilabilir.
 - Sistem komutlari calisma klasorunde (sandbox) calisir.
-- Tum komut gecmisi `app/data/jarvis.db` icinde kayitlidir (`/api/command-log`).
+- Tum komut gecmisi `data/jarvis.db` icinde kayitlidir (`/api/command-log`).
 
 ---
+
+---
+
+## Veritabani
+
+Tek **kanonik** SQLite dosyasi kullanilir: `data/jarvis.db`.
+Konum `config/config.json` icindeki `db.path` ile belirlenir
+(`memory.py` orayi okur); exe ve uvicorn modu **ayni** dosyayi kullanir.
+
+| Tablo | Icerik |
+|---|---|
+| `sessions` | Oturumlar (baslik, olusturma/guncelleme zamani) |
+| `messages` | Tum mesajlar (rol, icerik, zaman damgasi, token) |
+| `summaries` | Eski mesajlarin ozetleri (baglam penceresi icin) |
+| `commands` | Komut gecmisi (komut, gerekce, risk sinifi, durum, cikti) |
+| `settings` | Anahtar/deger ayarlari |
+| `messages_fts` | FTS5 tam metin indeksi (arama, `bm25` siralamasi) |
+
+> **Tek veritabani notu:** Once iki ayri dosya vardi (`Jarvis/data/jarvis.db`
+> ve `Jarvis/app/data/jarvis.db`). Ikisi `tools/merge-db.py` ile
+> birlestirildi: mesajlar kronolojik olarak 1..N yeniden numaralandirildi, FTS
+> indeksi `rebuild` edildi, `integrity_check` +
+> `foreign_key_check` dogrulandi ve dosya `os.replace` ile atomik
+> olarak degistirildi. Eski dosya **silinmedi**, `data/backup/` altinda
+> arsivlendi.
+
+### Bakim araclari
+
+| Komut | Islev |
+|---|---|
+| `python tools\verify-db.py` | 10 kabul kriterini dogrular (satirlar, FTS, butunluk, API sayaclari) |
+| `python tools\merge-db.py --dry-run` | Birlestirmeyi onizler, hicbir seye dokunmaz |
+| `python tools\merge-db.py --apply` | Birlestirir (yedek alir, dogrular, atomik degistirir) |
+
+### Yedekleme
+
+Veritabani `data/backup/` altinda zaman damgali yedekler tutar.
+Manuel yedek icin Jarvis kapaliyken `data/jarvis.db` dosyasini
+`data/backup/jarvis.db.bak-<tarih>` adiyla kopyalayin.
 
 ## Gemini İşçi (yapay zeka işçi)
 
@@ -212,6 +251,7 @@ Jarvis/
     static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css)
   assets/          logo + ikon
   config/          config.json
+  data/            kanonik veritabani (jarvis.db) + backup/
   models/          *.gguf  (git'e girmez)
   runtime/         llama.cpp binary (git'e girmez)
   scripts/         start/stop, sohbet, model indirme

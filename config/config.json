@@ -31,7 +31,12 @@
     "models": "models",
     "runtime": "runtime",
     "logs": "logs",
-    "scripts": "scripts"
+    "scripts": "scripts",
+    "data": "data"
+  },
+  "db": {
+    "path": "data/jarvis.db",
+    "note": "Kanonik SQLite veritabani (konusma gecmisi + komut gecmisi + FTS5 arama). Goreli yol Jarvis kokune gore cozulur; exe ve uvicorn ayni dosyayi kullanir."
   },
   "gemini": {
     "enabled": true,
