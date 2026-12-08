@@ -1150,5 +1150,134 @@ python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
 <tr><td>Sohbet -&gt; arastirma</td><td>4 sonuc (acil_durum, cografi)</td></tr>
 <tr><td>Eski kod tuzagi</td><td>Sunucu yeniden baslatildi, yeni kod dogrulandi</td></tr>
 </table>
+<h2>15. v1.13.0 - Konusma Ani Motoru (40 yeni ozellik)</h2>
+<p>Tek cumlede: **kullanici konusma aninda ne istiyorsa sistem onu kendisi</p>
+<p>buluyor, dogru araclari kendiliginden calistiriyor ve hepsini tek pakette</p>
+<p>modele veriyor.** Sistem uc yeni modul ile genisletildi.</p>
+<h3>15.1 Yeni moduller</h3>
+<table>
+<tr><th>Modul</th><th>Rolu</th></tr>
+<tr><td><code>app/orchestrator.py</code></td><td>Konusma Ani Motoru: niyet, varlik, zaman, baglam devralma, guven, netlestirme, oneri, kaynak, sistem secimi</td></tr>
+<tr><td><code>app/uretim.py</code></td><td>Yapilacaklar, notlar, dogal dil hesap, tarih/birim hesabi, karsilastirma, plan cikarimi, kontrol listesi</td></tr>
+<tr><td><code>app/saglik.py</code></td><td>Alt sistem sagligi, devre kesici, ustel geri cekilmeli yeniden deneme, aksiyon onerileri</td></tr>
+</table>
+<h3>15.2 Ozellik haritasi (40 ozellik)</h3>
+<p><strong>Konusma Ani Motoru - 18 ozellik</strong></p>
+<table>
+<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
+<tr><td>N01</td><td>Niyet tespiti</td><td>18 niyet sinifi, LLM cagrisi yok, kelime agirlikli</td></tr>
+<tr><td>N02</td><td>Slot cikarimi</td><td>sehir, para, ulke, sayi, tarih, saat, dosya, url, dil</td></tr>
+<tr><td>N03</td><td>Varlik cozumleme</td><td>yazim hatalari ve kisaltmalar (izmir, TR, USD)</td></tr>
+<tr><td>N04</td><td>Zaman cozumleme</td><td>bugun/yarin/dun, N gun sonra, gecen hafta/ay, 15.01.2027, 15 ocak</td></tr>
+<tr><td>N05</td><td>Baglam devralma</td><td>&quot;peki onun fiyati?&quot; -&gt; onceki turden sehir/para</td></tr>
+<tr><td>N06</td><td>Coklu niyet</td><td>tek mesajda birden fazla istek (esik: en iyi puanin %55i)</td></tr>
+<tr><td>N07</td><td>Guven skoru</td><td>mesaj uzunlugu + varlik varligi ile tazelenir</td></tr>
+<tr><td>N08</td><td>Netlestirme istemi</td><td>guven &lt; 0.55 ise modele &quot;once netlestir&quot; talimati</td></tr>
+<tr><td>N09</td><td>Tekrar yakalama</td><td>normalize karmayla 120 sn icinde ayni istek</td></tr>
+<tr><td>N10</td><td>Baglam butcesi</td><td>oncelik sirasiyla kirpma (2200 karakter)</td></tr>
+<tr><td>N11</td><td>Takip onerisi</td><td>cevaptan sonra 3 tiklanabilir soru</td></tr>
+<tr><td>N12</td><td>Tazelik rozeti</td><td>canli / dk once / saat once / gun once</td></tr>
+<tr><td>N13</td><td>Kaynak izleme</td><td>hangi arac hangi veriyi getirdi (provenance)</td></tr>
+<tr><td>N14</td><td>Celiski kontrolu</td><td>ayni konuda farkli degerlerde uyari</td></tr>
+<tr><td>N15</td><td>Konu etiketi</td><td>konusma iceriginden kisa etiket</td></tr>
+<tr><td>N16</td><td>Sohbet ozeti</td><td>son 6 turun ozeti</td></tr>
+<tr><td>N17</td><td>Sistem secimi</td><td>niyet + varlikla katalogdan dogru sistemi secer</td></tr>
+<tr><td>N18</td><td>Hizli eylem sablonu</td><td>8 sablon (hava, doviz, deprem, haber, spor, wiki, tarayici, terminal)</td></tr>
+</table>
+<p><strong>Uretkenlik - 9 ozellik</strong></p>
+<table>
+<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
+<tr><td>U01</td><td>Yapilacak listesi</td><td>ekle / listele / tamamla / sil (kalici)</td></tr>
+<tr><td>U02</td><td>Not alma</td><td>baslik + icerik, kalici</td></tr>
+<tr><td>U03</td><td>Dogal dil hesap</td><td>&quot;yuz on bes arti otuz&quot; = 145, yuzde, kare, faktoriyel, asal</td></tr>
+<tr><td>U04</td><td>Tarih hesabi</td><td>&quot;2 gun kac saat&quot; = 48, &quot;3 gun sonra&quot; = 11.12.2026</td></tr>
+<tr><td>U05</td><td>Birim donusturme</td><td>km-mil, kg-lb, C-F, saat-dk, m3-l</td></tr>
+<tr><td>U06</td><td>Karsilastirma</td><td>iki doviz / iki sehir yan yana</td></tr>
+<tr><td>U07</td><td>Plan cikarimi</td><td>metinden eylem adimlari</td></tr>
+<tr><td>U08</td><td>Kontrol listesi</td><td>[x] / [ ] isaretlerinden tamamlanma ozeti</td></tr>
+<tr><td>U09</td><td>Hizli sablon</td><td>12 tek tiklamali istek sablonu</td></tr>
+</table>
+<p><strong>Saglik ve kendi kendini onarma - 8 ozellik</strong></p>
+<table>
+<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
+<tr><td>S01</td><td>Alt sistem raporu</td><td>model, korpus, gemini, sistemler, tarayici, terminal, kaynak</td></tr>
+<tr><td>S02</td><td>Devre kesici</td><td>cok hata veren servis 60 sn devre disi</td></tr>
+<tr><td>S03</td><td>Retry + backoff</td><td>ustel geri cekilmeyle 3 deneme</td></tr>
+<tr><td>S04</td><td>Model kontrolu</td><td>llama-server /v1/models canli sorgusu</td></tr>
+<tr><td>S05</td><td>Korpus kontrolu</td><td>belge sayisi ve dosya boyutu</td></tr>
+<tr><td>S06</td><td>Gemini kontrolu</td><td>anahtar havuzu ve model zinciri</td></tr>
+<tr><td>S07</td><td>Kaynak kontrolu</td><td>disk bos alan ve RAM bos alan</td></tr>
+<tr><td>S08</td><td>Aksiyon onerisi</td><td>hataya gore aksiyon metni (disk/RAM/indeks/anahtar)</td></tr>
+</table>
+<p><strong>Sistem kayit defteri - 5 ozellik</strong></p>
+<table>
+<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
+<tr><td>K01</td><td>Sonuc onbellegi</td><td>60 sn ayni sorgu tekrar calismaz</td></tr>
+<tr><td>K02</td><td>Toplu calistirma</td><td>en fazla 6 sistem tek turda</td></tr>
+<tr><td>K03</td><td>Bulanik arama</td><td>kimlik/ad/not/kategori skoru</td></tr>
+<tr><td>K04</td><td>Katalog sagligi</td><td>tekrar id, URL eksikleri, kategori sayisi</td></tr>
+<tr><td>K05</td><td>Motor entegrasyonu</td><td>niyet + varlikla otomatik sistem secimi</td></tr>
+</table>
+<h3>15.3 Sunucu uclari (12 yeni)</h3>
+<table>
+<tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr>
+<tr><td>GET</td><td><code>/api/niyet</code></td><td>Mesaj analizi: niyet, guven, varliklar, secilecek sistemler, oneriler</td></tr>
+<tr><td>GET</td><td><code>/api/komut-paleti</code></td><td>Butun araclar, sistemler ve sablonlar tek listede</td></tr>
+<tr><td>GET/POST</td><td><code>/api/todos</code></td><td>Yapilacak listesi: listele / ekle</td></tr>
+<tr><td>POST</td><td><code>/api/todos/tamamla</code></td><td>Madde durumunu degistirir</td></tr>
+<tr><td>POST</td><td><code>/api/todos/sil</code></td><td>Maddeyi siler</td></tr>
+<tr><td>GET/POST</td><td><code>/api/notlar</code></td><td>Notlar: listele / ekle</td></tr>
+<tr><td>GET</td><td><code>/api/hesap</code></td><td>Dogal dil hesabi, tarih hesabi, birim donusturme</td></tr>
+<tr><td>GET</td><td><code>/api/plan</code></td><td>Metinden eylem adimlari</td></tr>
+<tr><td>GET</td><td><code>/api/kontrol</code></td><td>Kontrol listesi durumu</td></tr>
+<tr><td>GET</td><td><code>/api/saglik</code></td><td>Alt sistem raporu + aksiyon onerileri</td></tr>
+<tr><td>POST</td><td><code>/api/systems/run-batch</code></td><td>Toplu sistem calistirma</td></tr>
+<tr><td>GET</td><td><code>/api/systems/health</code></td><td>Katalog sagligi</td></tr>
+<tr><td>GET</td><td><code>/api/systems/search</code></td><td>Bulanik sistem aramasi</td></tr>
+</table>
+<h3>15.4 Sohbet akisina baglanma</h3>
+<ul>
+<li><strong>Niyet olayi</strong> (<code>niyet</code>): ekranda &quot;Hava durumu - istanbul (guven 72%)&quot; rozeti</li>
+<li><strong>Ilerleme olayi</strong> (<code>ilerleme</code>): &quot;canli veri toplandi&quot; satiri</li>
+<li><strong>Oneri olayi</strong> (<code>oneriler</code>): cevaptan sonra 3 tiklanabilir cip</li>
+<li><strong>Kaynak olayi</strong> (<code>kaynak</code>): hangi aracin hangi veriyi getirdigi</li>
+<li><strong>Paralel veri toplama</strong>: hava, web, sistem kayit defteri, tarayici/terminal</li>
+</ul>
+<p>  <code>asyncio.gather</code> ile ayni anda toplanir; toplam sure en yavasina esittir</p>
+<p>  (eskiden sirayli calisiyordu)</p>
+<ul>
+<li><strong>Baglam butcesi</strong>: en onemli bloklar once, toplam 2200 karakter</li>
+<li><strong>Sistem doldurma</strong>: eslesme 2 sistem bulamazsa motor kendi secimini calistirir</li>
+</ul>
+<h3>15.5 Arayuz</h3>
+<table>
+<tr><th>Bilesen</th><th>Aciklama</th></tr>
+<tr><td>Komut paleti</td><td><code>Ctrl+K</code> veya &quot;Palet&quot; dugmesi; araclar + sistemler + sablonlar; ok tuslari + Enter</td></tr>
+<tr><td>Ilerleme seridi</td><td>Canli adim gostergesi + niyet/guven rozeti</td></tr>
+<tr><td>Takip cipleri</td><td>Cevaptan sonra 3 onek sorusu (tiklanabilir)</td></tr>
+<tr><td>Gorevler sekmesi</td><td>Yapilacaklar + notlar (ekle, isaretle, sil)</td></tr>
+<tr><td>Saglik sekmesi</td><td>Alt sistem satirlari + aksiyon onerileri</td></tr>
+</table>
+<h3>15.6 Akicilik onlemleri</h3>
+<table>
+<tr><th>Onlem</th><th>Etki</th></tr>
+<tr><td><code>asyncio.gather</code> ile paralel veri toplama</td><td>4 arac es zamanli, toplam sure en yavasina esit</td></tr>
+<tr><td>Sistem onbellegi (60 sn)</td><td>tekrar eden sorgu aninda doner</td></tr>
+<tr><td>Baglam butcesi (2200 karakter)</td><td>ilk token gecikmesi azalir</td></tr>
+<tr><td><code>llama-server</code> onceligi High</td><td>islemci rekabetinde modele oncelik</td></tr>
+<tr><td>Tasma sunucu (eski 8090) kapatildi</td><td>~%33 CPU geri kazandi</td></tr>
+</table>
+<h3>15.7 Dogrulama</h3>
+<table>
+<tr><th>Test</th><th>Sonuc</th></tr>
+<tr><td><code>tools/test-v13.py --canli</code></td><td><strong>92 gecti, 0 kaldi</strong></td></tr>
+<tr><td><code>tools/test-systems.py</code></td><td>25/25 canli sistem, 484 kayit</td></tr>
+<tr><td><code>tools/test-corpus.py</code></td><td>58/58</td></tr>
+<tr><td><code>tools/test-gemini-dev.py</code></td><td>29/29</td></tr>
+<tr><td>Sohbet (arayuzden)</td><td>niyet rozeti + ilerleme + 3 oneri cipi</td></tr>
+<tr><td>Komut paleti (arayuzden)</td><td>12 sablon + 8 arac listelendi</td></tr>
+<tr><td>Saglik paneli (arayuzden)</td><td>7 alt sistem + oneri satiri</td></tr>
+<tr><td>Yerel indeks (v1.12den devam)</td><td><strong>82.169 belge</strong>, dil_bilgi 48.610 Wikipedia belgesi</td></tr>
+</table>
 <hr>
-<p><em>Jarvis v1.12.1 - Gelistirme Raporu - 8 Aralik 2026</em></p></body></html>
+<p><em>Jarvis v1.13.0 - Gelistirme Raporu - 8 Aralik 2026</em></p></body></html>

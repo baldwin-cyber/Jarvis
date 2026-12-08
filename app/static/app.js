@@ -968,6 +968,42 @@
             }
             break;
 
+          // Konusma Ani Motoru: niyet + guven rozeti
+          case 'niyet':
+            var niyetEl = $('chat-intent');
+            if (niyetEl) {
+              var vv = ev.varliklar || {};
+              var vp = [];
+              if (vv.sehir) vp.push(vv.sehir);
+              if (vv.para) vp.push(vv.para);
+              if (vv.tarih) vp.push(vv.tarih);
+              niyetEl.textContent = ((ev.etiketler && ev.etiketler[0]) ? ev.etiketler[0] : 'sohbet') +
+                (vp.length ? ' · ' + vp.join(' · ') : '') +
+                ' (guven ' + Math.round((ev.guven || 0) * 100) + '%)';
+              niyetEl.setAttribute('title', 'Niyet: ' + (ev.ana || '') +
+                ' | devralinan: ' + ((ev.devral || []).join(', ') || 'yok') +
+                ' | sistemler: ' + ((ev.sistemler || []).join(', ') || 'yok'));
+            }
+            break;
+
+          // Konusma Ani Motoru: ilerleme adimi
+          case 'ilerleme':
+            ilerlemeGoster(ev.metin || ev.adim || '', true);
+            break;
+
+          // Takip onerileri (tiklanabilir cipler)
+          case 'oneriler':
+            gosterOneriler(ev.liste || []);
+            break;
+
+          // Kaynak izleme (provenance)
+          case 'kaynak':
+            var kaynakEl = $('chat-intent');
+            if (kaynakEl) {
+              kaynakEl.setAttribute('title', 'Kaynaklar: ' + (ev.liste || []).join(', ') +
+                ' · ' + (ev.tazelik || ''));
+            }
+            break;
           // Sistem kayit defteri: arac cagrisi / otomatik eslesme
           case 'system':
             if (ev.phase === 'auto') {
@@ -1014,6 +1050,7 @@
 
           case 'done':
             if (ev.tps != null && el.metaTps) el.metaTps.textContent = Number(ev.tps).toFixed(2);
+            ilerlemeGoster('', false);
             break;
 
           case 'error':
@@ -1625,6 +1662,8 @@
     else if (name === 'schedule') loadSchedule();
     else if (name === 'corpus') loadCorpusStatus();
     else if (name === 'systems') loadSystems();
+    else if (name === 'gorevler') loadGorevler();
+    else if (name === 'saglik') loadSaglik();
   }
 
 
@@ -2877,6 +2916,65 @@
     saatBaslat();
     ustupYukle();
 
+    // v1.13 arayuz baglantilari: komut paleti, oneri cipleri, gorevler, saglik
+    if ($("btn-palette")) $("btn-palette").addEventListener("click", paletAc);
+    if ($("palette")) $("palette").addEventListener("click", function (ev) {
+      if (ev.target === this) paletKapat();
+    });
+    if ($("palette-q")) {
+      $("palette-q").addEventListener("input", function () { paletCiz(this.value); });
+      $("palette-q").addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") { paletKapat(); return; }
+        if (ev.key === "ArrowDown") { ev.preventDefault(); paletSecili = Math.min(paletSecili + 1, paletVeri.length - 1); paletIsaretle(); return; }
+        if (ev.key === "ArrowUp") { ev.preventDefault(); paletSecili = Math.max(paletSecili - 1, 0); paletIsaretle(); return; }
+        if (ev.key === "Enter") { ev.preventDefault(); paletCalistir(paletVeri[paletSecili]); }
+      });
+    }
+    if ($("palette-list")) $("palette-list").addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".palette-item") : null;
+      if (!b) return;
+      paletCalistir(paletVeri[parseInt(b.getAttribute("data-i"), 10)]);
+    });
+    if ($("suggestions")) $("suggestions").addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".sug-chip") : null;
+      if (!b) return;
+      send(b.getAttribute("data-sug") || b.textContent);
+    });
+    if ($("btn-todo-add")) $("btn-todo-add").addEventListener("click", function () {
+      var v = $("todo-input");
+      if (!v || !v.value.trim()) return;
+      apiPost("/api/todos", { metin: v.value.trim() }).then(function () {
+        v.value = "";
+        loadGorevler();
+      });
+    });
+    if ($("todo-list")) $("todo-list").addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-todo]") : null;
+      if (t) {
+        apiPost("/api/todos/tamamla", { kimlik: t.getAttribute("data-todo") }).then(loadGorevler);
+        return;
+      }
+      var d = ev.target && ev.target.closest ? ev.target.closest("[data-todo-del]") : null;
+      if (d) apiPost("/api/todos/sil", { kimlik: d.getAttribute("data-todo-del") }).then(loadGorevler);
+    });
+    if ($("btn-not-add")) $("btn-not-add").addEventListener("click", function () {
+      var b = $("not-title");
+      var c = $("not-body");
+      apiPost("/api/notlar", { baslik: b ? b.value : "", icerik: c ? c.value : "" }).then(function () {
+        if (b) b.value = "";
+        if (c) c.value = "";
+        loadGorevler();
+      });
+    });
+    if ($("btn-saglik-refresh")) $("btn-saglik-refresh").addEventListener("click", loadSaglik);
+    document.addEventListener("keydown", function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === "k" || ev.key === "K")) {
+        ev.preventDefault();
+        paletAc();
+      }
+    });
+
+
     // Periyodik metrikler
     // Metrikler: istekler yigilmasin diye ust uste binmez (onceki bitmeden
 // yenisi gonderilmez).
@@ -2886,6 +2984,176 @@ setInterval(function () {
   metricsBusy = true;
   loadMetrics().finally(function () { metricsBusy = false; });
 }, 3000);
+  }
+
+  // =========================================================
+  // v1.13 - Konusma Ani Motoru arayuzu
+  // =========================================================
+  var paletVeri = [];
+  var paletSecili = 0;
+
+  function gosterOneriler(liste) {
+    var kutu = $("suggestions");
+    if (!kutu) return;
+    var liste2 = liste || [];
+    if (!liste2.length) { kutu.hidden = true; kutu.innerHTML = ""; return; }
+    var html = "";
+    for (var i = 0; i < liste2.length; i++) {
+      html += "<button type=\"button\" class=\"sug-chip\" data-sug=\"" +
+        escapeHtml(liste2[i]) + "\">" + escapeHtml(liste2[i]) + "</button>";
+    }
+    kutu.innerHTML = html;
+    kutu.hidden = false;
+  }
+
+  function ilerlemeGoster(metin, gorunur) {
+    var bar = $("chat-progress");
+    var txt = $("chat-progress-text");
+    if (!bar) return;
+    bar.hidden = !gorunur;
+    if (txt && metin) txt.textContent = metin;
+  }
+
+  function paletAc() {
+    var p = $("palette");
+    if (!p) return;
+    p.hidden = false;
+    var q = $("palette-q");
+    if (q) { q.value = ""; q.focus(); }
+    paletCiz("");
+  }
+
+  function paletKapat() {
+    var p = $("palette");
+    if (p) p.hidden = true;
+  }
+
+  function paletIsaretle() {
+    var items = document.querySelectorAll("#palette-list .palette-item");
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle("sel", i === paletSecili);
+    }
+    if (items[paletSecili]) items[paletSecili].scrollIntoView({ block: "nearest" });
+  }
+
+  function paletCiz(q) {
+    var kutu = $("palette-list");
+    if (!kutu) return;
+    apiGet("/api/komut-paleti?q=" + encodeURIComponent(q || "")).then(function (d) {
+      if (!d || !d.ok) { kutu.innerHTML = "<div class=\"palette-empty\">Sonuc yok.</div>"; return; }
+      paletVeri = d.liste || [];
+      if (!paletVeri.length) { kutu.innerHTML = "<div class=\"palette-empty\">Eslesme yok.</div>"; return; }
+      var html = "";
+      for (var i = 0; i < paletVeri.length; i++) {
+        var o = paletVeri[i];
+        var etiket = o.tur === "sistem" ? "Sistem" : (o.tur === "sablon" ? "Sablon" : "Arac");
+        var alt = o.aciklama || o.not || o.kategori || "";
+        html += "<button type=\"button\" class=\"palette-item\" data-i=\"" + i + "\" role=\"option\">" +
+          "<span class=\"pi-tur\">" + etiket + "</span>" +
+          "<span class=\"pi-ad\">" + escapeHtml(o.ad || o.id || "") + "</span>" +
+          "<span class=\"pi-alt\">" + escapeHtml(alt) + "</span></button>";
+      }
+      kutu.innerHTML = html;
+      paletSecili = 0;
+      paletIsaretle();
+    }).catch(function (e) {
+      kutu.innerHTML = "<div class=\"palette-empty\">Hata: " + escapeHtml(e.message) + "</div>";
+    });
+  }
+
+  function paletCalistir(o) {
+    if (!o) return;
+    paletKapat();
+    if (o.tur === "sistem") {
+      send("SYS " + o.id + " calistir: " + (o.ad || o.id));
+      return;
+    }
+    if (o.tur === "sablon") {
+      send(o.metin || o.ad);
+      return;
+    }
+    var yol = o.yol || "";
+    if (yol === "/api/saglik") {
+      showToolTab("saglik");
+      toggleDrawer($("tools-drawer"), $("btn-tools"));
+      loadSaglik();
+    } else if (yol === "/api/systems") {
+      showToolTab("systems");
+      toggleDrawer($("tools-drawer"), $("btn-tools"));
+      loadSystems();
+    } else if (yol === "/api/browser") {
+      toggleDrawer($("web-drawer"), $("btn-web"));
+    } else if (yol === "/api/terminal") {
+      toggleDrawer($("term-drawer"), $("btn-term"));
+    } else if (yol === "/api/hesap" || yol === "/api/niyet") {
+      var h = $("chat-input");
+      if (h) h.focus();
+    }
+  }
+
+  function loadGorevler() {
+    apiGet("/api/todos").then(function (d) {
+      var kutu = $("todo-list");
+      if (!kutu) return;
+      if (!d || !d.ok) { kutu.innerHTML = ""; return; }
+      var html = "";
+      for (var i = 0; i < d.liste.length; i++) {
+        var t = d.liste[i];
+        html += "<div class=\"todo-item" + (t.durum === "tamamlandi" ? " bitti" : "") + "\">" +
+          "<button type=\"button\" class=\"tick\" data-todo=\"" + escapeHtml(String(t.id)) + "\">" +
+          (t.durum === "tamamlandi" ? "✓" : "○") + "</button>" +
+          "<span class=\"todo-text\">" + escapeHtml(t.metin) + "</span>" +
+          "<button type=\"button\" class=\"del\" data-todo-del=\"" + escapeHtml(String(t.id)) + "\">Sil</button>" +
+          "</div>";
+      }
+      if (!html) html = "<div class=\"tool-note\">Liste bos.</div>";
+      kutu.innerHTML = html;
+    });
+    apiGet("/api/notlar").then(function (d) {
+      var kutu = $("not-list");
+      if (!kutu) return;
+      if (!d || !d.ok) { kutu.innerHTML = ""; return; }
+      var html = "";
+      for (var i = 0; i < d.liste.length; i++) {
+        var n = d.liste[i];
+        html += "<div class=\"not-item\"><b>" + escapeHtml(n.baslik || "(not)") + "</b>" +
+          "<span>" + escapeHtml((n.icerik || "").slice(0, 160)) + "</span></div>";
+      }
+      if (!html) html = "<div class=\"tool-note\">Not yok.</div>";
+      kutu.innerHTML = html;
+    });
+  }
+
+  function loadSaglik() {
+    var kutu = $("health-list");
+    var not = $("saglik-note");
+    if (not) not.textContent = "kontrol ediliyor…";
+    apiGet("/api/saglik").then(function (d) {
+      if (!kutu) return;
+      if (!d || !d.ok) { kutu.innerHTML = "<div class=\"tool-note\">Rapor alinamadi.</div>"; return; }
+      if (not) not.textContent = d.ozet || "";
+      var alt = d.alt || {};
+      var html = "";
+      for (var k in alt) {
+        if (!Object.prototype.hasOwnProperty.call(alt, k)) continue;
+        var v = alt[k] || {};
+        html += "<div class=\"health-row " + (v.ok ? "ok" : "bad") + "\">" +
+          "<span class=\"h-dot\"></span><span class=\"h-ad\">" + escapeHtml(k) + "</span>" +
+          "<span class=\"h-detay\">" + escapeHtml(v.detay || "") + "</span></div>";
+      }
+      var on = d.oneri || [];
+      if (on.length) {
+        html += "<div class=\"health-oneri\">";
+        for (var i = 0; i < on.length; i++) {
+          html += "<div class=\"h-oneri\"><b>" + escapeHtml(on[i].ad) + "</b> — " +
+            escapeHtml(on[i].eylem) + "</div>";
+        }
+        html += "</div>";
+      }
+      kutu.innerHTML = html;
+    }).catch(function (e) {
+      if (not) not.textContent = "Hata: " + e.message;
+    });
   }
 
   if (document.readyState === 'loading') {

@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -229,8 +230,8 @@ def calistir_http(tanim: Dict[str, Any], sorgu: str) -> Dict[str, Any]:
     return {"ok": True, "cikti": _kisalt(veri, 1500), "kaynak": url}
 
 
-def calistir(kimlik: str, sorgu: str = "") -> Dict[str, Any]:
-    """Sistemi calistirir. Doner: {ok, ad, cikti, hata, kategori}"""
+def _calistir_ham(kimlik: str, sorgu: str = "") -> Dict[str, Any]:
+    """Sistemi calistirir (onbelleksiz). Doner: {ok, ad, cikti, hata, kategori}"""
     s = bul(kimlik)
     if not s:
         return {"ok": False, "ad": str(kimlik), "cikti": "",
@@ -263,6 +264,87 @@ def calistir(kimlik: str, sorgu: str = "") -> Dict[str, Any]:
     sonuc.setdefault("cikti", "")
     return sonuc
 
+
+# ---------------------------------------------------------------------
+# Onbellek, toplu calistirma, bulanik arama ve saglik (v1.13)
+# ---------------------------------------------------------------------
+
+ONBELLEK_SN = 60
+_ONBELLEK: Dict[str, Dict[str, Any]] = {}
+
+
+def onbellek_temizle() -> int:
+    """Onbellegi bosaltir."""
+    adet = len(_ONBELLEK)
+    _ONBELLEK.clear()
+    return adet
+
+
+def calistir(kimlik: str, sorgu: str = "", onbellek: bool = True) -> Dict[str, Any]:
+    """Sistemi calistirir; basarili sonuc 60 sn onbelleklenir (akisilik)."""
+    anahtar = (str(kimlik or "").strip().lower() + "|"
+                + str(sorgu or "").strip()[:120])
+    if onbellek:
+        kayit = _ONBELLEK.get(anahtar)
+        if kayit and (time.time() - float(kayit.get("ts") or 0)) < ONBELLEK_SN:
+            sonuc = dict(kayit.get("sonuc") or {})
+            sonuc["onbellek"] = True
+            return sonuc
+    sonuc = _calistir_ham(kimlik, sorgu)
+    sonuc["onbellek"] = False
+    if sonuc.get("ok"):
+        _ONBELLEK[anahtar] = {"ts": time.time(), "sonuc": dict(sonuc)}
+        if len(_ONBELLEK) > 400:
+            eskiler = sorted(_ONBELLEK.items(), key=lambda x: x[1]["ts"])[:100]
+            for k, _v in eskiler:
+                _ONBELLEK.pop(k, None)
+    return sonuc
+
+
+def calistir_toplu(kimlikler: List[str], sorgu: str = "") -> List[Dict[str, Any]]:
+    """Birden fazla sistemi sirayla calistirir (en fazla 6)."""
+    cikti: List[Dict[str, Any]] = []
+    for kimlik in (kimlikler or [])[:6]:
+        sonuc = calistir(kimlik, sorgu)
+        sonuc["id"] = kimlik
+        cikti.append(sonuc)
+    return cikti
+
+
+def ara_sistem(sorgu: str, en_fazla: int = 30) -> List[Dict[str, Any]]:
+    """Bulanik sistem aramasi (kimlik, ad, not, kategori)."""
+    q = (sorgu or "").strip().lower()
+    if not q:
+        return listele()[:en_fazla]
+    kelimeler = [w for w in re.split(r"\s+", q) if len(w) > 1]
+    puanli = []
+    for s in listele():
+        havuz = (" ".join([str(s.get("id") or ""), str(s.get("ad") or ""),
+                           str(s.get("not") or ""), str(s.get("kategori") or "")])).lower()
+        puan = 0.0
+        for k in kelimeler:
+            if k in havuz:
+                puan += 3.0 if k in str(s.get("id") or "").lower() else 1.5
+        if puan > 0:
+            puanli.append((puan, s))
+    puanli.sort(key=lambda x: -x[0])
+    return [s for _, s in puanli[:en_fazla]]
+
+
+def saglik() -> Dict[str, Any]:
+    """Katalog saglik kontrolu."""
+    tanimlar = katalog_yukle()
+    kimlikler = [t.get("id") for t in tanimlar]
+    tekrar = sorted(set([k for k in kimlikler if k and kimlikler.count(k) > 1]))
+    eksik = [t.get("id") for t in tanimlar if not t.get("url")]
+    kategoriler_ = {}
+    for t in tanimlar:
+        ad = t.get("kategori") or "diger"
+        kategoriler_[ad] = kategoriler_.get(ad, 0) + 1
+    return {"ok": bool(tanimlar), "katalog": len(tanimlar), "yerel": len(YEREL),
+            "kategori": len(kategoriler_), "tekrar_id": tekrar[:10],
+            "url_eksik": eksik[:10], "onbellek": len(_ONBELLEK),
+            "detay": str(len(tanimlar)) + " HTTP + " + str(len(YEREL)) + " yerel sistem"}
 
 # ---------------------------------------------------------------------
 # Yerel sistemler

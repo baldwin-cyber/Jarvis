@@ -30,6 +30,13 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Terminal araci** | Cmd komutlari (derleme, arama, indirme). 44 komutlu izin listesi; silme/registry/shutdown engelli. Arac sonucu alindiginda mesaj Gemini iscine gitmez; yerel model sonucu kullanarak cevaplar. |
 | **Canli saat** | Ust cubukta gercek sistem saati; modele "SISTEM SAATI" baglami girer. |
 | **Uslup ayari** | Kapali / Samimi / Kafali. Tiklanabilir, kalici; kafali modda yaratici kufur kullanilir ama abartilmaz. |
+| **Konusma Ani Motoru** | Mesaj once okunur: niyet, varlik (sehir/para/tarih), onceki turden devralma ve guven hesaplanir; dogru sistemler **kendiliginden** calisir, hepsi tek pakette modele gider. |
+| **Komut paleti (Ctrl+K)** | Butun araclar, sistemler ve sablonlar tek arama kutusunda; ok tuslari + Enter. |
+| **Takip onerileri** | Her cevaptan sonra 3 tiklanabilir devam sorusu. |
+| **Yapilacaklar + notlar** | Sohbetten veya Araclar > Gorevler sekmesinden; kalici. |
+| **Saglik paneli** | Model, korpus, Gemini, sistemler, tarayici, terminal ve kaynak durumu + aksiyon onerileri. |
+| **Dogal dil hesap** | "yuz on bes arti otuz" = 145, "2 gun kac saat" = 48, "5 km kac mil" = 3,11. |
+| **Akicilik** | Hava/web/sistem/tarayici verileri ayni anda toplanir; sistem sonuclari 60 sn onbelleklenir. |
 | **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
 
 ---
@@ -409,6 +416,19 @@ kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
 | POST | `/api/browser/download` | URL'den dosya indirir (`data/indirmeler/`) |
 | POST | `/api/terminal` | Cmd komutu calistirir (izin listesi + guvenlik sinifi) |
 | GET/POST | `/api/ustup` | Konusma ustupu: kapali / samimi / kafali |
+| GET | `/api/niyet` | Mesaj analizi: niyet, guven, varliklar, secilecek sistemler, oneriler |
+| GET | `/api/komut-paleti` | Komut paleti: araclar + sistemler + sablonlar |
+| GET/POST | `/api/todos` | Yapilacaklar: listele / ekle |
+| POST | `/api/todos/tamamla` | Yapilacak maddesini tamamla / geri al |
+| POST | `/api/todos/sil` | Yapilacak maddesini sil |
+| GET/POST | `/api/notlar` | Notlar: listele / ekle |
+| GET | `/api/hesap` | Dogal dil hesabi, tarih hesabi, birim donusturme |
+| GET | `/api/plan` | Metinden eylem adimlari |
+| GET | `/api/kontrol` | Kontrol listesi durumu |
+| GET | `/api/saglik` | Alt sistem saglik raporu + aksiyon onerileri |
+| POST | `/api/systems/run-batch` | Birden fazla sistemi tek turda calistirir |
+| GET | `/api/systems/health` | Sistem katalogunun saglik durumu |
+| GET | `/api/systems/search` | Bulanik sistem aramasi |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 

@@ -62,6 +62,18 @@ try:
     import browser as browsermod
 except Exception:
     browsermod = None
+try:
+    import orchestrator
+except Exception:
+    orchestrator = None
+try:
+    import uretim
+except Exception:
+    uretim = None
+try:
+    import saglik as saglikmod
+except Exception:
+    saglikmod = None
 from llm import LlamaClient
 from memory import Memory
 
@@ -888,6 +900,55 @@ def _ustup_yukle() -> Dict[str, Any]:
 _ustup_yukle()
 
 
+# ---------------------------------------------------------------------
+# Konusma Ani Motoru (v1.13) yardimcilari
+# ---------------------------------------------------------------------
+
+try:
+    DEVRE = saglikmod.DevreKesici(esik=3, bekleme_sn=60) if saglikmod else None
+except Exception:
+    DEVRE = None
+
+
+def _niyet_hazirla(mesaj: str) -> Dict[str, Any]:
+    """Mesaj icin niyet, varlik ve baglam devralma bilgisini hazirlar."""
+    bos = {"ana": "sohbet", "guven": 0.3, "etiketler": [], "varliklar": {},
+           "devral": [], "netlestir": "", "coklu": [], "sistemler": []}
+    if orchestrator is None:
+        return bos
+    try:
+        niyet = orchestrator.niyet_tespit(mesaj)
+        slot = orchestrator.slot_cikar(mesaj)
+        try:
+            gecmis = memory.recent_messages(session_id=ACTIVE_SESSION, limit=6)
+        except Exception:
+            gecmis = []
+        devral = orchestrator.baglam_devral(mesaj, gecmis)
+        if devral.get("sehir") and not slot.get("sehir"):
+            slot["sehir"] = devral["sehir"]
+        if devral.get("para") and not slot.get("para"):
+            slot["para"] = devral["para"]
+        niyet["guven"] = orchestrator.guven_skoru(niyet, mesaj)
+        return {"ana": niyet.get("ana", "sohbet"), "guven": niyet.get("guven", 0.3),
+                "etiketler": niyet.get("etiketler", []), "varliklar": slot,
+                "devral": devral.get("devralindi", []),
+                "netlestir": orchestrator.netlestir_iste(niyet, slot),
+                "coklu": orchestrator.coklu_niyet(mesaj),
+                "sistemler": orchestrator.sistem_sec(mesaj, niyet, slot, en_fazla=2)}
+    except Exception:
+        return bos
+
+
+def _oneriler(mesaj: str, niyet: Dict[str, Any] = None,
+              slot: Dict[str, Any] = None) -> List[str]:
+    """Cevaptan sonra gosterilecek takip sorulari."""
+    if orchestrator is None:
+        return []
+    try:
+        return orchestrator.oneri_uret(mesaj, "", niyet or {}, slot or {})
+    except Exception:
+        return []
+
 def _tarayici_arac(mesaj: str) -> str:
     """Mesajdan tarayici/terminal ihtiyacini sez ve araclari calistir.
 
@@ -1476,27 +1537,35 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # Otomatik yonlendirme: ALT AJANLAR belirler.
         mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
 
+        # --- KONUSMA ANI MOTORU (v1.13): mesaj once okunur; niyet,
+        # varliklar ve onceki turden devralma hesaplanir.
+        ork = _niyet_hazirla(user_msg)
+        yield sse({"type": "niyet", "ana": ork["ana"], "guven": ork["guven"],
+                   "etiketler": ork["etiketler"], "varliklar": ork["varliklar"],
+                   "devral": ork["devral"],
+                   "sistemler": [x["id"] for x in ork.get("sistemler", [])]})
+        yield sse({"type": "ilerleme", "adim": "niyet", "durum": "tamam",
+                   "metin": (ork["etiketler"][0] if ork["etiketler"] else "sohbet")})
+
         # --- YEREL VERI: once korpus taranir. Sonuc varsa ve mesaj acik bir
         # islem komutu degilse, yerel veriye dayali arastirma tercih edilir;
         # boylece internet kesintisinde de guncel veriye ulasilir.
-        arama_baglam, arama_sonuc = _yerel_arama(user_msg)
+        arama_baglam, arama_sonuc = await asyncio.to_thread(_yerel_arama, user_msg)
 
-        # --- HAVA DURUMU: "simdi" ve 2026/2027 sorularini canli veriyle
-        # yanitlar (ucretsiz Open-Meteo; 16 gunluk tahmin dahil).
-        hava_blok, hava_veri = _hava_bloku(user_msg)
-
-        # --- WEB ARAMASI: guncel bilgi isteyen sorularda ucretsiz HTTP
-        # saglayicilarindan sonuc cekilir.
-        web_blok, web_veri = _web_bloku(user_msg, arama_sonuc)
-
-        # --- SISTEM KAYIT DEFTERI: metne gore uygun sistem secilir ve
-        # calistirilir. Boylece model "kafana gore" degil, verilen metne
-        # gore arac cagirmis olur.
-        sistem_blok, sistem_veri = _sistem_bloku(user_msg)
-
-        # --- TARAYICI / TERMINAL: kullanici "girip bak", "indir",
-        # "derle" derse sunucu araci calistirir ve sonucu modele verir.
-        tarayici_blok = _tarayici_arac(user_msg)
+        # --- PARALEL VERI TOPLAMA (akisilik): hava, web, sistem kayit defteri
+        # ve tarayici/terminal ayni anda calisir. Toplam sure en yavasina
+        # esittir; eskiden sirayli calisiyordu.
+        _hava, _web, _sistem, _tarayici = await asyncio.gather(
+            asyncio.to_thread(_hava_bloku, user_msg),
+            asyncio.to_thread(_web_bloku, user_msg, arama_sonuc),
+            asyncio.to_thread(_sistem_bloku, user_msg),
+            asyncio.to_thread(_tarayici_arac, user_msg))
+        hava_blok, hava_veri = _hava
+        web_blok, web_veri = _web
+        sistem_blok, sistem_veri = _sistem
+        tarayici_blok = _tarayici
+        yield sse({"type": "ilerleme", "adim": "veri", "durum": "tamam",
+                   "metin": "canli veri toplandi"})
         if tarayici_blok:
             yield sse({"type": "browser", "ok": True,
                        "adet": len(tarayici_blok)})
@@ -1505,9 +1574,37 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # ve dogrudur (isci tarayici aracini bilmez).
         arac_tamam = bool(tarayici_blok)
 
+        # --- KONUSMA ANI MOTORU: eslesme 2 sistem bulamazsa motor doldurur
+        # (sehir + para birimi + niyet bilgisiyle).
+        if ork.get("sistemler") and len(sistem_veri) < 2 and systems is not None:
+            mevcut = set(str(x.get("id") or "") for x in sistem_veri)
+            ek = []
+            for secim in ork["sistemler"][:2]:
+                if secim.get("id") in mevcut:
+                    continue
+                try:
+                    sonuc = systems.calistir(secim["id"], user_msg)
+                except Exception:
+                    continue
+                if not sonuc.get("ok"):
+                    continue
+                mevcut.add(secim["id"])
+                sistem_veri.append(sonuc)
+                ek.append("[ARAC: " + str(sonuc.get("ad", secim["id"])) + "] "
+                          + str(sonuc.get("cikti", ""))[:600])
+            if ek:
+                sistem_blok = (sistem_blok + chr(10) + chr(10)
+                               + "ARAC SONUCLARI (canli veri; bu veriden cevap ver):"
+                               + chr(10) + chr(10).join(ek)).strip()
+
         ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok,
                                tarayici_blok, _saat_blok) if b]
+        # Baglam butcesi: en onemli bloklar once, toplam uzunluk sinirli.
+        if orchestrator is not None:
+            ek_bloklar = orchestrator.baglam_butce(ek_bloklar, 2200)
         toplam_baglam = "\n\n".join(ek_bloklar)
+        if ork.get("netlestir"):
+            toplam_baglam = (toplam_baglam + "\n\n" + ork["netlestir"]).strip()
 
         isci_tercih = (mode == "worker" or
                        (mode == "auto" and not sohbet_mi
@@ -1756,6 +1853,22 @@ async def chat(req: ChatReq) -> StreamingResponse:
         gen_elapsed = max((time.time() - t_first), 0.001) if t_first else elapsed
         METRICS["tps"] = round(tokens_out / gen_elapsed, 2)
         METRICS["last_ms"] = int(elapsed * 1000)
+        # --- TAKIP ONERILERI + KAYNAKLAR (v1.13)
+        try:
+            oner = _oneriler(user_msg, {"ana": ork["ana"], "guven": ork["guven"]},
+                             ork.get("varliklar"))
+        except Exception:
+            oner = []
+        if oner:
+            yield sse({"type": "oneriler", "liste": oner})
+        if orchestrator is not None:
+            try:
+                kaynak = orchestrator.kaynak_topla(ek_bloklar)
+                if kaynak:
+                    yield sse({"type": "kaynak", "liste": kaynak,
+                               "tazelik": orchestrator.tazelik_rozeti()})
+            except Exception:
+                pass
         yield sse({"type": "done", "message_id": 0, "tokens": tokens_out,
                    "tps": METRICS["tps"], "ms": METRICS["last_ms"]})
         STATE["mode"] = "idle"
@@ -2353,6 +2466,209 @@ def start_scheduler() -> None:
 
 
 # --- TUM API ROTALARI BITTI; simdi statik dosya yakalayici (en sonda olmali) ---
+
+# ---------------------------------------------------------------------
+# Konusma Ani Motoru uclari (v1.13)
+# ---------------------------------------------------------------------
+
+
+class TodoReq(BaseModel):
+    metin: str = ""
+    kimlik: str = ""
+
+
+class NotReq(BaseModel):
+    baslik: str = ""
+    icerik: str = ""
+
+
+class BatchReq(BaseModel):
+    kimlikler: List[str] = []
+    sorgu: str = ""
+
+
+@app.get("/api/niyet")
+async def niyet_ucu(q: str = "") -> Dict[str, Any]:
+    """Mesaji analiz eder: niyet, guven, varliklar, secilecek sistemler."""
+    if orchestrator is None:
+        return {"ok": False, "hata": "Konusma Ani Motoru yuklu degil."}
+    ork = _niyet_hazirla(q or "")
+    return {"ok": True, "sorgu": q, "niyet": ork["ana"], "guven": ork["guven"],
+            "etiketler": ork["etiketler"], "varliklar": ork["varliklar"],
+            "devral": ork["devral"], "coklu": ork["coklu"],
+            "sistemler": ork.get("sistemler", []),
+            "netlestir": ork["netlestir"],
+            "oneriler": _oneriler(q or "", ork, ork["varliklar"]),
+            "hizli_eylem": orchestrator.hizli_eylem(ork["varliklar"])}
+
+
+@app.get("/api/hesap")
+async def hesap_ucu(q: str = "") -> Dict[str, Any]:
+    """Dogal dille hesap, tarih hesabi ve birim donusturme."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    sonuclar = []
+    for islev in (uretim.tarih_hesabi, uretim.birim_degistir, uretim.hesapla):
+        try:
+            sonuc = islev(q or "")
+        except Exception as exc:
+            sonuc = {"ok": False, "hata": str(exc)[:120]}
+        if sonuc.get("ok"):
+            sonuclar.append(sonuc)
+            break
+    return {"ok": bool(sonuclar), "sorgu": q, "sonuc": (sonuclar[0] if sonuclar else None)}
+
+
+@app.get("/api/plan")
+async def plan_ucu(q: str = "") -> Dict[str, Any]:
+    """Metinden eylem adimlarini cikarir."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.plan_cikar(q or "")
+
+
+@app.get("/api/kontrol")
+async def kontrol_ucu(q: str = "") -> Dict[str, Any]:
+    """Kontrol listesi durumunu ozetler."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.kontrol_et(q or "")
+
+
+@app.get("/api/saglik")
+async def saglik_ucu() -> Dict[str, Any]:
+    """Tum alt sistemlerin saglik raporu ve aksiyon onerileri."""
+    if saglikmod is None:
+        return {"ok": False, "hata": "Saglik modulu yuklu degil."}
+    rapor = saglikmod.saglik_raporu(DEVRE)
+    rapor["oneri"] = saglikmod.oneri_listesi(rapor)
+    if systems is not None:
+        try:
+            rapor["katalog"] = systems.saglik()
+        except Exception:
+            pass
+    return rapor
+
+@app.get("/api/todos")
+async def todos_liste(durum: str = "") -> Dict[str, Any]:
+    """Yapilacaklar listesi."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    liste = uretim.todo_liste(memory, durum)
+    return {"ok": True, "adet": len(liste), "liste": liste,
+            "bekleyen": len([x for x in liste if x.get("durum") != "tamamlandi"])}
+
+
+@app.post("/api/todos")
+async def todos_ekle(req: TodoReq) -> Dict[str, Any]:
+    """Yapilacaklar listesine madde ekler."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.todo_ekle(memory, req.metin)
+
+
+@app.post("/api/todos/tamamla")
+async def todos_tamamla(req: TodoReq) -> Dict[str, Any]:
+    """Yapilacak maddesinin durumunu degistirir."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.todo_tamamla(memory, req.kimlik or req.metin)
+
+
+@app.post("/api/todos/sil")
+async def todos_sil(req: TodoReq) -> Dict[str, Any]:
+    """Yapilacak maddesini siler."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.todo_sil(memory, req.kimlik or req.metin)
+
+
+@app.get("/api/notlar")
+async def notlar_liste(limit: int = 20) -> Dict[str, Any]:
+    """Alinan notlari listeler."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    liste = uretim.not_liste(memory, limit)
+    return {"ok": True, "adet": len(liste), "liste": liste}
+
+
+@app.post("/api/notlar")
+async def notlar_ekle(req: NotReq) -> Dict[str, Any]:
+    """Not kaydeder."""
+    if uretim is None:
+        return {"ok": False, "hata": "Uretkenlik modulu yuklu degil."}
+    return uretim.not_ekle(memory, req.baslik, req.icerik)
+
+
+@app.get("/api/komut-paleti")
+async def komut_paleti(q: str = "") -> Dict[str, Any]:
+    """Komut paleti: tum araclar, sistemler ve sablonlar tek listede."""
+    sablonlar = uretim.sablonlar() if uretim is not None else []
+    sistemler = []
+    if systems is not None:
+        try:
+            sistemler = systems.ara_sistem(q, 12) if q else []
+        except Exception:
+            sistemler = []
+    statik = [
+        {"id": "chat", "ad": "Sohbet", "yol": "/api/chat",
+         "aciklama": "Mesaj gonder"},
+        {"id": "saglik", "ad": "Saglik", "yol": "/api/saglik",
+         "aciklama": "Alt sistem raporu"},
+        {"id": "palet", "ad": "Komut paleti", "yol": "/api/komut-paleti",
+         "aciklama": "Bu liste"},
+        {"id": "tarayici", "ad": "Tarayici", "yol": "/api/browser",
+         "aciklama": "Sayfa ac ve oku"},
+        {"id": "terminal", "ad": "Terminal", "yol": "/api/terminal",
+         "aciklama": "Cmd komutu calistir"},
+        {"id": "sistemler", "ad": "Sistemler", "yol": "/api/systems",
+         "aciklama": "Sistem kayit defteri"},
+        {"id": "hesap", "ad": "Hesap", "yol": "/api/hesap",
+         "aciklama": "Dogal dil hesabi"},
+        {"id": "niyet", "ad": "Niyet", "yol": "/api/niyet",
+         "aciklama": "Mesaj analizi"},
+    ]
+    sonuc = []
+    q = (q or "").strip().lower()
+    for s in sablonlar:
+        if not q or q in s["ad"].lower() or q in s["metin"].lower():
+            sonuc.append({"tur": "sablon", "id": s["id"], "ad": s["ad"],
+                         "metin": s["metin"]})
+    for s in statik:
+        if not q or q in s["ad"].lower() or q in s["aciklama"].lower():
+            sonuc.append({"tur": "arac", "id": s["id"], "ad": s["ad"],
+                         "yol": s["yol"], "aciklama": s["aciklama"]})
+    for s in sistemler:
+        sonuc.append({"tur": "sistem", "id": s.get("id", ""), "ad": s.get("ad", ""),
+                     "kategori": s.get("kategori", ""), "not": s.get("not", "")})
+    return {"ok": True, "adet": len(sonuc), "liste": sonuc[:40]}
+
+
+@app.post("/api/systems/run-batch")
+async def sistem_toplu(req: BatchReq) -> Dict[str, Any]:
+    """Birden fazla sistemi tek turda calistirir."""
+    if systems is None:
+        return {"ok": False, "hata": "Sistem modulu yuklu degil."}
+    sonuclar = await asyncio.to_thread(systems.calistir_toplu, req.kimlikler, req.sorgu)
+    return {"ok": True, "adet": len(sonuclar), "sonuclar": sonuclar}
+
+
+@app.get("/api/systems/health")
+async def sistem_saglik() -> Dict[str, Any]:
+    """Sistem katalogunun saglik durumu."""
+    if systems is None:
+        return {"ok": False, "hata": "Sistem modulu yuklu degil."}
+    return systems.saglik()
+
+
+@app.get("/api/systems/search")
+async def sistem_arama(q: str = "") -> Dict[str, Any]:
+    """Bulanik sistem aramasi."""
+    if systems is None:
+        return {"ok": False, "hata": "Sistem modulu yuklu degil."}
+    liste = await asyncio.to_thread(systems.ara_sistem, q, 25)
+    return {"ok": True, "adet": len(liste), "liste": liste}
+
 @app.get("/{full_path:path}")
 async def static_files(full_path: str) -> Response:
     """Kok dizinden statik dosyalari servis eder (index.html -> styles.css, app.js, vendor/...)."""

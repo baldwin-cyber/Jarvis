@@ -1432,6 +1432,146 @@ agacina aktarmaz; calisma agacinda kalir, depoya girmez.
 | Sohbet -> arastirma | 4 sonuc (acil_durum, cografi) |
 | Eski kod tuzagi | Sunucu yeniden baslatildi, yeni kod dogrulandi |
 
+
+## 15. v1.13.0 - Konusma Ani Motoru (40 yeni ozellik)
+
+Tek cumlede: **kullanici konusma aninda ne istiyorsa sistem onu kendisi
+buluyor, dogru araclari kendiliginden calistiriyor ve hepsini tek pakette
+modele veriyor.** Sistem uc yeni modul ile genisletildi.
+
+### 15.1 Yeni moduller
+
+| Modul | Rolu |
+|---|---|
+| `app/orchestrator.py` | Konusma Ani Motoru: niyet, varlik, zaman, baglam devralma, guven, netlestirme, oneri, kaynak, sistem secimi |
+| `app/uretim.py` | Yapilacaklar, notlar, dogal dil hesap, tarih/birim hesabi, karsilastirma, plan cikarimi, kontrol listesi |
+| `app/saglik.py` | Alt sistem sagligi, devre kesici, ustel geri cekilmeli yeniden deneme, aksiyon onerileri |
+
+### 15.2 Ozellik haritasi (40 ozellik)
+
+**Konusma Ani Motoru - 18 ozellik**
+
+| # | Ozellik | Islev |
+|---|---|---|
+| N01 | Niyet tespiti | 18 niyet sinifi, LLM cagrisi yok, kelime agirlikli |
+| N02 | Slot cikarimi | sehir, para, ulke, sayi, tarih, saat, dosya, url, dil |
+| N03 | Varlik cozumleme | yazim hatalari ve kisaltmalar (izmir, TR, USD) |
+| N04 | Zaman cozumleme | bugun/yarin/dun, N gun sonra, gecen hafta/ay, 15.01.2027, 15 ocak |
+| N05 | Baglam devralma | "peki onun fiyati?" -> onceki turden sehir/para |
+| N06 | Coklu niyet | tek mesajda birden fazla istek (esik: en iyi puanin %55i) |
+| N07 | Guven skoru | mesaj uzunlugu + varlik varligi ile tazelenir |
+| N08 | Netlestirme istemi | guven < 0.55 ise modele "once netlestir" talimati |
+| N09 | Tekrar yakalama | normalize karmayla 120 sn icinde ayni istek |
+| N10 | Baglam butcesi | oncelik sirasiyla kirpma (2200 karakter) |
+| N11 | Takip onerisi | cevaptan sonra 3 tiklanabilir soru |
+| N12 | Tazelik rozeti | canli / dk once / saat once / gun once |
+| N13 | Kaynak izleme | hangi arac hangi veriyi getirdi (provenance) |
+| N14 | Celiski kontrolu | ayni konuda farkli degerlerde uyari |
+| N15 | Konu etiketi | konusma iceriginden kisa etiket |
+| N16 | Sohbet ozeti | son 6 turun ozeti |
+| N17 | Sistem secimi | niyet + varlikla katalogdan dogru sistemi secer |
+| N18 | Hizli eylem sablonu | 8 sablon (hava, doviz, deprem, haber, spor, wiki, tarayici, terminal) |
+
+**Uretkenlik - 9 ozellik**
+
+| # | Ozellik | Islev |
+|---|---|---|
+| U01 | Yapilacak listesi | ekle / listele / tamamla / sil (kalici) |
+| U02 | Not alma | baslik + icerik, kalici |
+| U03 | Dogal dil hesap | "yuz on bes arti otuz" = 145, yuzde, kare, faktoriyel, asal |
+| U04 | Tarih hesabi | "2 gun kac saat" = 48, "3 gun sonra" = 11.12.2026 |
+| U05 | Birim donusturme | km-mil, kg-lb, C-F, saat-dk, m3-l |
+| U06 | Karsilastirma | iki doviz / iki sehir yan yana |
+| U07 | Plan cikarimi | metinden eylem adimlari |
+| U08 | Kontrol listesi | [x] / [ ] isaretlerinden tamamlanma ozeti |
+| U09 | Hizli sablon | 12 tek tiklamali istek sablonu |
+
+**Saglik ve kendi kendini onarma - 8 ozellik**
+
+| # | Ozellik | Islev |
+|---|---|---|
+| S01 | Alt sistem raporu | model, korpus, gemini, sistemler, tarayici, terminal, kaynak |
+| S02 | Devre kesici | cok hata veren servis 60 sn devre disi |
+| S03 | Retry + backoff | ustel geri cekilmeyle 3 deneme |
+| S04 | Model kontrolu | llama-server /v1/models canli sorgusu |
+| S05 | Korpus kontrolu | belge sayisi ve dosya boyutu |
+| S06 | Gemini kontrolu | anahtar havuzu ve model zinciri |
+| S07 | Kaynak kontrolu | disk bos alan ve RAM bos alan |
+| S08 | Aksiyon onerisi | hataya gore aksiyon metni (disk/RAM/indeks/anahtar) |
+
+**Sistem kayit defteri - 5 ozellik**
+
+| # | Ozellik | Islev |
+|---|---|---|
+| K01 | Sonuc onbellegi | 60 sn ayni sorgu tekrar calismaz |
+| K02 | Toplu calistirma | en fazla 6 sistem tek turda |
+| K03 | Bulanik arama | kimlik/ad/not/kategori skoru |
+| K04 | Katalog sagligi | tekrar id, URL eksikleri, kategori sayisi |
+| K05 | Motor entegrasyonu | niyet + varlikla otomatik sistem secimi |
+
+### 15.3 Sunucu uclari (12 yeni)
+
+| Metot | Yol | Aciklama |
+|---|---|---|
+| GET | `/api/niyet` | Mesaj analizi: niyet, guven, varliklar, secilecek sistemler, oneriler |
+| GET | `/api/komut-paleti` | Butun araclar, sistemler ve sablonlar tek listede |
+| GET/POST | `/api/todos` | Yapilacak listesi: listele / ekle |
+| POST | `/api/todos/tamamla` | Madde durumunu degistirir |
+| POST | `/api/todos/sil` | Maddeyi siler |
+| GET/POST | `/api/notlar` | Notlar: listele / ekle |
+| GET | `/api/hesap` | Dogal dil hesabi, tarih hesabi, birim donusturme |
+| GET | `/api/plan` | Metinden eylem adimlari |
+| GET | `/api/kontrol` | Kontrol listesi durumu |
+| GET | `/api/saglik` | Alt sistem raporu + aksiyon onerileri |
+| POST | `/api/systems/run-batch` | Toplu sistem calistirma |
+| GET | `/api/systems/health` | Katalog sagligi |
+| GET | `/api/systems/search` | Bulanik sistem aramasi |
+
+### 15.4 Sohbet akisina baglanma
+
+- **Niyet olayi** (`niyet`): ekranda "Hava durumu - istanbul (guven 72%)" rozeti
+- **Ilerleme olayi** (`ilerleme`): "canli veri toplandi" satiri
+- **Oneri olayi** (`oneriler`): cevaptan sonra 3 tiklanabilir cip
+- **Kaynak olayi** (`kaynak`): hangi aracin hangi veriyi getirdigi
+- **Paralel veri toplama**: hava, web, sistem kayit defteri, tarayici/terminal
+  `asyncio.gather` ile ayni anda toplanir; toplam sure en yavasina esittir
+  (eskiden sirayli calisiyordu)
+- **Baglam butcesi**: en onemli bloklar once, toplam 2200 karakter
+- **Sistem doldurma**: eslesme 2 sistem bulamazsa motor kendi secimini calistirir
+
+### 15.5 Arayuz
+
+| Bilesen | Aciklama |
+|---|---|
+| Komut paleti | `Ctrl+K` veya "Palet" dugmesi; araclar + sistemler + sablonlar; ok tuslari + Enter |
+| Ilerleme seridi | Canli adim gostergesi + niyet/guven rozeti |
+| Takip cipleri | Cevaptan sonra 3 onek sorusu (tiklanabilir) |
+| Gorevler sekmesi | Yapilacaklar + notlar (ekle, isaretle, sil) |
+| Saglik sekmesi | Alt sistem satirlari + aksiyon onerileri |
+
+### 15.6 Akicilik onlemleri
+
+| Onlem | Etki |
+|---|---|
+| `asyncio.gather` ile paralel veri toplama | 4 arac es zamanli, toplam sure en yavasina esit |
+| Sistem onbellegi (60 sn) | tekrar eden sorgu aninda doner |
+| Baglam butcesi (2200 karakter) | ilk token gecikmesi azalir |
+| `llama-server` onceligi High | islemci rekabetinde modele oncelik |
+| Tasma sunucu (eski 8090) kapatildi | ~%33 CPU geri kazandi |
+
+### 15.7 Dogrulama
+
+| Test | Sonuc |
+|---|---|
+| `tools/test-v13.py --canli` | **92 gecti, 0 kaldi** |
+| `tools/test-systems.py` | 25/25 canli sistem, 484 kayit |
+| `tools/test-corpus.py` | 58/58 |
+| `tools/test-gemini-dev.py` | 29/29 |
+| Sohbet (arayuzden) | niyet rozeti + ilerleme + 3 oneri cipi |
+| Komut paleti (arayuzden) | 12 sablon + 8 arac listelendi |
+| Saglik paneli (arayuzden) | 7 alt sistem + oneri satiri |
+| Yerel indeks (v1.12den devam) | **82.169 belge**, dil_bilgi 48.610 Wikipedia belgesi |
+
 ---
 
-*Jarvis v1.12.1 - Gelistirme Raporu - 8 Aralik 2026*
+*Jarvis v1.13.0 - Gelistirme Raporu - 8 Aralik 2026*
