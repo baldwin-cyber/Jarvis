@@ -897,6 +897,27 @@ body {
 .msg-edited .bubble { border-left: 2px solid var(--warn); }
 .msg-edited .stamp::after { content: " - duzenlendi"; color: var(--warn); }
 
+/* ---------------- Tarayici / terminal / saat ---------------- */
+.meta-saat .meta-v { font-variant-numeric: tabular-nums; color: var(--accent); }
+.web-out { margin-top: 10px; }
+.web-ozet {
+  padding: 10px 12px; border-left: 2px solid var(--accent);
+  background: var(--glass); border-radius: 6px; font-size: 13px; line-height: 1.55;
+  margin-bottom: 8px; color: var(--txt);
+}
+.web-metin {
+  background: var(--glass); border: 1px solid var(--stroke); border-radius: 6px;
+  padding: 12px; max-height: 46vh; overflow-y: auto; font-size: 12.5px;
+  line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  font-family: Consolas, 'Courier New', monospace; color: var(--txt-dim);
+}
+.term-out {
+  background: #0a0e14; border: 1px solid var(--stroke); border-radius: 6px;
+  padding: 12px; max-height: 52vh; overflow-y: auto; font-size: 12.5px;
+  line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+  font-family: Consolas, 'Courier New', monospace; color: #9fe6a5;
+}
+
 /* ---------------- Sistemler paneli ---------------- */
 .systems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
 .system-card {

@@ -1469,6 +1469,30 @@
     if ($('sys-arg')) $('sys-arg').addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') { ev.preventDefault(); sysCalistir(sysSecili); }
     });
+    if ($('btn-ustup')) $('btn-ustup').addEventListener('click', ustupDegistir);
+    if ($('btn-web')) $('btn-web').addEventListener('click', function () {
+      toggleDrawer($('web-drawer'), $('btn-web'));
+    });
+    if ($('btn-web-close')) $('btn-web-close').addEventListener('click', function () {
+      $('web-drawer').hidden = true;
+      $('btn-web').setAttribute('aria-expanded', 'false');
+    });
+    if ($('btn-web-go')) $('btn-web-go').addEventListener('click', webAra);
+    if ($('btn-web-dl')) $('btn-web-dl').addEventListener('click', webIndir);
+    if ($('web-url')) $('web-url').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); webAra(); }
+    });
+    if ($('btn-term')) $('btn-term').addEventListener('click', function () {
+      toggleDrawer($('term-drawer'), $('btn-term'));
+    });
+    if ($('btn-term-close')) $('btn-term-close').addEventListener('click', function () {
+      $('term-drawer').hidden = true;
+      $('btn-term').setAttribute('aria-expanded', 'false');
+    });
+    if ($('btn-term-run')) $('btn-term-run').addEventListener('click', termCalistir);
+    if ($('term-cmd')) $('term-cmd').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); termCalistir(); }
+    });
     if ($('sys-grid')) $('sys-grid').addEventListener('click', function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('.system-card') : null;
       if (!btn) return;
@@ -1601,6 +1625,118 @@
     else if (name === 'schedule') loadSchedule();
     else if (name === 'corpus') loadCorpusStatus();
     else if (name === 'systems') loadSystems();
+  }
+
+
+  // --- Saat / tarih (sistemden gercek zaman) ---
+  function saatGuncelle() {
+    return apiGet('/api/saat').then(function (d) {
+      if (!d || !d.ok) return null;
+      var s = $('meta-saat');
+      if (s) { s.textContent = d.saat || '—'; s.title = (d.gun || '') + ' ' + (d.tarih || ''); }
+      return d;
+    }).catch(function () { return null; });
+  }
+
+  function saatBaslat() {
+    saatGuncelle();
+    if (window._saatTimer) clearInterval(window._saatTimer);
+    window._saatTimer = setInterval(saatGuncelle, 1000);
+  }
+
+  // --- Uslup: kapali / samimi / kufurlu ---
+  function ustupGoster(ayar) {
+    var b = $('btn-ustup');
+    if (!b || !ayar) return;
+    var ad = ayar.ad || 'samimi';
+    var et = ad === 'kufurlu' ? 'Kafalı' : (ad === 'kapali' ? 'Resmi' : 'Samimi');
+    b.textContent = 'Uslup: ' + et;
+    b.title = 'Konusma ustupu: ' + (ayar.aciklama || ad);
+    b.setAttribute('data-seviye', ad);
+  }
+
+  function ustupYukle() {
+    return apiGet('/api/ustup').then(function (d) {
+      if (d && d.ok) ustupGoster(d.ustup);
+      return d;
+    }).catch(function () { return null; });
+  }
+
+  function ustupDegistir() {
+    var b = $('btn-ustup');
+    if (!b) return Promise.resolve();
+    var su = b.getAttribute('data-seviye') || 'samimi';
+    var siralar = ['kapali', 'samimi', 'kufurlu'];
+    var sira = (siralar.indexOf(su) + 1) % siralar.length;
+    var hedef = siralar[sira];
+    return apiPost('/api/ustup', { seviye: hedef }).then(function (d) {
+      if (d && d.ok) {
+        ustupGoster(d.ustup);
+        toast('Uslup: ' + (d.ustup.ad || hedef));
+      } else {
+        toast((d && d.not) || 'Uslup degistirilemedi');
+      }
+      return d;
+    }).catch(function (e) { toast('Uslup hatasi: ' + e.message); });
+  }
+
+  // --- Tarayici paneli ---
+  function webNote(metin) {
+    var n = $('web-note');
+    if (n) n.textContent = metin || '';
+  }
+
+  function webAra() {
+    var q = (($('web-url') || {}).value || '').trim();
+    var out = $('web-out');
+    if (!q) { webNote('URL veya sorgu yaz.'); return Promise.resolve(); }
+    webNote('Yukleniyor: ' + q);
+    if (out) out.textContent = '';
+    return apiGet('/api/browser?q=' + encodeURIComponent(q)).then(function (d) {
+      if (!d || !d.ok) { webNote((d && (d.hata || d.not)) || 'Sayfa acilamadi.'); return d; }
+      webNote(d.url + ' | ' + (d.karakter || 0) + ' karakter');
+      if (out) {
+        out.innerHTML = '<div class="web-ozet">' + escapeHtml(d.ozet || '') + '</div>' +
+          '<pre class="web-metin">' + escapeHtml(d.metin || '') + '</pre>';
+      }
+      return d;
+    }).catch(function (e) { webNote('Hata: ' + e.message); return null; });
+  }
+
+  function webIndir() {
+    var q = (($('web-url') || {}).value || '').trim();
+    if (!q) { webNote('Once adres gir.'); return Promise.resolve(); }
+    webNote('Indiriliyor...');
+    return apiPost('/api/browser/download', { url: q }).then(function (d) {
+      if (d && d.ok) {
+        webNote('Indirildi: ' + d.dosya + ' (' + Math.round((d.bayt||0)/1024) + ' KB)');
+        toast('Dosya indirildi');
+      } else {
+        webNote((d && (d.hata || d.not)) || 'Indirme basarisiz.');
+      }
+      return d;
+    }).catch(function (e) { webNote('Hata: ' + e.message); return null; });
+  }
+
+  // --- Terminal paneli ---
+  function termNote(metin) {
+    var n = $('term-note');
+    if (n) n.textContent = metin || '';
+  }
+
+  function termCalistir() {
+    var komut = (($('term-cmd') || {}).value || '').trim();
+    var out = $('term-out');
+    if (!komut) { termNote('Komut yaz.'); return Promise.resolve(); }
+    termNote('Calistiriliyor: ' + komut);
+    if (out) out.textContent = '$ ' + komut + '\n...';
+    return apiPost('/api/terminal', { komut: komut }).then(function (d) {
+      if (!d) return null;
+      var metin = d.ok ? (d.cikti || '(cikti yok)') : ('Hata: ' + (d.hata || d.not || 'bilinmiyor'));
+      if (out) out.textContent = '$ ' + komut + '\n' + metin;
+      termNote(d.ok ? 'Calistirildi (kod ' + d.kod + ')' : 'Basarisiz');
+      return d;
+    }).catch(function (e) { termNote('Hata: ' + e.message); return null; });
   }
 
   // --- Sistem kayit defteri (ucretsiz HTTP sistemleri) ---
@@ -2736,6 +2872,10 @@
     loadNotifyState();
     loadSessions();
     loadProfile();
+
+    // Gercek saat ve konusma ustupu
+    saatBaslat();
+    ustupYukle();
 
     // Periyodik metrikler
     // Metrikler: istekler yigilmasin diye ust uste binmez (onceki bitmeden

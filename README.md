@@ -26,6 +26,10 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Gemini eskalasyonu** | Yerel model emin degilse veya kisa/bos cevap verirse ayni soru Gemini'ye sorulur; ekrandaki baloncuk **guncellenir** (cift cevap olmaz). |
 | **Anlik ceviri + duzenleme** | Cevap ekrana ciktiktan sonra cümle cümle Türkçeye cevrilir; baloncuk tiklanip duzenlenebilir (`/api/history/edit`). |
 | **Yerel veri deposu** | SQLite FTS5 indeksi: deprem, hava durumu, saglik, cografi, ekonomi, dil bilgisi. Turkce es anlamli destegi. |
+| **Tarayici araci** | Sayfayi acar, okunabilir metne cevirir, indirir. Sohbet icinden "girip bak" deyince sunucu kendisi acar. |
+| **Terminal araci** | Cmd komutlari (derleme, arama, indirme). 44 komutlu izin listesi; silme/registry/shutdown engelli. |
+| **Canli saat** | Ust cubukta gercek sistem saati; modele "SISTEM SAATI" baglami girer. |
+| **Uslup ayari** | Kapali / Samimi / Kafali. Tiklanabilir, kalici; kafali modda yaratici kufur kullanilir ama abartilmaz. |
 | **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
 
 ---
@@ -78,6 +82,15 @@ powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-o
 >
 > Baglam **8K (8192)**, KV onbellegi `q8_0` ile bellek tasarrufu saglar.
 > Model secimi `data/model-ayar.json` dosyasinda saklanir.
+>
+> **Olculen hiz (temiz ortam, `mmap+mlock` ile RAM'e kilitli):**
+> Qwen2.5-1.5B Q4_K_M = **2,08 tok/sn** | Gemma 3 4B Q5_K_M = **0,76 tok/sn**
+> (Q4 bu makinede 2,7 kat daha hizli). Guclu modelin yerini alan cozum
+> yazilimsaldir: kisa prompt, arac kullanimi, bilinmeyende Gemini'ye eskalasyon.
+>
+> **Hiz icin yapilanlar:** model `--load-mode mmap+mlock` ile RAM'e kilitlenir
+> (isletim sistemi modeli diske yazmaz), guc plani "Yuksek performans",
+> islemci taban hizi %100, arka plan surecleri kapatilir.
 
 Model degistirmek icin `run-jarvis.cmd` cift tiklamadan once:
 
@@ -391,6 +404,11 @@ kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
 | GET | `/api/systems` | Sistem kayit defteri (katalog + yerel sistemler) |
 | POST | `/api/systems/run` | Secili sistemi calistirir (ucretsiz HTTP veya yerel Python) |
 | POST | `/api/history/edit` | Ekrandaki mesaji duzenler (baloncuk duzenleme) |
+| GET | `/api/saat` | Gercek saat/tarih (saat, tarih, gun, ISO, unix) |
+| GET | `/api/browser?q=` | Sayfayi acar, okunabilir metin + ozet doner |
+| POST | `/api/browser/download` | URL'den dosya indirir (`data/indirmeler/`) |
+| POST | `/api/terminal` | Cmd komutu calistirir (izin listesi + guvenlik sinifi) |
+| GET/POST | `/api/ustup` | Konusma ustupu: kapali / samimi / kafali |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 

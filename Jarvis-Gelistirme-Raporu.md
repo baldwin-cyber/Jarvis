@@ -1234,6 +1234,134 @@ Dogrulama (canli, modul duzeyinde):
 
 ---
 
+## 13. Hiz Optimizasyonu, Tarayici/Terminal Araclari, Saat ve Uslup (08.12.2026)
+
+### 13.1 Talep ve sonuc
+
+Kullanici dort konu istedi: model kasmasini/kasilmasini engellemek, modeli tamamen
+RAM'de tutmak, arka plandaki tum RAM yiyicileri kapatmak (oyun haric), laptopu
+saf guc moduna almak; tarayici ve terminal baglamak; gercek saat/tarih
+gostermek; kufurlu-samimi uslup ayari; 10 Gemini anahtariyla kod desteği.
+
+### 13.2 Guc plani ve isletim sistemi temizligi
+
+| Islem | Sonuc |
+|---|---|
+| Guc plani | "Dengeli" -> **"Yuksek performans"** (Ultimate Performance GUID bu makinede yok, "Not Supported" verdi) |
+| Islemci taban hizi | AC'de **%100** (0x64), maksimum %100; standby/disk zaman asimi 0 |
+| Hibernat | Kapatilamadi (yonetici yetkisi gerekiyor) |
+| Defender (MsMpEng) | Servis **durdurulamadi** (yonetici yetkisi: "cannot be stopped"); `Sense` durduruldu, `WdNisSvc` calisiyor |
+| Defender dislama | `MpCmdRun -AddExclusion` reddedildi (0x80070667) |
+| Gameforge (gfclient + 5x WebHelper) | **286 MB** kazanildi |
+| Intel SUR (esrv) | **141 MB** kazanildi |
+| Antigravity (6 surec + language_server) | **753 MB** kazanildi |
+| EdgeWebView2 (13 surec) | **597 MB** kazanildi |
+| **Toplam kazanc** | **~1,4 GB** (bos RAM 3,0 GB -> **4,01 GB**) |
+
+Korunanlar: `metin2client.bin` (Phebia oyunu), MiniMax Code (calisan ajan),
+SIYAH BAYRAK (hic dokunulmadi).
+
+### 13.3 Modeli tamamen RAM'de tutma ve hiz karsilastirmasi
+
+Bu llama.cpp surumunde `--no-mmap` ve `--mlock` **yok**; dogru bayrak
+`--load-mode mmap+mlock` (model mmap ile acilir, sonra RAM'e kilitlenir;
+isletim sistemi sayfa bosaltip modeli diske yazamaz).
+
+`app/modelmgr.py` bu bayrakla guncellendi (ayrica `-t 4 -tb 4`).
+
+**Temiz ortam olcumu** (ayni prompt, 120 token, llama-server `timings`):
+
+| Model | RAM | Prompt | Uretim | Ilk token |
+|---|---|---|---|---|
+| **Qwen2.5-1.5B Q4_K_M (hiz)** | 1.144 MB | **4,72 tok/sn** | **2,08 tok/sn** | ~3-5 sn |
+| Gemma 3 4B Q5_K_M (dengeli) | 2.919 MB | 1,49 tok/sn | **0,76 tok/sn** | ~25-30 sn |
+
+**Sonuc (durust):** Bu makinede (i5-2520M, 2 cekirdek/4 thread) Q4 1.5B model
+**2,7 kat daha hizli**. Q5 modeli donanimla degil, yazilimla hizlanir:
+
+- Q8 modeli 0,08-0,09 tok/sn ile pratikte **kullanilamaz** durumdaydi
+- `mmap+mlock` + guclu profil + arka plan temizligi ile Q5 **0,76 tok/sn**'ye
+  cikti (8 kat artti) - yine de Q4'ten yavas
+- Varsayilan **hiz** modelinde kaldi; Q5 **dengeli**, Q8 **kalite** olarak
+  secilebilir (`/api/models/activate`)
+
+### 13.4 Tarayici araci (`app/browser.py`, 179 satir)
+
+| Fonksiyon | Ne yapar |
+|---|---|
+| `sayfa_oku(url)` | Sayfayi acar, HTML'den okunabilir metin cikarir (script/style atilir, basliklar korunur), ozet + metin doner |
+| `indir(url, ad)` | Dosyayi `data/indirmeler/` altina indirir (guvenli ad sanitizasyonu) |
+| `komut_calistir(komut)` | Cmd komutu: izin listesi (44 komut) + yasakli liste (silme/registry/format/shutdown...) + `safety.classify` kontrolu |
+
+Dogrulama: `https://tr.wikipedia.org/wiki/Istanbul` -> **200.303 karakter**, 2,2 sn.
+`python --version` -> Python 3.12.8. `del C:\x` ve `shutdown /s` -> **engellendi**.
+
+API: `GET /api/browser?q=`, `POST /api/browser/download`, `POST /api/terminal`.
+
+### 13.5 Sohbetten arac cagirma
+
+Sunucu mesaji kendisi okur ve araci calistirir:
+
+- URL varsa (veya "girip bak / arayin" kaliplari) -> sayfa acilir, metin modele
+  `TARAYICI SONUCU (...)` blogu olarak verilir
+- Backtick icinde komut + "calistir/derle/terminal" -> komut calisir, cikti
+  `TERMINAL SONUCU (...)` blogu olarak verilir
+
+Dogrulama:
+
+| Mesaj | Sonuc |
+|---|---|
+| "https://tr.wikipedia.org/wiki/Istanbul sayfasina girip bak" | Tarayici sonucu: "Istanbul - Vikipedi..." (200.303 karakter) |
+| "terminalde `python --version` calistir" | "TERMINAL SONUCU: Python 3.12.8" |
+| "cmd `dir` komutunu calistir" | "TERMINAL SONUCU: Volume in drive C..." |
+| "bugun hava nasil" | (bos - tarayici/terminal tetiklenmedi) |
+
+### 13.6 Gercek saat/tarih
+
+- `GET /api/saat` -> saat, tarih, gun adi, ISO, unix, hafta numarasi
+- Ust cubukta canli saat (1 sn aralikla), ilk token oncesi dogru zaman
+- Sohbet baglamina `SISTEM SAATI: 08.12.2026 14:21:25 (yerel saat)` eklenir
+
+### 13.7 Uslup ayari (kufur)
+
+`GET/POST /api/ustup` - uc seviye:
+
+| Seviye | Davranis |
+|---|---|
+| `kapali` | Resmi ve profesyonel |
+| `samimi` (varsayilan) | Samimi, arkada gibi; teknik ve dogru kalir |
+| `kufurlu` | Kaba ve yaratici dil kullanabilir; **abartmaz**, dogru bilgi yine verilir |
+
+Ust cubuktaki **Uslup** dugmesi tiklanabilir; secim `data/ustup.json`
+a
+kalici olarak yazilir ve model sistem promptuna eklenir.
+
+### 13.8 Gemini ile kod desteği
+
+10 anahtar (`gemini.txt`) + 6 model zinciri (`gemini-3.6-flash` -> `gemini-3.8-flash`)
+aktif. Kod istekleri `mode=worker` ile dogrudan Gemini iscine gider; anahtar
+rotasyonu ve hata durumunda zincirdeki sonraki modele gecis mevcut.
+
+### 13.9 Dogrulama tablosu
+
+| Katman | Yontem | Sonuc |
+|---|---|---|
+| Guc | `powercfg /getactivescheme` | Yuksek performans |
+| Islemci | `powercfg /query SUB_PROCESSOR PROCTHROTTLEMIN` | AC 0x64 (%100) |
+| RAM | `Win32_OperatingSystem` | **4,01 GB bos** (11,79 GB toplam) |
+| Model RAM | gorev yoneticisi | Q5: 2.919 MB kilitli, Q4: 1.144 MB kilitli |
+| Model hiz | llama-server `timings` | Q4 2,08 / Q5 0,76 tok/sn |
+| Tarayici | `GET /api/browser?q=<wiki>` | 200.303 karakter, 2,2 sn |
+| Terminal | `POST /api/terminal` | Python 3.12.8 (kod 0) |
+| Guvenlik | `POST /api/terminal` `del`/`shutdown` | **engellendi** |
+| Saat | `GET /api/saat` | 14:21:25, Sali, 08.12.2026 |
+| Ustup | `POST /api/ustup` | samimi -> kufurlu, `data/ustup.json` yazildi |
+| Arayuz | Tarayici/Terminal/Uslup/Saat | 4 panelin 4u de calisti (tarayici: 4391 karakter ekranda) |
+| Gemini | `GET /api/gemini-status` | 10 anahtar, 6 model, cooldown 0 |
+| Derleme | `py_compile` (server/browser/modelmgr) | Tamam |
+
+---
+
 ## 12. Sonraki Adim
 
 

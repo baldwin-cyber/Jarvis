@@ -42,6 +42,11 @@ if (Test-Path $off) {
     Write-Output '  olcum: data\offline-roundtrip.json'
 }
 
+# 3d) Gecici test dosyalari (_onekli) kaynak agacina aktarilmaz
+Get-ChildItem $DST -Recurse -File -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -like '_*' -and $_.FullName -notmatch '\\.git\\' } |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+
 # 4) Temizlik: onbellek, bos zip, test veritabani
 Get-ChildItem $DST -Recurse -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 Get-ChildItem $DST -Recurse -File -Include '*.pyc','*.db' -ErrorAction SilentlyContinue | Remove-Item -Force

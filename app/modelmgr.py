@@ -113,11 +113,20 @@ def sunucu_ayakta() -> bool:
 
 
 def _sunucu_baslat(model_yol: str, ctx: int = CTX) -> bool:
-    """llama-server'i verilen modelle baslatir."""
+    """llama-server'i verilen modelle baslatir.
+
+    Bellek: "--load-mode mmap+mlock" modeli tamamen RAM'e kilitler; boylece
+    isletim sistemi sayfa bosaltip modeli diske yazmaz. Paging olmadigi icin
+    ilk token belirgin hizlanir.
+
+    Is parcaciklari: bu makine 2 cekirdek / 4 thread. -t (uretim) ve -tb
+    (toplu islem) 4'er; 2 cekirdek icin 4 thread zaten ust sinirdir.
+    """
     if not os.path.isfile(RUNTIME) or not os.path.isfile(model_yol):
         return False
-    args = [RUNTIME, "-m", model_yol, "-t", "4", "-c", str(ctx),
+    args = [RUNTIME, "-m", model_yol, "-t", "4", "-tb", "4", "-c", str(ctx),
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+            "--load-mode", "mmap+mlock",
             "--parallel", "1", "--host", HOST, "--port", str(PORT),
             "--flash-attn", "auto", "--cont-batching"]
     log_klasor = os.path.join(KOK, "logs")

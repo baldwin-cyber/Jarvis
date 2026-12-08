@@ -58,6 +58,10 @@ try:
     import systems
 except Exception:
     systems = None
+try:
+    import browser as browsermod
+except Exception:
+    browsermod = None
 from llm import LlamaClient
 from memory import Memory
 
@@ -306,6 +310,17 @@ class ModelActivateReq(BaseModel):
     model: str = ""
 
 
+class BrowserReq(BaseModel):
+    url: str = ""
+    sorgu: str = ""
+    komut: str = ""
+    dosya_adi: str = ""
+
+
+class StyleReq(BaseModel):
+    seviye: str = ""
+
+
 app = FastAPI(title="Jarvis", version="1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -400,6 +415,10 @@ def prepare_messages(user_text: str, model_text: Optional[str] = None,
                   else agents.SOHBET_SYSTEM_PROMPT)
     else:
         sistem = agents.SYSTEM_PROMPT_EN if ceviri_acik else SYSTEM_PROMPT
+    # Konusma ustupu (samimi / kufurlu) sistem promptuna eklenir.
+    ustup_prompt = str(_USTUP_AYAR.get("prompt") or "").strip()
+    if ustup_prompt:
+        sistem = sistem + chr(10) + "- Ton: " + ustup_prompt
     msgs: List[Dict[str, str]] = [{"role": "system", "content": sistem}]
 
     # --- Degisken baglam (ozet + bellek notlari) ONCE hesaplanir.
@@ -819,6 +838,119 @@ def _sistem_bloku(mesaj: str):
             + "\n".join(bloklar)), hepsi
 
 
+# ---------------------------------------------------------------------
+# Konusma ustupu: samimi / kufurlu. Kullanici ayarlar.
+# ---------------------------------------------------------------------
+
+# BASE_DIR app/ klasorudur; veri dosyalari proje kokundeki data/ altindadir.
+_USTUP_DOSYA = os.path.join(os.path.dirname(BASE_DIR), "data", "ustup.json")
+
+_USTUP_SEVIYELER = {
+    "kapali": {"ad": "kapali", "aciklama": "Resmi ve profesyonel anlatim.",
+                "prompt": "", "kufur": False},
+    "samimi": {"ad": "samimi", "aciklama": "Samimi, arkada gibi konus.",
+                "prompt": ("Konusma tonunda ve samimi ol; teknik ve dogru kal, "
+                           "ama kurumsal bir uslub kullanma."), "kufur": False},
+    "kufurlu": {"ad": "kufurlu", "aciklama": "Kaba ve yaratici dil kullanabilir.",
+                 "prompt": ("Kullaniciyla samimi ve kaba konusabilirsin; "
+                            "kufur kullanabilirsin ama ABARTMA. Mizahi ve "
+                            "yaratici ol, kullaniciyi rahatsiz etme. Dogru "
+                            "bilgiyi yine ver."), "kufur": True},
+}
+
+_USTUP_AYAR = dict(_USTUP_SEVIYELER["samimi"])
+
+
+def _ustup_kaydet(ayar: Dict[str, Any]) -> None:
+    try:
+        os.makedirs(os.path.dirname(_USTUP_DOSYA), exist_ok=True)
+        with open(_USTUP_DOSYA, "w", encoding="utf-8") as fh:
+            json.dump({"ad": ayar.get("ad", "samimi")}, fh,
+                      ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def _ustup_yukle() -> Dict[str, Any]:
+    global _USTUP_AYAR
+    try:
+        with open(_USTUP_DOSYA, "r", encoding="utf-8") as fh:
+            veri = json.load(fh)
+        ad = str((veri or {}).get("ad") or "").lower()
+        if ad in _USTUP_SEVIYELER:
+            _USTUP_AYAR = dict(_USTUP_SEVIYELER[ad])
+            _USTUP_AYAR["ad"] = ad
+    except Exception:
+        pass
+    return dict(_USTUP_AYAR)
+
+
+_ustup_yukle()
+
+
+def _tarayici_arac(mesaj: str) -> str:
+    """Mesajdan tarayici/terminal ihtiyacini sez ve araci calistir.
+
+    Kullanici "girip bak", "indir", "derle", "terminal" gibi seylerken
+    model bu araclari cagirabilsin. Donen metin modele baglam olarak gider.
+    """
+    if browsermod is None:
+        return ""
+    m = (mesaj or "").lower()
+    # --- Terminal: komut verilmisse ---
+    komut = ""
+    for kalip in (r"(?:cmd|terminal|komut)\s*[:\-]?\s*`([^`]{2,120})`",
+                 r"`([^`]{2,120})`"):
+        m2 = re.search(kalip, mesaj or "", re.I)
+        if m2:
+            komut = (m2.group(1) or m2.group(2) or "").strip()
+            break
+    if komut and any(k in m for k in ("calistir", "calistir", "cmd", "terminal",
+                                     "komut", "derle", "build", "kompile")):
+        sonuc = _sistem_calistir_browser("terminal", komut)
+        cikti = str(sonuc.get("cikti") or sonuc.get("hata") or "")
+        cikti = re.sub(r"\n{3,}", chr(10) + chr(10), cikti).strip()
+        return ("TERMINAL SONUCU (`" + komut + "`):\n" + cikti[:900])
+    # --- Tarayici: URL veya arama sorgusu ---
+    url = ""
+    m3 = re.search(r"https?://[^\s`'\"<>]+", mesaj or "")
+    if m3:
+        url = m3.group(0).rstrip(".,)")
+    elif any(k in m for k in ("girip bak", "incele", "ac ve oku", "sayfayi ac",
+                              "tarayicida ara", "webde ara", "internette ara")):
+        m4 = re.search(r"(?:ara|arama|arayin|ac|gor)", mesaj or "", re.I)
+        sorgu = (mesaj or "").strip()
+        for kalip in (r"(?:ara|arayin|ac)\s+(?:[\"'])?([^\"'?.!]{3,80})",
+                     r"(?:internet|web)",):
+            m5 = re.search(kalip, sorgu, re.I)
+            if m5 and m5.group(1):
+                sorgu = m5.group(1).strip()
+                break
+        if sorgu:
+            url = "https://duckduckgo.com/html/?q=" + urllib.parse.quote(sorgu)
+    if not url:
+        return ""
+    sonuc = _sistem_calistir_browser("sayfa", url)
+    if not sonuc.get("ok"):
+        return ("TARAYICI SONUCU (" + url + "): HATA - "
+                + str(sonuc.get("hata") or sonuc.get("not") or "bilinmiyor")[:200])
+    return ("TARAYICI SONUCU (" + url + "):\n"
+            + str(sonuc.get("metin") or "")[:1400])
+
+
+def _sistem_calistir_browser(tur: str, deger: str) -> Dict[str, Any]:
+    """Tarayici/terminal aracini calistirir (guvenli sarmalayici)."""
+    if browsermod is None:
+        return {"ok": False, "hata": "Tarayici modulu yuklu degil."}
+    try:
+        if tur == "terminal":
+            return browsermod.komut_calistir(deger)
+        if tur == "indir":
+            return browsermod.indir(deger)
+        return browsermod.sayfa_oku(deger)
+    except Exception as exc:
+        return {"ok": False, "hata": str(exc)[:200]}
+
 def _belirsiz_mi(metin: str) -> bool:
     """Yerel model cevabi yetersiz/emin degil mi?"""
     s = (metin or "").strip().lower()
@@ -1097,6 +1229,85 @@ async def systems_run(payload: SystemRunReq) -> Dict[str, Any]:
         return {"ok": False, "not": str(exc)}
 
 
+
+@app.get("/api/saat")
+async def saat_api() -> Dict[str, Any]:
+    """Gercek saat ve tarih (sisteme gore)."""
+    import datetime
+    now = datetime.datetime.now()
+    gunler = ["Pazartesi", "Sali", "Carsamba", "Persembe", "Cuma",
+              "Cumartesi", "Pazar"]
+    return {"ok": True, "saat": now.strftime("%H:%M:%S"),
+            "tarih": now.strftime("%d.%m.%Y"),
+            "tam": now.strftime("%d %B %Y %H:%M"),
+            "gun": gunler[now.weekday()],
+            "iso": now.isoformat(timespec="seconds"),
+            "unix": int(now.timestamp()),
+            "hafta": now.isocalendar()[1]}
+
+
+@app.get("/api/browser")
+async def browser_api(url: str = "", sorgu: str = "", q: str = "") -> Dict[str, Any]:
+    """Sayfayi acar ve okunabilir metni dondurur (tarayici araci)."""
+    if browsermod is None:
+        return {"ok": False, "not": "Tarayici modulu yuklu degil."}
+    hedef = (url or sorgu or q or "").strip()
+    if not hedef and sorgu:
+        hedef = "https://duckduckgo.com/html/?q=" + urllib.parse.quote(sorgu)
+    if not hedef:
+        return {"ok": False, "not": "URL veya sorgu bos."}
+    try:
+        return await asyncio.to_thread(browsermod.sayfa_oku, hedef)
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.post("/api/browser/download")
+async def browser_download(payload: BrowserReq) -> Dict[str, Any]:
+    """URL'den dosya indirir."""
+    if browsermod is None:
+        return {"ok": False, "not": "Tarayici modulu yuklu degil."}
+    if not payload.url:
+        return {"ok": False, "not": "URL bos."}
+    try:
+        return await asyncio.to_thread(browsermod.indir, payload.url,
+                                       payload.dosya_adi)
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.post("/api/terminal")
+async def terminal_api(payload: BrowserReq) -> Dict[str, Any]:
+    """Cmd komutunu calistirir (izin listesi + guvenlik sinifi)."""
+    if browsermod is None:
+        return {"ok": False, "not": "Terminal modulu yuklu degil."}
+    if not payload.komut:
+        return {"ok": False, "not": "Komut bos."}
+    try:
+        return await asyncio.to_thread(browsermod.komut_calistir,
+                                       payload.komut)
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.get("/api/ustup")
+async def ustup_api() -> Dict[str, Any]:
+    """Konusma ustupu (samimi / kufurlu) ayari."""
+    return {"ok": True, "ustup": _USTUP_AYAR, "seviyeler": _USTUP_SEVIYELER}
+
+
+@app.post("/api/ustup")
+async def ustup_ayarla(payload: StyleReq) -> Dict[str, Any]:
+    """Uslup seviyesini degistirir (0 kapali, 1 normal, 2 acik)."""
+    global _USTUP_AYAR
+    seviye = str(payload.seviye or "").strip().lower()
+    if seviye not in _USTUP_SEVIYELER:
+        return {"ok": False, "not": "Gecersiz seviye. Secenekler: "
+                + ", ".join(_USTUP_SEVIYELER.keys())}
+    _USTUP_AYAR = dict(_USTUP_SEVIYELER[seviye])
+    _USTUP_AYAR["ad"] = seviye
+    _ustup_kaydet(_USTUP_AYAR)
+    return {"ok": True, "ustup": _USTUP_AYAR}
 @app.get("/api/memory")
 async def memory_search(q: str = "", limit: int = 8) -> Dict[str, Any]:
     try:
@@ -1214,6 +1425,16 @@ async def chat(req: ChatReq) -> StreamingResponse:
                    "hedef": ajan["komut"]["hedef"],
                    "gerekce": ajan["sohbet"]["gerekce"]})
 
+        # --- GERCEK SAAT/TARIH: "saat kac" sorularinda sistem saati
+        # verilir; kullanici her zaman dogru zamani gorur.
+        try:
+            import datetime as _dt
+            _now = _dt.datetime.now()
+            _saat_blok = ("SISTEM SAATI: " + _now.strftime("%d.%m.%Y %H:%M:%S")
+                         + " (yerel saat)")
+        except Exception:
+            _saat_blok = ""
+
         # --- DIL KATMANI: tespit et, modele Ingilizce gonder
         dil_bilgi = translator.dil_tespit(user_msg)
         model_msg = user_msg
@@ -1259,7 +1480,15 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # gore arac cagirmis olur.
         sistem_blok, sistem_veri = _sistem_bloku(user_msg)
 
-        ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok) if b]
+        # --- TARAYICI / TERMINAL: kullanici "girip bak", "indir",
+        # "derle" derse sunucu araci calistirir ve sonucu modele verir.
+        tarayici_blok = _tarayici_arac(user_msg)
+        if tarayici_blok:
+            yield sse({"type": "browser", "ok": True,
+                       "adet": len(tarayici_blok)})
+
+        ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok,
+                               tarayici_blok, _saat_blok) if b]
         toplam_baglam = "\n\n".join(ek_bloklar)
 
         isci_tercih = (mode == "worker" or
