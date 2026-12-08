@@ -1039,6 +1039,201 @@ baslik + alinti). "Indeksi yeniden kur" dugmesi arka planda indeksleme yapar.
 
 ---
 
+## 12. Canli Hava Durumu, Web Aramasi, Sistem Kayit Defteri ve Model Yonetimi (08.12.2026)
+
+### 12.1 Turun hedefi
+
+Kullanici su dort istegi birlikte yapti:
+1. Model hava durumuna bakamiyor (2026/2027 sorulari)
+2. Internet aramasi yapamiyor
+3. Sistem promptu cok uzun / model aptal; baglam verimsiz
+4. 43 GB veri cok fazla; gereksizler silinmeli
+
+Ayrica: bilmedigi durumda Gemini'ye sormali, mesajlar ekrana verildikten sonra
+anlik cevirilmeli ve duzenlenebilmeli, ucretsiz HTTP ile calisan 300 yeni
+sistem eklenmeli, model Q5/Q8 seviyesine cikarilmali.
+
+### 12.2 Yeni moduller
+
+| Dosya | Boyut | Ne yapar |
+|---|---|---|
+| `app/weather.py` | 14.468 B | 30 TR sehri, Open-Meteo ile **anlik durum + 16 gunluk tahmin**, 1991-2020 iklim normalleri (yerel arsivden, cevrimdisi), WMO kod aciklamalari, onbellek |
+| `app/websearch.py` | 11.052 B | 8 ucretsiz saglayici: DuckDuckGo lite, Wikipedia (tr/en), Stack Exchange, Hacker News (Algolia), arXiv, GitHub, Open Library, Crossref |
+| `app/systems.py` | 19.906 B | Sistem kayit defteri motoru + **22 yerel Python sistemi** (hesap, birim, tarih, base64, sha256, parola, regex, QR, yildiz, fibonacci, ...) |
+| `app/systems_catalog.json` | (isci ajan) | Yuzlerce ucretsiz HTTP sistem taniminin JSON katalogu |
+| `app/modelmgr.py` | 6.094 B | Model listesi/degistirme, 8K baglam, KV `q8_0`, `data/model-ayar.json` kaliciligi |
+| `tools/prune-datasets.py` | 5.841 B | Guvenli budama: onizleme -> cop kutusu (geri alinabilir) -> kalici temizlik |
+| `tools/build-index.py` | (düzeltildi) | Indeks araci; eski `_build-index.py` uyumluluk betigine yonlendirildi |
+
+### 12.3 Model yonetimi ve donanim gercegi
+
+Kullanici "Q4 degil Q5/Q8, 8K baglam, beyni buyutelim" istedi. Modeller hazir:
+
+| Model | Boyut | Durum |
+|---|---|---|
+| Qwen2.5-1.5B-Instruct Q4_K_M | 940 MB | **hiz** (varsayilan) |
+| Gemma 3 4B it Q5_K_M | 2.698 MB | **dengeli** (indirildi, ModelScope) |
+| Gemma 3 4B it Q8_0 | 3.939 MB | **kalite** (indirildi, ModelScope) |
+| Qwen2.5-0.5B-Instruct Q4_K_M | 469 MB | hafif |
+
+HuggingFace bu makineden **401** dondugu icin indirme **ModelScope** uzerinden
+yapildi (`modelscope.cn/models/unsloth/gemma-3-4b-it-GGUF`).
+
+**Donanim gercegi:** i5-2520M, **2 cekirdek / 4 thread**, 11,8 GB RAM. Olcum:
+Q8 = ~0,08 tok/sn (indeksleme varken). 4B model bu makinede pratikte
+kullanilabilir degil. Bu yuzden:
+
+- Varsayilan **hiz** modelinde kaldi (Qwen2.5-1.5B Q4)
+- Q5 ve Q8 model yoneticisi ile tek tikla secilebilir (`/api/models/activate`)
+- "Beyni buyutme" **yazilimsal** olarak cozuldu: kisa prompt + arac kullanimi +
+  bilinmeyende Gemini'ye eskalasyon
+
+### 12.4 Metne dayali arac cagirma
+
+Kullanici "model kafsina gore degil, verilen metne gore arac cagirsin" istedi.
+Iki katman kuruldu:
+
+1. **Otomatik eslestirme (guvenilir katman):** sunucu mesaj metnini kendisi
+   okur, katalogdaki sistem adlariyla eslestirir, uygun sistemi calistirir ve
+   ciktisini `ARAC SONUCLARI` blogu olarak modele baglam olarak verir. Model
+   zayif olsa bile dogru veri gorur.
+2. **Modelin arac cagirmasi (`<SYS>`):** model metin icinde
+   `<SYS id="kimlik">sorgu</SYS>` yazar; `ControlParser` etiketi ayiklar,
+   sunucu sistemi calistirir, cikti modele geri beslenir ve model bu veriyle
+   **son cevabi** uretir. Ekrandaki baloncuk `replace` olayiyla guncellenir.
+
+### 12.5 Anlik ceviri ve mesaj duzenleme
+
+- Cevap ekrana ciktiktan sonra **cümle cümle** `/api/translate` ile Turkceye
+  cevrilir (`liveCevirKur/liveCevirEkle/liveCevirBitir`); `canli_ceviri=true`
+  isteginde sunucu son ceviri adimini atlar (model yuku dusuk, cevap aninda
+  Turkce gorunur)
+- Baloncuk `contenteditable`; blur'da `POST /api/history/edit` ->
+  `memory.update_message` ile kalici olarak guncellenir
+- **Bu turda eklenen:** `HistoryEditReq` modeli + `/api/history/edit` ucu
+  (onceki turda UI cagriyordu ama **404** aliyordu) ve `ModelActivateReq`
+
+### 12.6 Veri budama: 43 GB -> 734 MB
+
+| Adim | Sonuc |
+|---|---|
+| Onizleme | **9 dosya / 27,94 GB** gereksiz (OSM pbf'leri, allCountries.zip, alternateNamesV2.zip, .part dosyalari) |
+| Katalog degisikligi | OSM **kaldirildi**; Wikipedia 6 dil x **40 MB** (`range_mb`); GeoNames `cities15000`/`TR` `acik:true`; `guncelle:true` eklendi |
+| Cop kutusuna tasima | 9 dosya, 27,94 GB -> `data/cop-kutusu/20261208-120654` (**geri alinabilir**) |
+| eswiki duzeltme | 1.467 MB -> **40 MB** (HTTP Range 206, 41.943.040 bayt) |
+| **Son durum** | Aktif veri: **734 MB** (hava 468, dil 240, saglik 10, acil 9, cografi 7, ekonomi 0,1) |
+
+Kalici silme icin (kullanici calistirir):
+`python tools\prune-datasets.py --temizle`
+
+### 12.7 Sistem kayit defteri
+
+`app/systems_catalog.json` tek katalog olarak butun HTTP sistemlerini tutar.
+Bir sistem eklemek icin **tek bir JSON blogu** yeterlidir. Motor `url sablonu +
+{q}/{p1..p5} + extract/fields/template + json/text/rss` destekler.
+
+Dogrulama: her tanim canli HTTP ile test edilir; olu taramada 404/403 donenler
+kataloga yazilmaz (ornegin TRT/CNN Turk/DW RSS ucleri 404 veriyordu, bunlar
+cikarildi; calisan TR kaynaklar: NTV, Hurriyet, Milliyet, Sabah, Haberturk,
+BloombergHT, A Haber, Dunya, Vatan, Yeni Safak, BBC Turkce).
+
+### 12.8 Yeni API uclari
+
+| Metot | Yol | Aciklama |
+|---|---|---|
+| GET | `/api/weather?city=&forecast=` | Anlik hava durumu + 16 gunluk tahmin + normaller |
+| GET | `/api/web-search?q=&limit=` | Ucretsiz HTTP web aramasi |
+| GET | `/api/models` | Model listesi + aktif model |
+| POST | `/api/models/activate` | Model degistirir (query veya JSON govde) |
+| GET | `/api/systems` | Sistem kayit defteri (kategori/arama filtresi) |
+| POST | `/api/systems/run` | Sistemi calistirir |
+| POST | `/api/history/edit` | Mesaji duzenler |
+
+### 12.9 Sistem katalogu: 462 canli dogrulanmis sistem
+
+`app/systems_catalog.json` (200.452 bayt) tek katalog olarak butun HTTP
+sistemlerini tutar. Uretici: `tools/build-systems-catalog.py` (115.262 bayt) -
+561 adayi paralel (16 is parcacigi, host basina kisitlama, 429/5xx icin tekrar)
+canli test eder, yalnizca gecenleri JSON'a yazar.
+
+**Dogrulama:** 561 adaydan 456 gecti (101 elendi), duzeltmelerle **462** sistem.
+Elenenler: 39x HTTP 429 (Wikimedia hiz siniri), 24x timeout, 16x HTTP 404,
+7x Dunya Bankasi göstergesi (TÜR icin veri yok), 6x HTTP 400.
+
+| Tur | Adet |
+|---|---|
+| Katalog (HTTP) | **462** |
+| Yerel Python sistemi | 22 |
+| **Toplam** | **484** |
+
+Tip dagilimi: json 303, rss 131, text 28. Kategoriler (19): ekonomi 106,
+bilim 51, bilgi 39, teknoloji 38, hava 29, arac 26, haber 26, zaman 25,
+kod 23, yasam 18, saglik 17, egitim 12, muzik 12, oyun 11, veri 8, spor 7,
+ceviri 5, cografi 5, ulasim 4.
+
+**Katalogda olmayan olu ucler (yanlis yazilmamasi icin):** TRT Haber, CNN Turk,
+DW, France24, Reuters Agency, Yahoo Finance, freeCodeCamp, Sozcu, Milli Gazete,
+NTV, Milliyet, A Haber, Vatan (RSS akislarini kaldirmis - HTML donuyor),
+TCMB, ABD Hazine, AA, Borsa Gazete, CBS, MyNet, NYT moda/yemek/is, Unity,
+Phaser, Godot. Calisan TR kaynaklar: Hurriyet (5 kanal), Sabah (spor/ekonomi/
+dunya/yasam), Haberturk, BloombergHT, Haber3, Yeni Safak, ShiftDelete, Webrazzi,
+Technopat, BBC Turkce.
+
+Bu makineden DNS/SSL engelli: api.binance.com, api.kraken.com,
+api.coinbase.com, worldtimeapi.org, restcountries.com, export.arxiv.org.
+
+### 12.10 Metne gore sistem eslestirmesi (dogrulama)
+
+Metin tabanli arac cagirma iki katmanli:
+
+1. **Otomatik eslestirme (guvenilir):** sunucu mesaji kendisi okur, katalogdaki
+   sistem adlariyla eslestirir, sistemi calistirir ve ciktisini modele baglam
+   olarak verir. Eslestirme kurallari: sehir adi +20 puan, finans kelimesi
+   (usd/eur/altin/bitcoin...) +12, tam ad eslesmesi +5; **sehir belirtilmemisse
+   sehir sistemleri atlanir** (yaniltici sonuc vermemesi icin).
+2. **Modelin `<SYS>` cagrisi:** etiket `ControlParser` ile ayiklanir, sistem
+   calistirilir, cikti modele geri beslenir, model son cevabi uretir; ekran
+   `replace` olayiyle guncellenir.
+
+Dogrulama (canli, modul duzeyinde):
+
+| Mesaj | Eslesen sistem | Canli cikti |
+|---|---|---|
+| "Istanbulda hava durumu" | Istanbul Hava Durumu (wttr) + Istanbul Anlik Hava | 4 C / 3,8 C, nem %72 / %68 |
+| "USD ne kadar" | Doviz Kuru (USD) | 1 USD = 51,021 TL (2026-12-07) |
+| "deprem oldu mu" | Deprem Kayitlari + Deprem Sayisi | Son 24 saatte **10.290** kayit |
+| "altin fiyati" | Altin Fiyati | canli metal kuru |
+| "Bitcoin degeri" | Bitcoin Detay + Bitcoin Fiyati | canli kripto kuru |
+| "hava nasil" (sehirsiz) | (bos - yaniltici secim yapilmaz) | - |
+
+### 12.11 Dogrulama tablosu
+
+| Katman | Yontem | Sonuc |
+|---|---|---|
+| Derleme | `py_compile` (server.py, agents.py, systems.py, ...) | Tamam |
+| Budama | `prune-datasets.py` (onizleme) | 9 dosya / 27,94 GB |
+| Budama | `prune-datasets.py --onay` | 27,94 GB cop kutusuna tasindi (geri alinabilir) |
+| Veri | `data/datasets` olcumu | **734 MB** (43 GB'ten) |
+| Sistem API | `GET /api/systems` | 200 OK, **484 sistem** (462 katalog + 22 yerel), 19+ kategori |
+| Sistem API | `POST /api/systems/run` (doviz-usd-try) | **1 USD = 51,021 TL (2026-12-07)** - canli veri |
+| Sistem API | `POST /api/systems/run` (hesap-makinesi) | `(12+8)*3 = 60` |
+| Sistem testi | `tools/test-systems.py` | **25 gecti, 0 kaldi** (30 canli ornek HTTP ile calisti) |
+| Katalog uretici | `tools/build-systems-catalog.py` | 561 aday -> 462 gecen sistem |
+| Arayuz | Araclar > Sistemler sekmesi | **478 kart** gosterildi, 24 kategori secenegi |
+| Arayuz | Sistemler > arama "doviz" + calistir | 15 sonuc; CHF/TRY = **59,87 TL** (canli) |
+| Mesaj duzenleme | `POST /api/history/edit` | Mesaj 163: "deprem" -> "deprem [DUZENLENDI]" (kalici) |
+| Model | `POST /api/models/activate?model=dengeli` | Q5_K_M 8K baglam ile etkin |
+| Sohbet SSE | `POST /api/chat` "Istanbulda hava durumu" | `weather` (3,7 C, kapali bulutlu) + `system` (2 arac) + `research` (4 sonuc) |
+| Eslestirme | `_sistem_eslestir()` | USD->doviz, deprem->deprem, Istanbul->Istanbul hava, sehirsiz->bos |
+| Arama (TR) | `/api/corpus/search?q=deprem` | 3 sonuc (acil_durum) |
+| Arama (EN) | `?q=earthquake` | 3 sonuc (acil_durum) |
+| Arama (bolum) | `?q=nüfus&section=ekonomi` | 3 sonuc (ekonomi) |
+| Testler | `test-corpus.py` / `test-gemini-dev.py` | 58/58 ve 29/29 |
+| Hava | `weather.guncel('istanbul')` | 2,7 C, kapali bulutlu, nem %78, 16 gun |
+| Web | `websearch.ara('turkiye depremi', 6)` | 6 sonuc (AFAD, NTV, Bogazici) |
+
+---
+
 ## 12. Sonraki Adim
 
 

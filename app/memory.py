@@ -118,6 +118,18 @@ class Memory:
             self.conn.commit()
             return int(cur.lastrowid)
 
+    def update_message(self, message_id: int, content: str) -> bool:
+        """Mesaj metnini duzenler (arayuzde duzenleme ozelligi)."""
+        try:
+            with self.lock:
+                cur = self.conn.execute(
+                    "UPDATE messages SET content=? WHERE id=?",
+                    (str(content or ""), int(message_id)))
+                self.conn.commit()
+                return (cur.rowcount or 0) > 0
+        except Exception:
+            return False
+
     def recent_messages(self, session_id: int = 1, limit: int = 40) -> List[Dict[str, Any]]:
         with self.lock:
             rows = self.conn.execute(

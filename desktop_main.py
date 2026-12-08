@@ -58,9 +58,35 @@ def port_open(port, host=HOST):
 
 
 def pick_model():
+    """Aktif modeli secer: data/model-ayar.json > varsayilan sira.
+
+    modeller: hiz (Qwen 1.5B Q4), dengeli (Gemma 4B Q5), kalite (Gemma 4B Q8),
+    hafif (Qwen 0.5B Q4).
+    """
     models = os.path.join(APP_DIR, "models")
-    for name in ("Qwen2.5-1.5B-Instruct-Q4_K_M.gguf", "gemma-3-4b-it-Q4_K_M.gguf",
-                 "gemma-3-4b-it-Q5_K_M.gguf", "qwen2.5-0.5b-instruct-q4_k_m.gguf"):
+    tercih = ""
+    try:
+        import json as _json
+        with open(os.path.join(APP_DIR, "data", "model-ayar.json"),
+                  "r", encoding="utf-8") as fh:
+            tercih = str((_json.load(fh) or {}).get("aktif") or "")
+    except Exception:
+        tercih = ""
+    eslesme = {
+        "hiz": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+        "dengeli": "gemma-3-4b-it-Q5_K_M.gguf",
+        "kalite": "gemma-3-4b-it-Q8_0.gguf",
+        "hafif": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    }
+    sira = []
+    if tercih and eslesme.get(tercih):
+        sira.append(eslesme[tercih])
+    sira += ["Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+             "gemma-3-4b-it-Q8_0.gguf",
+             "gemma-3-4b-it-Q5_K_M.gguf",
+             "gemma-3-4b-it-Q4_K_M.gguf",
+             "qwen2.5-0.5b-instruct-q4_k_m.gguf"]
+    for name in sira:
         p = os.path.join(models, name)
         if os.path.exists(p):
             return p
@@ -80,7 +106,7 @@ def ensure_llm():
     if not model:
         log("HATA: models klasorunda model yok")
         return None
-    args = [exe, "-m", model, "-t", "4", "-c", "16384",
+    args = [exe, "-m", model, "-t", "4", "-c", "8192",
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
             "--parallel", "1", "--host", HOST, "--port", str(LLM_PORT),
             "--flash-attn", "auto",

@@ -98,7 +98,14 @@ def hedefler(kaynak):
     cikti = []
     if tip == "coklu":
         for d in kaynak.get("dosyalar", []):
-            cikti.append({"url": d["url"], "dosya": d["dosya"]})
+            kayit = {"url": d["url"], "dosya": d["dosya"]}
+            if d.get("range_mb"):
+                kayit["range_mb"] = d["range_mb"]
+            if d.get("acik"):
+                kayit["acik"] = True
+            if d.get("guncelle"):
+                kayit["guncelle"] = True
+            cikti.append(kayit)
     elif tip == "sabit":
         cikti.append({"url": kaynak["url"], "dosya": kaynak["dosya"]})
     elif tip == "api":
@@ -135,16 +142,24 @@ def sha256_hesapla(yol):
     return h.hexdigest()
 
 
-def indir(url, hedef, bekle=5):
-    """Indirir; devam edebilir. Doner: (basarili, hata_mesaji, bayt)."""
+def indir(url, hedef, bekle=5, limit_mb=0):
+    """Indirir; devam edebilir. Doner: (basarili, hata_mesaji, bayt).
+
+    limit_mb verilirse sadece dosyanin basindaki o kadar MB indirilir
+    (devasa dump'lar icin; HTTP Range destekleyen sunucularda).
+    """
     parca = hedef + ".part"
     os.makedirs(os.path.dirname(hedef), exist_ok=True)
     mevcut = os.path.getsize(parca) if os.path.exists(parca) else 0
+    limit_bayt = int(limit_mb * MB) if limit_mb else 0
     son_hata = ""
     for den in range(1, bekle + 1):
         basliklar = {"User-Agent": UA}
         mod = "wb"
-        if mevcut > 0:
+        if limit_bayt:
+            basliklar["Range"] = "bytes=" + str(mevcut) + "-" + str(limit_bayt - 1)
+            mod = "ab" if mevcut > 0 else "wb"
+        elif mevcut > 0:
             basliklar["Range"] = "bytes=" + str(mevcut) + "-"
             mod = "ab"
         _bekle_ve_kisa(url)
@@ -163,6 +178,8 @@ def indir(url, hedef, bekle=5):
                             break
                         fh.write(blok)
                         yazilan += len(blok)
+                        if limit_bayt and yazilan >= limit_bayt:
+                            break
                         if time.time() - son_yazma > 20:
                             son_yazma = time.time()
                             log("    " + os.path.basename(hedef) + " " + str(int(yazilan / MB)) + " MB")
@@ -186,6 +203,30 @@ def indir(url, hedef, bekle=5):
         log("    hata (" + str(den) + "/" + str(bekle) + "): " + son_hata + " - tekrar denenecek")
         time.sleep(min(30, den * 5))
     return False, son_hata, mevcut
+
+
+def zip_ac(yol, klasor):
+    """Zip dosyasini ayni klasore acar; acilan dosya yollarini doner.
+
+    Boylece ikili zip yerine duz metin dosyasi indekslenir.
+    """
+    cikti = []
+    try:
+        import zipfile
+        with zipfile.ZipFile(yol) as zf:
+            for ad in zf.namelist():
+                if ad.endswith("/"):
+                    continue
+                hedef = os.path.join(klasor, os.path.basename(ad))
+                if os.path.exists(hedef) and os.path.getsize(hedef) > 0:
+                    cikti.append(hedef)
+                    continue
+                with zf.open(ad) as src, open(hedef, "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                cikti.append(hedef)
+    except Exception as exc:
+        log("    zip acilamadi (" + os.path.basename(yol) + "): " + str(exc)[:80])
+    return cikti
 
 
 def manifest_yaz(con):
@@ -271,7 +312,9 @@ def fetch(args):
                 hedef = os.path.join(klasor, d["dosya"])
                 kayit = con.execute("SELECT durum, bayt FROM dosyalar WHERE kaynak_id = ? AND dosya = ?",
                                    (k_id, d["dosya"])).fetchone()
-                if kayit and kayit[0] == "tamam" and os.path.exists(hedef):
+                guncel = bool(kaynak.get("guncelle") or d.get("guncelle"))
+                if (kayit and kayit[0] == "tamam" and os.path.exists(hedef)
+                        and not guncel):
                     inen += kayit[1] or 0
                     tamam += 1
                     continue
@@ -285,8 +328,9 @@ def fetch(args):
                                 (k_id, d["dosya"], d["url"], hedef, "atlandi", "boyut limiti", 0))
                     con.commit()
                     continue
-                log("INDIRILIYOR: " + k_id + "/" + d["dosya"] + (" (" + str(int(boyut / MB)) + " MB)" if boyut else ""))
-                basarili, hata, bayt = indir(d["url"], hedef)
+                log("INDIRILIYOR: " + k_id + "/" + d["dosya"] + (" (" + str(int(boyut / MB)) + " MB)" if boyut else "")
+                    + (" [ilk " + str(d.get("range_mb")) + " MB]" if d.get("range_mb") else ""))
+                basarili, hata, bayt = indir(d["url"], hedef, limit_mb=d.get("range_mb") or 0)
                 if basarili:
                     sa = sha256_hesapla(hedef)
                     con.execute("INSERT OR REPLACE INTO dosyalar(kaynak_id,dosya,url,yol,bayt,sha256,durum,hata,indirilme,deneme,boyut)"
@@ -297,6 +341,18 @@ def fetch(args):
                     inen += bayt
                     tamam += 1
                     log("    TAMAM: " + str(int(bayt / MB)) + " MB")
+                    if d.get("acik"):
+                        for acilan in zip_ac(hedef, klasor):
+                            a_bayt = os.path.getsize(acilan)
+                            a_sa = sha256_hesapla(acilan)
+                            con.execute("INSERT OR REPLACE INTO dosyalar(kaynak_id,dosya,url,yol,bayt,sha256,durum,hata,indirilme,deneme,boyut)"
+                                        " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                                        (k_id, os.path.basename(acilan), d["url"], acilan,
+                                         a_bayt, a_sa, "tamam", "",
+                                         time.strftime("%Y-%m-%dT%H:%M:%S"), 1, a_bayt))
+                            log("    ACIK: " + os.path.basename(acilan) + " ("
+                                + str(int(a_bayt / MB)) + " MB)")
+                        con.commit()
                 else:
                     con.execute("INSERT OR REPLACE INTO dosyalar(kaynak_id,dosya,url,yol,durum,hata,deneme)"
                                 " VALUES (?,?,?,?,?,?,?)",

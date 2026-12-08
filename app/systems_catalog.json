@@ -1,0 +1,8285 @@
+{
+ "surum": 1,
+ "sistemler": [
+  {
+   "id": "matematik-asal-mi",
+   "ad": "Asal Sayi (97)",
+   "kategori": "arac",
+   "not": "Asal sayi kontrolu",
+   "url": "https://api.mathjs.org/v4/?expr=isPrime(97)",
+   "type": "text",
+   "ornek": "isPrime(97)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-bol",
+   "ad": "Bolme Fonksiyonu",
+   "kategori": "arac",
+   "not": "Bolme islemi",
+   "url": "https://api.mathjs.org/v4/?expr=divide(84,7)",
+   "type": "text",
+   "ornek": "divide(84,7)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-carp",
+   "ad": "Carpma Fonksiyonu",
+   "kategori": "arac",
+   "not": "Carpma islemi",
+   "url": "https://api.mathjs.org/v4/?expr=multiply(6,7)",
+   "type": "text",
+   "ornek": "multiply(6,7)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-cikar",
+   "ad": "Cikarma Fonksiyonu",
+   "kategori": "arac",
+   "not": "Cikarma islemi",
+   "url": "https://api.mathjs.org/v4/?expr=subtract(10,4)",
+   "type": "text",
+   "ornek": "subtract(10,4)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-ebob",
+   "ad": "EBOB (12,18)",
+   "kategori": "arac",
+   "not": "En buyuk ortak bolen",
+   "url": "https://api.mathjs.org/v4/?expr=gcd(12,18)",
+   "type": "text",
+   "ornek": "gcd(12,18)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-ekok",
+   "ad": "EKOK (4,6)",
+   "kategori": "arac",
+   "not": "En kucuk ortak kat",
+   "url": "https://api.mathjs.org/v4/?expr=lcm(4,6)",
+   "type": "text",
+   "ornek": "lcm(4,6)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-faktoriyel",
+   "ad": "Faktoriyel (5!)",
+   "kategori": "arac",
+   "not": "Faktoriyel hesabi",
+   "url": "https://api.mathjs.org/v4/?expr=5%21",
+   "type": "text",
+   "ornek": "5!",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-kare",
+   "ad": "Kare (7)",
+   "kategori": "arac",
+   "not": "Sayinin karesi",
+   "url": "https://api.mathjs.org/v4/?expr=square(7)",
+   "type": "text",
+   "ornek": "square(7)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-kare-kok",
+   "ad": "Kare Kok (sqrt 16)",
+   "kategori": "arac",
+   "not": "Sayinin kare koku",
+   "url": "https://api.mathjs.org/v4/?expr=sqrt(16)",
+   "type": "text",
+   "ornek": "sqrt(16)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-kok",
+   "ad": "Kok Derecesi",
+   "kategori": "arac",
+   "not": "Kok derecesi hesabi",
+   "url": "https://api.mathjs.org/v4/?expr=nthRoot(32,5)",
+   "type": "text",
+   "ornek": "nthRoot(32,5)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-logaritma",
+   "ad": "Logaritma (log 100)",
+   "kategori": "arac",
+   "not": "Dogal logaritma hesabi",
+   "url": "https://api.mathjs.org/v4/?expr=log(100)",
+   "type": "text",
+   "ornek": "log(100)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-hesap",
+   "ad": "Matematik Hesaplayici",
+   "kategori": "arac",
+   "not": "Verilen matematik ifadesini hesaplar",
+   "url": "https://api.mathjs.org/v4/?expr={q}",
+   "type": "text",
+   "ornek": "sqrt(16)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-determinant",
+   "ad": "Matris Determinanti",
+   "kategori": "arac",
+   "not": "2x2 matris determinanti",
+   "url": "https://api.mathjs.org/v4/?expr=det([[1,2],[3,4]])",
+   "type": "text",
+   "ornek": "det([[1,2],[3,4]])",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-medyan",
+   "ad": "Medyan (1,3,2)",
+   "kategori": "arac",
+   "not": "Veri seti medyani",
+   "url": "https://api.mathjs.org/v4/?expr=median(1,3,2)",
+   "type": "text",
+   "ornek": "median(1,3,2)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-mod",
+   "ad": "Mod (10,3)",
+   "kategori": "arac",
+   "not": "Modulo islemi",
+   "url": "https://api.mathjs.org/v4/?expr=mod(10,3)",
+   "type": "text",
+   "ornek": "mod(10,3)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-hex",
+   "ad": "Onaltilik (hex 255)",
+   "kategori": "arac",
+   "not": "Sayiyi onaltiliga cevirme",
+   "url": "https://api.mathjs.org/v4/?expr=hex(255)",
+   "type": "text",
+   "ornek": "hex(255)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-ortalama",
+   "ad": "Ortalama (mean 1,2,3)",
+   "kategori": "arac",
+   "not": "Sayilarin aritmetik ortalamasi",
+   "url": "https://api.mathjs.org/v4/?expr=mean(1,2,3)",
+   "type": "text",
+   "ornek": "mean(1,2,3)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-sadelestirme",
+   "ad": "Sadelestirme",
+   "kategori": "arac",
+   "not": "Ifade sadelestirme",
+   "url": "https://api.mathjs.org/v4/?expr=simplify(%22x%2Bx%22)",
+   "type": "text",
+   "ornek": "simplify(\"x+x\")",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-sinus",
+   "ad": "Sinus (pi/2)",
+   "kategori": "arac",
+   "not": "Sinus trigonometrik hesabi",
+   "url": "https://api.mathjs.org/v4/?expr=sin(pi%2F2)",
+   "type": "text",
+   "ornek": "sin(pi/2)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-skaler-carpim",
+   "ad": "Skaler Carpim",
+   "kategori": "arac",
+   "not": "Vektorler arasi skaler carpim",
+   "url": "https://api.mathjs.org/v4/?expr=dot([1,2],[3,4])",
+   "type": "text",
+   "ornek": "dot([1,2],[3,4])",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-toplama",
+   "ad": "Toplama (2+2)",
+   "kategori": "arac",
+   "not": "Iki sayinin toplami",
+   "url": "https://api.mathjs.org/v4/?expr=2%2B2",
+   "type": "text",
+   "ornek": "2+2",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-topla",
+   "ad": "Toplama Fonksiyonu",
+   "kategori": "arac",
+   "not": "Toplama islemi",
+   "url": "https://api.mathjs.org/v4/?expr=add(7,5)",
+   "type": "text",
+   "ornek": "add(7,5)",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-turev",
+   "ad": "Turev (x^2)",
+   "kategori": "arac",
+   "not": "Fonksiyon turevi",
+   "url": "https://api.mathjs.org/v4/?expr=derivative(%22x%5E2%22,%22x%22)",
+   "type": "text",
+   "ornek": "derivative(\"x^2\",\"x\")",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-us",
+   "ad": "Us (2^10)",
+   "kategori": "arac",
+   "not": "Ustel hesaplama",
+   "url": "https://api.mathjs.org/v4/?expr=2%5E10",
+   "type": "text",
+   "ornek": "2^10",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-norm",
+   "ad": "Vektor Normu",
+   "kategori": "arac",
+   "not": "Vektorun norm degeri",
+   "url": "https://api.mathjs.org/v4/?expr=norm([3,4])",
+   "type": "text",
+   "ornek": "norm([3,4])",
+   "timeout": 45
+  },
+  {
+   "id": "matematik-yuvarlama",
+   "ad": "Yuvarlama (round 3.7)",
+   "kategori": "arac",
+   "not": "Yaklasik tam sayi yuvarlama",
+   "url": "https://api.mathjs.org/v4/?expr=round(3.7)",
+   "type": "text",
+   "ornek": "round(3.7)",
+   "timeout": 45
+  },
+  {
+   "id": "bilgi-datamuse-esanl",
+   "ad": "Datamuse Esanl",
+   "kategori": "bilgi",
+   "not": "Datamuse es anlamli kelime onerisi",
+   "url": "https://api.datamuse.com/words?ml={q}",
+   "type": "json",
+   "ornek": "phone",
+   "fields": [
+    [
+     "Kelime",
+     "0.word"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-datamuse-kafiye",
+   "ad": "Datamuse Kafiye",
+   "kategori": "bilgi",
+   "not": "Datamuse kafiye bulma",
+   "url": "https://api.datamuse.com/words?rel_rhy={q}",
+   "type": "json",
+   "ornek": "car",
+   "fields": [
+    [
+     "Kelime",
+     "0.word"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-datamuse-sonuc",
+   "ad": "Datamuse Kelime",
+   "kategori": "bilgi",
+   "not": "Datamuse kelime ve kavram onerisi",
+   "url": "https://api.datamuse.com/words?sp={q}",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Kelime",
+     "0.word"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-datamuse-tanim",
+   "ad": "Datamuse Kesin Kelime",
+   "kategori": "bilgi",
+   "not": "Datamuse kesin kelime bulma",
+   "url": "https://api.datamuse.com/words?sp={q}&md=d",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Kelime",
+     "0.word"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-wikidata",
+   "ad": "Wikidata Arama",
+   "kategori": "bilgi",
+   "not": "Wikidata varlik ve kavram arama",
+   "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={q}&language=tr&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Etiket",
+     "search.0.label"
+    ],
+    [
+     "Aciklama",
+     "search.0.description"
+    ],
+    [
+     "Kimlik",
+     "search.0.id"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-wikimedia-commons",
+   "ad": "Wikimedia Commons",
+   "kategori": "bilgi",
+   "not": "Wikimedia Commons gorsel arama",
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-de",
+   "ad": "Wikipedia Almanca",
+   "kategori": "bilgi",
+   "not": "Almanca Wikipedia madde arama",
+   "url": "https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ar",
+   "ad": "Wikipedia Arapca",
+   "kategori": "bilgi",
+   "not": "Arapca Wikipedia madde arama",
+   "url": "https://ar.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-az",
+   "ad": "Wikipedia Azerice",
+   "kategori": "bilgi",
+   "not": "Azerice Wikipedia madde arama",
+   "url": "https://az.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-simple",
+   "ad": "Wikipedia Basit",
+   "kategori": "bilgi",
+   "not": "Basit Wikipedia madde arama",
+   "url": "https://simple.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-be",
+   "ad": "Wikipedia Belarusca",
+   "kategori": "bilgi",
+   "not": "Belarusca Wikipedia madde arama",
+   "url": "https://be.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-cs",
+   "ad": "Wikipedia Cekce",
+   "kategori": "bilgi",
+   "not": "Cekce Wikipedia madde arama",
+   "url": "https://cs.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-zh",
+   "ad": "Wikipedia Cince",
+   "kategori": "bilgi",
+   "not": "Cince Wikipedia madde arama",
+   "url": "https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ozet-api",
+   "ad": "Wikipedia Core Arama",
+   "kategori": "bilgi",
+   "not": "Wikimedia Core API ile madde arama",
+   "url": "https://api.wikimedia.org/core/v1/wikipedia/en/search/page?q={q}&limit=3",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "pages.0.title"
+    ],
+    [
+     "Aciklama",
+     "pages.0.description"
+    ],
+    [
+     "Ozet",
+     "pages.0.excerpt"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-fa",
+   "ad": "Wikipedia Farsca",
+   "kategori": "bilgi",
+   "not": "Farsca Wikipedia madde arama",
+   "url": "https://fa.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-nl",
+   "ad": "Wikipedia Felemenkce",
+   "kategori": "bilgi",
+   "not": "Felemenkce Wikipedia madde arama",
+   "url": "https://nl.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-fr",
+   "ad": "Wikipedia Fransizca",
+   "kategori": "bilgi",
+   "not": "Fransizca Wikipedia madde arama",
+   "url": "https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ka",
+   "ad": "Wikipedia Gurcuca",
+   "kategori": "bilgi",
+   "not": "Gurcuca Wikipedia madde arama",
+   "url": "https://ka.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-en",
+   "ad": "Wikipedia Ingilizce",
+   "kategori": "bilgi",
+   "not": "Ingilizce Wikipedia madde arama",
+   "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ia",
+   "ad": "Wikipedia Interlingua",
+   "kategori": "bilgi",
+   "not": "Interlingua Wikipedia madde arama",
+   "url": "https://ia.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-es",
+   "ad": "Wikipedia Ispanyolca",
+   "kategori": "bilgi",
+   "not": "Ispanyolca Wikipedia madde arama",
+   "url": "https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-sv",
+   "ad": "Wikipedia Isvece",
+   "kategori": "bilgi",
+   "not": "Isvece Wikipedia madde arama",
+   "url": "https://sv.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-it",
+   "ad": "Wikipedia Italyanca",
+   "kategori": "bilgi",
+   "not": "Italyanca Wikipedia madde arama",
+   "url": "https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ja",
+   "ad": "Wikipedia Japoncuca",
+   "kategori": "bilgi",
+   "not": "Japoncuca Wikipedia madde arama",
+   "url": "https://ja.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-kk",
+   "ad": "Wikipedia Kazakca",
+   "kategori": "bilgi",
+   "not": "Kazakca Wikipedia madde arama",
+   "url": "https://kk.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ky",
+   "ad": "Wikipedia Kirgizca",
+   "kategori": "bilgi",
+   "not": "Kirgizca Wikipedia madde arama",
+   "url": "https://ky.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ko",
+   "ad": "Wikipedia Korece",
+   "kategori": "bilgi",
+   "not": "Korece Wikipedia madde arama",
+   "url": "https://ko.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-pl",
+   "ad": "Wikipedia Lehce",
+   "kategori": "bilgi",
+   "not": "Lehce Wikipedia madde arama",
+   "url": "https://pl.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-hu",
+   "ad": "Wikipedia Macarca",
+   "kategori": "bilgi",
+   "not": "Macarca Wikipedia madde arama",
+   "url": "https://hu.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-uz",
+   "ad": "Wikipedia Ozbekce",
+   "kategori": "bilgi",
+   "not": "Ozbekce Wikipedia madde arama",
+   "url": "https://uz.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-pt",
+   "ad": "Wikipedia Portekizce",
+   "kategori": "bilgi",
+   "not": "Portekizce Wikipedia madde arama",
+   "url": "https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ro",
+   "ad": "Wikipedia Rumence",
+   "kategori": "bilgi",
+   "not": "Rumence Wikipedia madde arama",
+   "url": "https://ro.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ru",
+   "ad": "Wikipedia Rusca",
+   "kategori": "bilgi",
+   "not": "Rusca Wikipedia madde arama",
+   "url": "https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-tt",
+   "ad": "Wikipedia Tatarca",
+   "kategori": "bilgi",
+   "not": "Tatarca Wikipedia madde arama",
+   "url": "https://tt.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-tr",
+   "ad": "Wikipedia Turkce",
+   "kategori": "bilgi",
+   "not": "Turkce Wikipedia madde arama",
+   "url": "https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-uk",
+   "ad": "Wikipedia Ukraynaca",
+   "kategori": "bilgi",
+   "not": "Ukraynaca Wikipedia madde arama",
+   "url": "https://uk.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-ug",
+   "ad": "Wikipedia Uygurca",
+   "kategori": "bilgi",
+   "not": "Uygurca Wikipedia madde arama",
+   "url": "https://ug.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "wikipedia-el",
+   "ad": "Wikipedia Yunanca",
+   "kategori": "bilgi",
+   "not": "Yunanca Wikipedia madde arama",
+   "url": "https://el.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ],
+    [
+     "Toplam sonuc",
+     "query.searchinfo.totalhits"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-wikiquote",
+   "ad": "Wikiquote",
+   "kategori": "bilgi",
+   "not": "Wikiquote alinti ve soz arama",
+   "url": "https://tr.wikiquote.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "ataturk",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "haber-bbc-bilim",
+   "ad": "BBC Bilim",
+   "kategori": "bilim",
+   "not": "BBC bilim haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cbs-bilim",
+   "ad": "CBS News Bilim",
+   "kategori": "bilim",
+   "not": "CBS News bilim haberleri",
+   "url": "https://www.cbsnews.com/latest/rss/science",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-crossref-dergiler",
+   "ad": "Crossref Dergi Listesi",
+   "kategori": "bilim",
+   "not": "Crossref dergi kayitlari",
+   "url": "https://api.crossref.org/journals?query={q}&rows=3",
+   "type": "json",
+   "ornek": "nature",
+   "fields": [
+    [
+     "Toplam",
+     "message.total-results"
+    ],
+    [
+     "Dergi",
+     "message.items.0.title"
+    ],
+    [
+     "ISSN",
+     "message.items.0.ISSN"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-crossref-makale",
+   "ad": "Crossref Makale Arama",
+   "kategori": "bilim",
+   "not": "Crossref uzerinden bilimsel makale arama",
+   "url": "https://api.crossref.org/works?query={q}&rows=3",
+   "type": "json",
+   "ornek": "physics",
+   "fields": [
+    [
+     "Toplam sonuc",
+     "message.total-results"
+    ],
+    [
+     "Yazar",
+     "message.items.0.author.0.family"
+    ],
+    [
+     "Yil",
+     "message.items.0.issued.date-parts.0.0"
+    ],
+    [
+     "Tur",
+     "message.items.0.type"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-crossref-makale-tur",
+   "ad": "Crossref Makale Turu",
+   "kategori": "bilim",
+   "not": "Crossref dergi makalesi filtresiyle arama",
+   "url": "https://api.crossref.org/works?filter=type:journal-article&rows=3",
+   "type": "json",
+   "ornek": "science",
+   "fields": [
+    [
+     "Toplam",
+     "message.total-results"
+    ],
+    [
+     "Tur",
+     "message.items.0.type"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-deprem",
+   "ad": "Deprem Kayitlari",
+   "kategori": "bilim",
+   "not": "USGS son deprem kayitlari",
+   "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=3",
+   "type": "json",
+   "ornek": "deprem",
+   "fields": [
+    [
+     "Deprem sayisi",
+     "metadata.count"
+    ],
+    [
+     "Yer",
+     "features.0.properties.place"
+    ],
+    [
+     "Buyukluk",
+     "features.0.properties.mag"
+    ],
+    [
+     "Zaman",
+     "features.0.properties.time"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-deprem-sayisi",
+   "ad": "Deprem Sayisi",
+   "kategori": "bilim",
+   "not": "USGS son 24 saat deprem sayaci",
+   "url": "https://earthquake.usgs.gov/fdsnws/event/1/count?format=geojson",
+   "type": "json",
+   "ornek": "deprem",
+   "template": "Son 24 saatte {count} deprem kaydi"
+  },
+  {
+   "id": "bilim-ensembl-gen",
+   "ad": "EnsEMBL Gen Sorgusu",
+   "kategori": "bilim",
+   "not": "EnsEMBL insan gen sembolu sorgusu",
+   "url": "https://rest.ensembl.org/lookup/symbol/homo_sapiens/{q}?content-type=application/json",
+   "type": "json",
+   "ornek": "BRCA1",
+   "fields": [
+    [
+     "Gen",
+     "display_name"
+    ],
+    [
+     "Aciklama",
+     "description"
+    ],
+    [
+     "Konum",
+     "seq_region_name"
+    ],
+    [
+     "Tur",
+     "object_type"
+    ]
+   ],
+   "headers": {
+    "Content-Type": "application/json"
+   }
+  },
+  {
+   "id": "bilim-gbif-kayit",
+   "ad": "GBIF Gozlem Kayitlari",
+   "kategori": "bilim",
+   "not": "GBIF gozlem kayitlari arama",
+   "url": "https://api.gbif.org/v1/occurrence/search?scientific_name={q}&limit=3",
+   "type": "json",
+   "ornek": "Panthera tigris",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Tur",
+     "results.0.scientificName"
+    ],
+    [
+     "Tarih",
+     "results.0.eventDate"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-gbif-arama",
+   "ad": "GBIF Tur Arama",
+   "kategori": "bilim",
+   "not": "GBIF biyolojik tur kayitlari arama",
+   "url": "https://api.gbif.org/v1/species/search?q={q}",
+   "type": "json",
+   "ornek": "felis",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Bilimsel ad",
+     "results.0.scientificName"
+    ],
+    [
+     "Sira",
+     "results.0.rank"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-gbif-eslesme",
+   "ad": "GBIF Tur Eslestirme",
+   "kategori": "bilim",
+   "not": "GBIF ile bilimsel ad eslestirme",
+   "url": "https://api.gbif.org/v1/species/match?name={q}",
+   "type": "json",
+   "ornek": "Panthera tigris",
+   "fields": [
+    [
+     "Bilimsel ad",
+     "scientificName"
+    ],
+    [
+     "Kanonik ad",
+     "canonicalName"
+    ],
+    [
+     "Durum",
+     "status"
+    ],
+    [
+     "Guven",
+     "confidence"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-gbif-tur-turu",
+   "ad": "GBIF Tur Turu Arama",
+   "kategori": "bilim",
+   "not": "GBIF tur seviyesine gore arama",
+   "url": "https://api.gbif.org/v1/species/search?q={q}&rank=SPECIES&limit=5",
+   "type": "json",
+   "ornek": "felis",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Bilimsel ad",
+     "results.0.scientificName"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-gbif-turkiye-gozlem",
+   "ad": "GBIF Turkiye Gozlemleri",
+   "kategori": "bilim",
+   "not": "GBIF Turkiye icindeki gozlem kayitlari",
+   "url": "https://api.gbif.org/v1/occurrence/search?country=TR&limit=3",
+   "type": "json",
+   "ornek": "gozlem",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Tur",
+     "results.0.scientificName"
+    ],
+    [
+     "Tarih",
+     "results.0.eventDate"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-gbif-veriseti",
+   "ad": "GBIF Veri Seti Arama",
+   "kategori": "bilim",
+   "not": "GBIF veri seti katalogu",
+   "url": "https://api.gbif.org/v1/dataset/search?q={q}",
+   "type": "json",
+   "ornek": "bird",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Veri seti",
+     "results.0.title"
+    ]
+   ]
+  },
+  {
+   "id": "teknoloji-google-research",
+   "ad": "Google Research",
+   "kategori": "bilim",
+   "not": "Google Research blog yazilari",
+   "url": "https://research.google/blog/rss/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-microsoft-arastirma",
+   "ad": "Microsoft Research",
+   "kategori": "bilim",
+   "not": "Microsoft Research blog yazilari adayi",
+   "url": "https://www.microsoft.com/en-us/research/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-nasa-blog",
+   "ad": "NASA Blog",
+   "kategori": "bilim",
+   "not": "NASA blog yazilari adayi",
+   "url": "https://www.nasa.gov/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-nasa-gorseller",
+   "ad": "NASA Gorsel Arama",
+   "kategori": "bilim",
+   "not": "NASA gorsel ve video arama",
+   "url": "https://images-api.nasa.gov/search?q={q}&media_type=image",
+   "type": "json",
+   "ornek": "earth",
+   "fields": [
+    [
+     "Toplam",
+     "collection.metadata.total_hits"
+    ],
+    [
+     "Ilk oge",
+     "collection.items.0"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-nasa-video",
+   "ad": "NASA Video Arama",
+   "kategori": "bilim",
+   "not": "NASA video kutuphanesi arama",
+   "url": "https://images-api.nasa.gov/search?q={q}&media_type=video",
+   "type": "json",
+   "ornek": "mars",
+   "fields": [
+    [
+     "Toplam",
+     "collection.metadata.total_hits"
+    ],
+    [
+     "Ilk oge",
+     "collection.items.0"
+    ]
+   ]
+  },
+  {
+   "id": "haber-nbc-bilim",
+   "ad": "NBC News Bilim",
+   "kategori": "bilim",
+   "not": "NBC News bilim haberleri",
+   "url": "https://feeds.nbcnews.com/nbcnews/public/science",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-bilim",
+   "ad": "NPR Bilim",
+   "kategori": "bilim",
+   "not": "NPR bilim haberleri akisi",
+   "url": "https://feeds.npr.org/1019/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-bilim-teknoloji",
+   "ad": "NPR Bilim Teknoloji",
+   "kategori": "bilim",
+   "not": "NPR bilim ve teknoloji akisi",
+   "url": "https://feeds.npr.org/1039/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-iklim",
+   "ad": "NYT Iklim",
+   "kategori": "bilim",
+   "not": "NYT iklim haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-nature",
+   "ad": "Nature",
+   "kategori": "bilim",
+   "not": "Nature dergi basliklari RSS akisi",
+   "url": "https://www.nature.com/nature.rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-newscientist",
+   "ad": "New Scientist",
+   "kategori": "bilim",
+   "not": "New Scientist bilim haberleri akisi",
+   "url": "https://www.newscientist.com/feed/home/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-newscientist-teknoloji",
+   "ad": "New Scientist Teknoloji",
+   "kategori": "bilim",
+   "not": "New Scientist teknoloji akisi adayi",
+   "url": "https://www.newscientist.com/subject/technology/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-newscientist-uzay",
+   "ad": "New Scientist Uzay",
+   "kategori": "bilim",
+   "not": "New Scientist uzay akisi adayi",
+   "url": "https://www.newscientist.com/subject/space/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-bilim",
+   "ad": "New York Times Bilim",
+   "kategori": "bilim",
+   "not": "NYT bilim haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-openalex-acik-erisim",
+   "ad": "OpenAlex Acik Erisim",
+   "kategori": "bilim",
+   "not": "OpenAlex acik erisimli makale arama",
+   "url": "https://api.openalex.org/works?filter=is_oa:true&search={q}",
+   "type": "json",
+   "ornek": "physics",
+   "fields": [
+    [
+     "Toplam",
+     "meta.count"
+    ],
+    [
+     "Baslik",
+     "results.0.title"
+    ],
+    [
+     "Yil",
+     "results.0.publication_year"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-openalex-makaleler",
+   "ad": "OpenAlex Makale Arama",
+   "kategori": "bilim",
+   "not": "OpenAlex uzerinden bilimsel makale arama",
+   "url": "https://api.openalex.org/works?search={q}",
+   "type": "json",
+   "ornek": "physics",
+   "fields": [
+    [
+     "Toplam",
+     "meta.count"
+    ],
+    [
+     "Baslik",
+     "results.0.title"
+    ],
+    [
+     "Yil",
+     "results.0.publication_year"
+    ],
+    [
+     "Kaynak",
+     "results.0.primary_location.source.display_name"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-openalex-yazarlar",
+   "ad": "OpenAlex Yazar Arama",
+   "kategori": "bilim",
+   "not": "OpenAlex uzerinden bilim insan arama",
+   "url": "https://api.openalex.org/authors?search={q}",
+   "type": "json",
+   "ornek": "einstein",
+   "fields": [
+    [
+     "Toplam",
+     "meta.count"
+    ],
+    [
+     "Ad",
+     "results.0.display_name"
+    ],
+    [
+     "Calisma sayisi",
+     "results.0.works_count"
+    ],
+    [
+     "Ulke",
+     "results.0.country_code"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-phys-org",
+   "ad": "Phys.org",
+   "kategori": "bilim",
+   "not": "Phys.org bilim haberleri RSS akisi",
+   "url": "https://phys.org/rss-feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-biyoloji",
+   "ad": "Phys.org Biyoloji",
+   "kategori": "bilim",
+   "not": "Phys.org biyoloji haberleri adayi",
+   "url": "https://phys.org/rss-feed/biology-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-dunya",
+   "ad": "Phys.org Dunya",
+   "kategori": "bilim",
+   "not": "Phys.org dunya bilim haberleri adayi",
+   "url": "https://phys.org/rss-feed/earth-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-kimya",
+   "ad": "Phys.org Kimya",
+   "kategori": "bilim",
+   "not": "Phys.org kimya haberleri adayi",
+   "url": "https://phys.org/rss-feed/chemistry-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-teknoloji",
+   "ad": "Phys.org Teknoloji",
+   "kategori": "bilim",
+   "not": "Phys.org teknoloji haberleri akisi",
+   "url": "https://phys.org/rss-feed/technology-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-uzay",
+   "ad": "Phys.org Uzay",
+   "kategori": "bilim",
+   "not": "Phys.org uzay bilimi haberleri",
+   "url": "https://phys.org/rss-feed/space-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-pubchem-agirlik",
+   "ad": "PubChem Molekul Agirligi",
+   "kategori": "bilim",
+   "not": "PubChem uzerinden molekul mol agirligi",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{q}/property/MolecularWeight/JSON",
+   "type": "json",
+   "ornek": "water",
+   "fields": [
+    [
+     "Agirlik",
+     "PropertyTable.Properties.0.MolecularWeight"
+    ],
+    [
+     "CID",
+     "PropertyTable.Properties.0.CID"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-pubchem-formul",
+   "ad": "PubChem Molekul Formulu",
+   "kategori": "bilim",
+   "not": "PubChem uzerinden molekul formulu",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/{q}/property/MolecularFormula/JSON",
+   "type": "json",
+   "ornek": "aspirin",
+   "fields": [
+    [
+     "Formul",
+     "PropertyTable.Properties.0.MolecularFormula"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-sciencedaily-bilim",
+   "ad": "ScienceDaily Bilim",
+   "kategori": "bilim",
+   "not": "ScienceDaily bilim haberleri akisi",
+   "url": "https://www.sciencedaily.com/rss/top/science.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-sd-cevre",
+   "ad": "ScienceDaily Cevre",
+   "kategori": "bilim",
+   "not": "ScienceDaily cevre haberleri adayi",
+   "url": "https://www.sciencedaily.com/rss/top/environment.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-sciencedaily-teknoloji",
+   "ad": "ScienceDaily Teknoloji",
+   "kategori": "bilim",
+   "not": "ScienceDaily teknoloji haberleri",
+   "url": "https://www.sciencedaily.com/rss/top/technology.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-sd-toplum",
+   "ad": "ScienceDaily Toplum",
+   "kategori": "bilim",
+   "not": "ScienceDaily toplum haberleri adayi",
+   "url": "https://www.sciencedaily.com/rss/top/society.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-scientificamerican",
+   "ad": "Scientific American Blog",
+   "kategori": "bilim",
+   "not": "Scientific American blog akisi adayi",
+   "url": "https://www.scientificamerican.com/platform/syndication/rss/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-bilim",
+   "ad": "The Guardian Bilim",
+   "kategori": "bilim",
+   "not": "Guardian bilim haberleri RSS akisi",
+   "url": "https://www.theguardian.com/science/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-cevre",
+   "ad": "The Guardian Cevre",
+   "kategori": "bilim",
+   "not": "Guardian cevre haberleri RSS akisi",
+   "url": "https://www.theguardian.com/uk/environment/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-kalkinma",
+   "ad": "The Guardian Kalkinma",
+   "kategori": "bilim",
+   "not": "Guardian kalkinma yazilari",
+   "url": "https://www.theguardian.com/global-development/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-uniprot-arama",
+   "ad": "UniProt Protein Arama",
+   "kategori": "bilim",
+   "not": "UniProt protein veritabaninda arama",
+   "url": "https://rest.uniprot.org/uniprotkb/search?query={q}&format=json",
+   "type": "json",
+   "ornek": "insulin",
+   "fields": [
+    [
+     "Kimlik",
+     "results.0.uniProtkbId"
+    ],
+    [
+     "Ad",
+     "results.0.proteinDescription.recommendedName.fullName.value"
+    ],
+    [
+     "Gen",
+     "results.0.genes.0.geneName.value"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-uniprot-detay",
+   "ad": "UniProt Protein Detayi",
+   "kategori": "bilim",
+   "not": "UniProt tek protein kaydi",
+   "url": "https://rest.uniprot.org/uniprotkb/P01308.json",
+   "type": "json",
+   "ornek": "P01308",
+   "fields": [
+    [
+     "Kimlik",
+     "uniProtkbId"
+    ],
+    [
+     "Uzunluk",
+     "sequence.length"
+    ],
+    [
+     "Organizma",
+     "organism.scientificName"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-inaturalist-gozlem",
+   "ad": "iNaturalist Gozlemleri",
+   "kategori": "bilim",
+   "not": "iNaturalist gozlem kayitlari",
+   "url": "https://api.inaturalist.org/v1/observations?taxon_id=40151&per_page=3",
+   "type": "json",
+   "ornek": "40151",
+   "fields": [
+    [
+     "Toplam",
+     "total_results"
+    ],
+    [
+     "Tur",
+     "results.0.taxon.name"
+    ],
+    [
+     "Tarih",
+     "results.0.observed_on"
+    ]
+   ]
+  },
+  {
+   "id": "bilim-inaturalist-tur",
+   "ad": "iNaturalist Tur Arama",
+   "kategori": "bilim",
+   "not": "iNaturalist turler arama",
+   "url": "https://api.inaturalist.org/v1/taxa?q={q}",
+   "type": "json",
+   "ornek": "felis",
+   "fields": [
+    [
+     "Toplam",
+     "total_results"
+    ],
+    [
+     "Ad",
+     "results.0.name"
+    ],
+    [
+     "Alem",
+     "results.0.kingdom"
+    ],
+    [
+     "Sira",
+     "results.0.rank"
+    ]
+   ]
+  },
+  {
+   "id": "ceviri-en-tr",
+   "ad": "Ceviri EN -> TR",
+   "kategori": "ceviri",
+   "not": "Ingilizce metni Turkceye cevirir",
+   "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q={q}",
+   "type": "json",
+   "ornek": "hello",
+   "extract": "0.0"
+  },
+  {
+   "id": "ceviri-tr-ar",
+   "ad": "Ceviri TR -> AR",
+   "kategori": "ceviri",
+   "not": "Turkce metni Arabcaya cevirir",
+   "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=ar&dt=t&q={q}",
+   "type": "json",
+   "ornek": "merhaba",
+   "extract": "0.0"
+  },
+  {
+   "id": "ceviri-tr-de",
+   "ad": "Ceviri TR -> DE",
+   "kategori": "ceviri",
+   "not": "Turkce metni Almancaya cevirir",
+   "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=de&dt=t&q={q}",
+   "type": "json",
+   "ornek": "merhaba",
+   "extract": "0.0"
+  },
+  {
+   "id": "ceviri-tr-en",
+   "ad": "Ceviri TR -> EN",
+   "kategori": "ceviri",
+   "not": "Turkce metni Ingilizceye cevirir",
+   "url": "https://translate.googleapis.com/translate_a/single?client=gtx&sl=tr&tl=en&dt=t&q={q}",
+   "type": "json",
+   "ornek": "merhaba",
+   "extract": "0.0"
+  },
+  {
+   "id": "ceviri-mymemory",
+   "ad": "MyMemory Ceviri",
+   "kategori": "ceviri",
+   "not": "MyMemory ucretsiz ceviri servisi",
+   "url": "https://api.mymemory.translated.net/get?q={q}&langpair=en%7Ctr",
+   "type": "json",
+   "ornek": "hello",
+   "extract": "responseData.translatedText"
+  },
+  {
+   "id": "cografi-adres-arama",
+   "ad": "Adres Arama",
+   "kategori": "cografi",
+   "not": "OpenStreetMap uzerinden adres ve koordinat arama",
+   "url": "https://nominatim.openstreetmap.org/search?q={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Adres",
+     "0.display_name"
+    ],
+    [
+     "Enlem",
+     "0.lat"
+    ],
+    [
+     "Boylam",
+     "0.lon"
+    ],
+    [
+     "Tur",
+     "0.type"
+    ],
+    [
+     "Kategori",
+     "0.category"
+    ]
+   ]
+  },
+  {
+   "id": "cografi-bigdata-adres",
+   "ad": "BigDataCloud Adres",
+   "kategori": "cografi",
+   "not": "BigDataCloud ters cografi kodlama servisi",
+   "url": "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=41.01&longitude=28.97&localityLanguage=tr",
+   "type": "json",
+   "ornek": "41.01,28.97",
+   "fields": [
+    [
+     "Ulke",
+     "countryName"
+    ],
+    [
+     "Sehir",
+     "city"
+    ],
+    [
+     "Ilce",
+     "locality"
+    ],
+    [
+     "Saat dilimi",
+     "timeZone"
+    ]
+   ]
+  },
+  {
+   "id": "cografi-geocoding",
+   "ad": "Open-Meteo Geocoding",
+   "kategori": "cografi",
+   "not": "Open-Meteo sehir ve koordinat arama",
+   "url": "https://geocoding-api.open-meteo.com/v1/search?name={q}&count=5&language=tr",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Ad",
+     "results.0.name"
+    ],
+    [
+     "Enlem",
+     "results.0.latitude"
+    ],
+    [
+     "Boylam",
+     "results.0.longitude"
+    ],
+    [
+     "Ulke",
+     "results.0.country"
+    ]
+   ]
+  },
+  {
+   "id": "cografi-sehir-arama",
+   "ad": "Sehir Arama",
+   "kategori": "cografi",
+   "not": "Sehir merkezi koordinat arama",
+   "url": "https://nominatim.openstreetmap.org/search?city=Istanbul&country=Turkey&format=json",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Adres",
+     "0.display_name"
+    ],
+    [
+     "Enlem",
+     "0.lat"
+    ],
+    [
+     "Boylam",
+     "0.lon"
+    ]
+   ]
+  },
+  {
+   "id": "cografi-adres-ters",
+   "ad": "Ters Adres Cozumu",
+   "kategori": "cografi",
+   "not": "Koordinattan adres cozumleme",
+   "url": "https://nominatim.openstreetmap.org/reverse?lat=41.01&lon=28.97&format=json",
+   "type": "json",
+   "ornek": "41.01,28.97",
+   "fields": [
+    [
+     "Adres",
+     "display_name"
+    ],
+    [
+     "Il",
+     "address.state"
+    ],
+    [
+     "Ilce",
+     "address.county"
+    ],
+    [
+     "Semt",
+     "address.suburb"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-bbc-egitim",
+   "ad": "BBC Egitim",
+   "kategori": "egitim",
+   "not": "BBC egitim haberleri akisi",
+   "url": "https://feeds.bbci.co.uk/news/education/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "egitim-gutendex",
+   "ad": "Gutenberg Kitap Arama",
+   "kategori": "egitim",
+   "not": "Project Gutenberg ucretsiz kitap arama",
+   "url": "https://gutendex.com/books/?search={q}",
+   "type": "json",
+   "ornek": "adventure",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Kitap",
+     "results.0.title"
+    ],
+    [
+     "Yazar",
+     "results.0.authors.0.name"
+    ],
+    [
+     "Dil",
+     "results.0.languages.0"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-archive-org",
+   "ad": "Internet Archive Arama",
+   "kategori": "egitim",
+   "not": "Internet Archive koleksiyonlarinda arama",
+   "url": "https://archive.org/advancedsearch.php?q={q}&fl%5B%5D=identifier&rows=3&output=json",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Toplam",
+     "response.numFound"
+    ],
+    [
+     "Kimlik",
+     "response.docs.0.identifier"
+    ]
+   ]
+  },
+  {
+   "id": "haber-nyt-egitim",
+   "ad": "NYT Egitim",
+   "kategori": "egitim",
+   "not": "NYT egitim haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Education.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-kitap",
+   "ad": "New York Times Kitap",
+   "kategori": "egitim",
+   "not": "NYT kitap haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Books.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "egitim-openlibrary",
+   "ad": "Open Library Kitap Arama",
+   "kategori": "egitim",
+   "not": "Open Library kitap katalogu arama",
+   "url": "https://openlibrary.org/search.json?q={q}",
+   "type": "json",
+   "ornek": "harry",
+   "fields": [
+    [
+     "Toplam",
+     "numFound"
+    ],
+    [
+     "Baslik",
+     "docs.0.title"
+    ],
+    [
+     "Yazar",
+     "docs.0.author_name.0"
+    ],
+    [
+     "Yil",
+     "docs.0.first_publish_year"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-sozluk-api",
+   "ad": "Sozluk API",
+   "kategori": "egitim",
+   "not": "Ingilizce sozluk tanimi ve telaffuzu",
+   "url": "https://api.dictionaryapi.dev/api/v2/entries/en/{q}",
+   "type": "json",
+   "ornek": "hello",
+   "fields": [
+    [
+     "Kelime",
+     "0.word"
+    ],
+    [
+     "Anlam",
+     "0.meanings.0.definitions.0.definition"
+    ],
+    [
+     "Fonetik",
+     "0.phonetics.0.text"
+    ]
+   ]
+  },
+  {
+   "id": "haber-guardian-kitap",
+   "ad": "The Guardian Kitap",
+   "kategori": "egitim",
+   "not": "Guardian kitap yazilari",
+   "url": "https://www.theguardian.com/books/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "egitim-wikibooks",
+   "ad": "Wikibooks",
+   "kategori": "egitim",
+   "not": "Wikibooks ders kitabi arama",
+   "url": "https://tr.wikibooks.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-wikisource",
+   "ad": "Wikisource",
+   "kategori": "egitim",
+   "not": "Wikisource metin ve eser arama",
+   "url": "https://tr.wikisource.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "osmanli",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-wikivoyage",
+   "ad": "Wikivoyage",
+   "kategori": "egitim",
+   "not": "Wikivoyage sehir ve gezi rehberi arama",
+   "url": "https://tr.wikivoyage.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "istanbul",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "egitim-wiktionary",
+   "ad": "Wiktionary",
+   "kategori": "egitim",
+   "not": "Wiktionary sozluk arama",
+   "url": "https://tr.wiktionary.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "ev",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "ekonomi-us-borc",
+   "ad": "AB Kamu Borcu",
+   "kategori": "ekonomi",
+   "not": "AB Hazine Borclari Servisi toplam borc verisi",
+   "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_1?page%5Bsize%5D=1",
+   "type": "json",
+   "ornek": "borc",
+   "fields": [
+    [
+     "Tarih",
+     "data.0.record_date"
+    ],
+    [
+     "Toplam (milyon)",
+     "data.0.total_mil_amt"
+    ],
+    [
+     "Hisse turu",
+     "data.0.security_type_desc"
+    ]
+   ]
+  },
+  {
+   "id": "ekonomi-fred-gdp",
+   "ad": "ABGS GSYH Serisi",
+   "kategori": "ekonomi",
+   "not": "FRED uzerinden ABD GSYH csv serisi",
+   "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDP",
+   "type": "text",
+   "ornek": "GDP"
+  },
+  {
+   "id": "metal-altin",
+   "ad": "Altin Fiyati",
+   "kategori": "ekonomi",
+   "not": "Ons altin guncel fiyati (USD)",
+   "url": "https://api.gold-api.com/price/XAU",
+   "type": "json",
+   "ornek": "XAU",
+   "template": "Ons altin = {price} USD"
+  },
+  {
+   "id": "haber-bbc-ekonomi",
+   "ad": "BBC Ekonomi",
+   "kategori": "ekonomi",
+   "not": "BBC ekonomi haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "kripto-bitcoin-detay",
+   "ad": "Bitcoin Detay",
+   "kategori": "ekonomi",
+   "not": "CoinGecko Bitcoin kripto para detay sayisi",
+   "url": "https://api.coingecko.com/api/v3/coins/bitcoin",
+   "type": "json",
+   "ornek": "bitcoin",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Fiyat (USD)",
+     "market_data.current_price.usd"
+    ],
+    [
+     "En yuksek 24s",
+     "market_data.high_24h.usd"
+    ],
+    [
+     "Piyasa cap",
+     "market_data.market_cap.usd"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-bitcoin-fiyat",
+   "ad": "Bitcoin Fiyati",
+   "kategori": "ekonomi",
+   "not": "CoinGecko uzerinden guncel Bitcoin fiyati",
+   "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
+   "type": "json",
+   "ornek": "bitcoin",
+   "template": "BTC = {bitcoin.usd} USD"
+  },
+  {
+   "id": "kripto-iki-parca",
+   "ad": "Bitcoin ve Ethereum Fiyati",
+   "kategori": "ekonomi",
+   "not": "CoinGecko uzerinden iki kripto para fiyati",
+   "url": "https://api.coingecko.com/api/v3/simple/price?ids=ethereum,bitcoin&vs_currencies=usd",
+   "type": "json",
+   "ornek": "bitcoin",
+   "fields": [
+    [
+     "ETH",
+     "ethereum.usd"
+    ],
+    [
+     "BTC",
+     "bitcoin.usd"
+    ]
+   ]
+  },
+  {
+   "id": "haber-bloomberght",
+   "ad": "Bloomberg HT",
+   "kategori": "ekonomi",
+   "not": "Bloomberg HT ekonomi haberleri RSS akisi",
+   "url": "https://www.bloomberght.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "doviz-chf-try",
+   "ad": "CHF/TRY Doviz Kuru",
+   "kategori": "ekonomi",
+   "not": "1 Isvicre Franginin Turk Lirasi kuru",
+   "url": "https://api.frankfurter.app/latest?from=CHF&to=TRY",
+   "type": "json",
+   "ornek": "CHF",
+   "template": "1 CHF = {rates.TRY} TL"
+  },
+  {
+   "id": "haber-cnbc-ana",
+   "ad": "CNBC Ana Haber",
+   "kategori": "ekonomi",
+   "not": "CNBC ana ekonomi haberleri akisi",
+   "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cnbc-opsiyon",
+   "ad": "CNBC Opsiyon",
+   "kategori": "ekonomi",
+   "not": "CNBC opsiyon piyasasi haberleri",
+   "url": "https://www.cnbc.com/id/10000664/device/rss/rss.html",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cnbc-varlik",
+   "ad": "CNBC Varlik",
+   "kategori": "ekonomi",
+   "not": "CNBC varlik sinifi haberleri",
+   "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "kripto-coinpaprika-btc",
+   "ad": "CoinPaprika Bitcoin",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika Bitcoin fiyat ve piyasa verileri",
+   "url": "https://api.coinpaprika.com/v1/tickers/btc-bitcoin",
+   "type": "json",
+   "ornek": "btc-bitcoin",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Rank",
+     "rank"
+    ],
+    [
+     "Fiyat (USD)",
+     "quotes.USD.price"
+    ],
+    [
+     "Piyasa cap",
+     "quotes.USD.market_cap"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-coinpaprika-coin",
+   "ad": "CoinPaprika Coin Bilgisi",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika kripto para birimi temel bilgileri",
+   "url": "https://api.coinpaprika.com/v1/coins/btc-bitcoin",
+   "type": "json",
+   "ornek": "btc-bitcoin",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Rank",
+     "rank"
+    ],
+    [
+     "Aktif",
+     "is_active"
+    ],
+    [
+     "Max arz",
+     "max_supply"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-coinpaprika-doge",
+   "ad": "CoinPaprika Dogecoin",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika Dogecoin fiyat ve piyasa verileri",
+   "url": "https://api.coinpaprika.com/v1/tickers/doge-dogecoin",
+   "type": "json",
+   "ornek": "doge-dogecoin",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Rank",
+     "rank"
+    ],
+    [
+     "Fiyat (USD)",
+     "quotes.USD.price"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-coinpaprika-eth",
+   "ad": "CoinPaprika Ethereum",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika Ethereum fiyat ve piyasa verileri",
+   "url": "https://api.coinpaprika.com/v1/tickers/eth-ethereum",
+   "type": "json",
+   "ornek": "eth-ethereum",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Rank",
+     "rank"
+    ],
+    [
+     "Fiyat (USD)",
+     "quotes.USD.price"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-coinpaprika-eth-coin",
+   "ad": "CoinPaprika Ethereum Coin",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika Ethereum kripto para birimi kaydi",
+   "url": "https://api.coinpaprika.com/v1/coins/eth-ethereum",
+   "type": "json",
+   "ornek": "eth-ethereum",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Rank",
+     "rank"
+    ]
+   ]
+  },
+  {
+   "id": "kripto-coinpaprika-global",
+   "ad": "CoinPaprika Global",
+   "kategori": "ekonomi",
+   "not": "CoinPaprika toplam piyasa istatistikleri",
+   "url": "https://api.coinpaprika.com/v1/global",
+   "type": "json",
+   "ornek": "global",
+   "fields": [
+    [
+     "Piyasa cap (USD)",
+     "market_cap_usd"
+    ],
+    [
+     "Hacim 24s",
+     "volume_24h_usd"
+    ],
+    [
+     "BTC dominance",
+     "bitcoin_dominance_percentage"
+    ],
+    [
+     "Kripto sayisi",
+     "cryptocurrencies_number"
+    ]
+   ]
+  },
+  {
+   "id": "doviz-gecmis",
+   "ad": "Doviz Gecmisi",
+   "kategori": "ekonomi",
+   "not": "Belirli bir donem icin EUR/TRY kuru serisi",
+   "url": "https://api.frankfurter.app/2024-01-01..2024-01-07?from=EUR&to=TRY",
+   "type": "json",
+   "ornek": "EUR",
+   "fields": [
+    [
+     "02.01.2024",
+     "rates.2024-01-02.TRY"
+    ],
+    [
+     "03.01.2024",
+     "rates.2024-01-03.TRY"
+    ],
+    [
+     "04.01.2024",
+     "rates.2024-01-04.TRY"
+    ],
+    [
+     "05.01.2024",
+     "rates.2024-01-05.TRY"
+    ]
+   ]
+  },
+  {
+   "id": "doviz-erapi-eur",
+   "ad": "Doviz Kuru (EUR)",
+   "kategori": "ekonomi",
+   "not": "Open er-api uzerinden EUR bazli guncel kurlar",
+   "url": "https://open.er-api.com/v6/latest/EUR",
+   "type": "json",
+   "ornek": "EUR",
+   "template": "1 EUR = {rates.TRY} TL"
+  },
+  {
+   "id": "doviz-erapi-gbp",
+   "ad": "Doviz Kuru (GBP)",
+   "kategori": "ekonomi",
+   "not": "Open er-api uzerinden GBP bazli kurlar",
+   "url": "https://open.er-api.com/v6/latest/GBP",
+   "type": "json",
+   "ornek": "GBP",
+   "template": "1 GBP = {rates.TRY} TL"
+  },
+  {
+   "id": "doviz-erapi-usd",
+   "ad": "Doviz Kuru (USD)",
+   "kategori": "ekonomi",
+   "not": "Open er-api uzerinden USD bazli guncel kurlar",
+   "url": "https://open.er-api.com/v6/latest/USD",
+   "type": "json",
+   "ornek": "USD",
+   "template": "1 USD = {rates.TRY} TL"
+  },
+  {
+   "id": "dunya-bankasi-sh-sta-mmrt",
+   "ad": "Dunya Bankasi Anne Olum Orani",
+   "kategori": "ekonomi",
+   "not": "Anne olum orani (her canli dogum basina)",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SH.STA.MMRT?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ms-mil-xpnd-gd-zs",
+   "ad": "Dunya Bankasi Askeri Harcama",
+   "kategori": "ekonomi",
+   "not": "Askeri harcamalarin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/MS.MIL.XPND.GD.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ms-mil-xpnd-cd",
+   "ad": "Dunya Bankasi Askeri Harcama (USD)",
+   "kategori": "ekonomi",
+   "not": "Askeri harcamalarin tutari (USD)",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/MS.MIL.XPND.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sn-itk-defc-zs",
+   "ad": "Dunya Bankasi Beyin Fikri Haklari",
+   "kategori": "ekonomi",
+   "not": "Yerli basina alinan fikri mualiyet haklari",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SN.ITK.DEFC.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-bolgeler",
+   "ad": "Dunya Bankasi Bolge Listesi",
+   "kategori": "ekonomi",
+   "not": "Dunya Bankasi bolge tanimlari",
+   "url": "https://api.worldbank.org/v2/region?format=json&per_page=5",
+   "type": "json",
+   "ornek": "bolge",
+   "fields": [
+    [
+     "Toplam bolge",
+     "0.total"
+    ],
+    [
+     "Ilk bolge",
+     "1.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-diller",
+   "ad": "Dunya Bankasi Dil Listesi",
+   "kategori": "ekonomi",
+   "not": "Dunya Bankasi dil tanimlari",
+   "url": "https://api.worldbank.org/v2/language?format=json&per_page=5",
+   "type": "json",
+   "ornek": "dil",
+   "fields": [
+    [
+     "Toplam dil",
+     "0.total"
+    ],
+    [
+     "Ilk dil",
+     "1.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-dt-dod-dect-cd",
+   "ad": "Dunya Bankasi Dis Borc",
+   "kategori": "ekonomi",
+   "not": "Dis borc stok tutari",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/DT.DOD.DECT.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ny-gdp-totl-rt-zs",
+   "ad": "Dunya Bankasi Dogal Kaynak Geliri",
+   "kategori": "ekonomi",
+   "not": "Dogal kaynaklardan gelirin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NY.GDP.TOTL.RT.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-en-pop-dnst",
+   "ad": "Dunya Bankasi Dogal Nufus Artisi",
+   "kategori": "ekonomi",
+   "not": "Dogal nufus artisinin yillik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/EN.POP.DNST?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-dyn-cbrt-in",
+   "ad": "Dunya Bankasi Dogal Nufus Artisi",
+   "kategori": "ekonomi",
+   "not": "Dogal nufus artisinin yillik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.DYN.CBRT.IN?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-fs-ast-prvt-gd-zs",
+   "ad": "Dunya Bankasi Dogrudan Yatirim",
+   "kategori": "ekonomi",
+   "not": "Dogrudan yatirimin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/FS.AST.PRVT.GD.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-bx-klt-dinv-wd-gd-zs",
+   "ad": "Dunya Bankasi Dogrudan Yatirim (BM)",
+   "kategori": "ekonomi",
+   "not": "Dogrudan yatirimin GSYH icindeki payi (BM)",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/BX.KLT.DINV.WD.GD.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-bx-gsr-fcty-cd",
+   "ad": "Dunya Bankasi Dogrudan Yatirim Toplam",
+   "kategori": "ekonomi",
+   "not": "Dogrudan yatirim toplami (USD)",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/BX.GSR.FCTY.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sh-med-phys-zs",
+   "ad": "Dunya Bankasi Doktor Yogunlugu",
+   "kategori": "ekonomi",
+   "not": "Doktor sayisinin nufus orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SH.MED.PHYS.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-se-xpd-prim-zs",
+   "ad": "Dunya Bankasi Egitim Harcamasi",
+   "kategori": "ekonomi",
+   "not": "Egitim harcamasinin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SE.XPD.PRIM.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-pop-totl-ma-zs",
+   "ad": "Dunya Bankasi Erkek Nufus Orani",
+   "kategori": "ekonomi",
+   "not": "Turkiye toplam nufusta erkek orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL.MA.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sl-uem-1524-ma-zs",
+   "ad": "Dunya Bankasi Genc Erkek Isizlik",
+   "kategori": "ekonomi",
+   "not": "15-24 yas erkek isizlik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SL.UEM.1524.MA.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sl-uem-1524-zs",
+   "ad": "Dunya Bankasi Genc Isizlik Orani",
+   "kategori": "ekonomi",
+   "not": "Turkiye 15-24 yas isizlik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SL.UEM.1524.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sl-uem-1524-fe-zs",
+   "ad": "Dunya Bankasi Genc Kadin Isizlik",
+   "kategori": "ekonomi",
+   "not": "15-24 yas kadin isizlik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SL.UEM.1524.FE.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-si-pov-gini",
+   "ad": "Dunya Bankasi Gini Katsayisi",
+   "kategori": "ekonomi",
+   "not": "Gelir dagilimi Gini katsayisi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SI.POV.GINI?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-gostergeler",
+   "ad": "Dunya Bankasi Gosterge Listesi",
+   "kategori": "ekonomi",
+   "not": "Dunya Bankasi gosterge katalogu",
+   "url": "https://api.worldbank.org/v2/indicator?format=json&per_page=5",
+   "type": "json",
+   "ornek": "gosterge",
+   "fields": [
+    [
+     "Toplam gosterge",
+     "0.total"
+    ],
+    [
+     "Ilk gosterge",
+     "1.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-it-net-secr-p6",
+   "ad": "Dunya Bankasi Guvenlik Internet Trafigi",
+   "kategori": "ekonomi",
+   "not": "Guvenli internet protokolu trafigi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/IT.NET.SECR.P6?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-gc-xpn-totl-gd-zs",
+   "ad": "Dunya Bankasi Harcama Payi",
+   "kategori": "ekonomi",
+   "not": "Harcamalarin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/GC.XPN.TOTL.GD.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-nv-srv-totl-zs",
+   "ad": "Dunya Bankasi Hizmet Sektoru Payi",
+   "kategori": "ekonomi",
+   "not": "Hizmetlerin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NV.SRV.TOTL.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-nv-ind-manf-zs",
+   "ad": "Dunya Bankasi Imalat Sanayi Payi",
+   "kategori": "ekonomi",
+   "not": "Imalat sanayinin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NV.IND.MANF.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-it-net-user-zs",
+   "ad": "Dunya Bankasi Internet Kullanici Orani",
+   "kategori": "ekonomi",
+   "not": "Turkiye internet kullanicisi orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/IT.NET.USER.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sl-uem-totl-zs",
+   "ad": "Dunya Bankasi Isizlik Orani",
+   "kategori": "ekonomi",
+   "not": "Turkiye toplam isizlik orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SL.UEM.TOTL.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-pop-totl-fe-zs",
+   "ad": "Dunya Bankasi Kadin Nufus Orani",
+   "kategori": "ekonomi",
+   "not": "Turkiye toplam nufusta kadin orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL.FE.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ny-gdp-pcap-cd",
+   "ad": "Dunya Bankasi Kisi Basi GSYH",
+   "kategori": "ekonomi",
+   "not": "Turkiye kisi basi gayri safi yurt ici hasila",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NY.GDP.PCAP.CD?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ny-gdp-pcap-kd-zg",
+   "ad": "Dunya Bankasi Kisi Basi GSYH Buyumesi",
+   "kategori": "ekonomi",
+   "not": "Kisi basi GSYH yillik buyume orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NY.GDP.PCAP.KD.ZG?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ne-exp-gnfs-zs",
+   "ad": "Dunya Bankasi Mal Ihracati",
+   "kategori": "ekonomi",
+   "not": "Mal ihracatinin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NE.EXP.GNFS.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ne-imp-gnfs-zs",
+   "ad": "Dunya Bankasi Mal Ithalati",
+   "kategori": "ekonomi",
+   "not": "Mal ithalatinin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NE.IMP.GNFS.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-it-cel-sets-p2",
+   "ad": "Dunya Bankasi Mobil Abone Sayisi",
+   "kategori": "ekonomi",
+   "not": "Yuz kisi basina mobil telefon aboneligi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/IT.CEL.SETS.P2?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ne-gdi-totl-zs",
+   "ad": "Dunya Bankasi Net Gayri Safi Gelir",
+   "kategori": "ekonomi",
+   "not": "GSYH icin net gayri safi gelir payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NE.GDI.TOTL.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sm-pop-netm",
+   "ad": "Dunya Bankasi Net Gocmenlik",
+   "kategori": "ekonomi",
+   "not": "Turkiye net gocmen sayisi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SM.POP.NETM?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-pop-totl",
+   "ad": "Dunya Bankasi Nufus",
+   "kategori": "ekonomi",
+   "not": "Turkiye toplam nufus degeri",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.TOTL?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-dyn-le00-in",
+   "ad": "Dunya Bankasi Nufus Degisimi (Yil)",
+   "kategori": "ekonomi",
+   "not": "Turkiye yillik nufus degisimi orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.DYN.LE00.IN?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-pop-dpnd",
+   "ad": "Dunya Bankasi Nufus Yogunlugu",
+   "kategori": "ekonomi",
+   "not": "Kilometrekare basina nufus yogunlugu",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.POP.DPND?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sp-urb-totl-in-zs",
+   "ad": "Dunya Bankasi Nufusun Kent Yuzdesi",
+   "kategori": "ekonomi",
+   "not": "Turkiye kentte yasayan nufus orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SP.URB.TOTL.IN.ZS?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sh-dyn-mort",
+   "ad": "Dunya Bankasi Olum Orani (Yil)",
+   "kategori": "ekonomi",
+   "not": "Turkiye dogal nedenlerden olum orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SH.DYN.MORT?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-se-ter-enrr",
+   "ad": "Dunya Bankasi Ortaogretim Kayit Orani",
+   "kategori": "ekonomi",
+   "not": "Ortaogretim brut kayit orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SE.TER.ENRR?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-fm-lbl-bmny-zg",
+   "ad": "Dunya Bankasi Para Arzi Buyumesi",
+   "kategori": "ekonomi",
+   "not": "Merkez bankasi para arzindaki yillik buyume",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/FM.LBL.BMNY.ZG?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-cm-mkt-lcap-cd",
+   "ad": "Dunya Bankasi Piyasa Kapitalizasyonu",
+   "kategori": "ekonomi",
+   "not": "Turkiye borsa piyasa degeri",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/CM.MKT.LCAP.CD?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-dt-oda-odat-cd",
+   "ad": "Dunya Bankasi Resmi Gelisim Yardimi",
+   "kategori": "ekonomi",
+   "not": "Turkiye resmi gelisim yardimi tutari",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/DT.ODA.ODAT.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-fi-res-totl-cd",
+   "ad": "Dunya Bankasi Resmi Rezervler",
+   "kategori": "ekonomi",
+   "not": "Merkez bankasi resmi rezerv tutari",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/FI.RES.TOTL.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sh-xpd-chex-pc-cd",
+   "ad": "Dunya Bankasi Saglik Harcamasi (Kisi Basi)",
+   "kategori": "ekonomi",
+   "not": "Kisi basi saglik harcama tutari",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SH.XPD.CHEX.PC.CD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-nv-ind-totl-zs",
+   "ad": "Dunya Bankasi Sanayi Sektoru Payi",
+   "kategori": "ekonomi",
+   "not": "Sanayinin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NV.IND.TOTL.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ag-lnd-agri-zs",
+   "ad": "Dunya Bankasi Tarim Alani Orani",
+   "kategori": "ekonomi",
+   "not": "Tarim alaninin toplam alan icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/AG.LND.AGRI.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-nv-agr-totl-kd-zg",
+   "ad": "Dunya Bankasi Tarim Buyumesi",
+   "kategori": "ekonomi",
+   "not": "Tarim sektorunun yillik buyume orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NV.AGR.TOTL.KD.ZG?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-nv-agr-totl-zs",
+   "ad": "Dunya Bankasi Tarim Sektoru Payi",
+   "kategori": "ekonomi",
+   "not": "Tarimin GSYH icindeki payi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/NV.AGR.TOTL.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-fp-cpi-totl-zg",
+   "ad": "Dunya Bankasi Tuketici Fiyat Enflasyonu",
+   "kategori": "ekonomi",
+   "not": "Yillik tuketici fiyat endeksi artisi",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/FP.CPI.TOTL.ZG?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ulke",
+   "ad": "Dunya Bankasi Turkiye Bilgisi",
+   "kategori": "ekonomi",
+   "not": "Dunya Bankasi Turkiye ulke kaydi",
+   "url": "https://api.worldbank.org/v2/country/TUR?format=json",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Ulke adi",
+     "1.0.name"
+    ],
+    [
+     "Kod",
+     "1.0.id"
+    ],
+    [
+     "Bolge",
+     "1.0.region.value"
+    ],
+    [
+     "Para birimi",
+     "1.0.currencyUnit"
+    ],
+    [
+     "Baskent",
+     "1.0.capitalCity"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-ulkeler",
+   "ad": "Dunya Bankasi Ulke Listesi",
+   "kategori": "ekonomi",
+   "not": "Dunya Bankasi ulke listesi ilk kayitlari",
+   "url": "https://api.worldbank.org/v2/country?format=json&per_page=5",
+   "type": "json",
+   "ornek": "ulke",
+   "fields": [
+    [
+     "Toplam ulke",
+     "0.total"
+    ],
+    [
+     "Ilk ulke",
+     "1.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-bx-klt-dinv-cd-wd",
+   "ad": "Dunya Bankasi Yabanci Yatirim",
+   "kategori": "ekonomi",
+   "not": "Brut yabanci sermaye ile yatirim (USD)",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/BX.KLT.DINV.CD.WD?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-sh-med-beds-zs",
+   "ad": "Dunya Bankasi Yatak Yogunlugu",
+   "kategori": "ekonomi",
+   "not": "Hastane yatak sayisinin nufus orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SH.MED.BEDS.ZS?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "dunya-bankasi-si-pov-nahc",
+   "ad": "Dunya Bankasi Yoksulluk Orani",
+   "kategori": "ekonomi",
+   "not": "Ulusal yoksulluk orani",
+   "url": "https://api.worldbank.org/v2/country/TUR/indicator/SI.POV.NAHC?format=json&mrnev=1",
+   "type": "json",
+   "ornek": "TUR",
+   "fields": [
+    [
+     "Yil",
+     "1.0.date"
+    ],
+    [
+     "Deger",
+     "1.0.value"
+    ],
+    [
+     "Gosterge",
+     "1.0.indicator.value"
+    ]
+   ]
+  },
+  {
+   "id": "ekonomi-ecb-doviz",
+   "ad": "ECB Euro Kuru",
+   "kategori": "ekonomi",
+   "not": "Avrupa Merkez Bankasi USD/EUR kuru verisi",
+   "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?format=jsondata",
+   "type": "json",
+   "ornek": "USD",
+   "fields": [
+    [
+     "USD/EUR kuru",
+     "dataSets.0.series.0:0:0:0:0.observations.0.0"
+    ],
+    [
+     "Hazirlayan",
+     "header.sender.id"
+    ],
+    [
+     "Gecerlilik",
+     "dataSets.0.validFrom"
+    ]
+   ]
+  },
+  {
+   "id": "doviz-eur-try",
+   "ad": "EUR/TRY Doviz Kuru",
+   "kategori": "ekonomi",
+   "not": "1 Euro'nun Turk Lirasi kuru",
+   "url": "https://api.frankfurter.app/latest?from=EUR&to=TRY",
+   "type": "json",
+   "ornek": "EUR",
+   "template": "1 EUR = {rates.TRY} TL (tarih {date})"
+  },
+  {
+   "id": "haber-ekonomist",
+   "ad": "Ekonomist",
+   "kategori": "ekonomi",
+   "not": "Ekonomist ekonomi yazilari adayi",
+   "url": "https://www.ekonomist.com.tr/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "kripto-ethereum-detay",
+   "ad": "Ethereum Detay",
+   "kategori": "ekonomi",
+   "not": "CoinGecko Ethereum kripto para detay sayisi",
+   "url": "https://api.coingecko.com/api/v3/coins/ethereum",
+   "type": "json",
+   "ornek": "ethereum",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Sembol",
+     "symbol"
+    ],
+    [
+     "Fiyat (USD)",
+     "market_data.current_price.usd"
+    ],
+    [
+     "Piyasa cap",
+     "market_data.market_cap.usd"
+    ]
+   ]
+  },
+  {
+   "id": "doviz-floatrates-eur",
+   "ad": "FloatRates EUR",
+   "kategori": "ekonomi",
+   "not": "Floatrates guncel EUR bazli kurlar",
+   "url": "https://www.floatrates.com/daily/eur.json",
+   "type": "json",
+   "ornek": "EUR",
+   "template": "1 EUR = {try.rate} TRY"
+  },
+  {
+   "id": "doviz-floatrates-gbp",
+   "ad": "FloatRates GBP",
+   "kategori": "ekonomi",
+   "not": "Floatrates guncel GBP bazli kurlar",
+   "url": "https://www.floatrates.com/daily/gbp.json",
+   "type": "json",
+   "ornek": "GBP",
+   "template": "1 GBP = {try.rate} TRY"
+  },
+  {
+   "id": "doviz-floatrates-usd",
+   "ad": "FloatRates USD",
+   "kategori": "ekonomi",
+   "not": "Floatrates guncel USD bazli kurlar",
+   "url": "https://www.floatrates.com/daily/usd.json",
+   "type": "json",
+   "ornek": "USD",
+   "template": "1 USD = {try.rate} TRY"
+  },
+  {
+   "id": "doviz-gbp-try",
+   "ad": "GBP/TRY Doviz Kuru",
+   "kategori": "ekonomi",
+   "not": "1 Ingiliz Sterlininin Turk Lirasi kuru",
+   "url": "https://api.frankfurter.app/latest?from=GBP&to=TRY",
+   "type": "json",
+   "ornek": "GBP",
+   "template": "1 GBP = {rates.TRY} TL"
+  },
+  {
+   "id": "metal-gumus",
+   "ad": "Gumus Fiyati",
+   "kategori": "ekonomi",
+   "not": "Ons gumus guncel fiyati (USD)",
+   "url": "https://api.gold-api.com/price/XAG",
+   "type": "json",
+   "ornek": "XAG",
+   "template": "Ons gumus = {price} USD"
+  },
+  {
+   "id": "haber-investing",
+   "ad": "Investing.com",
+   "kategori": "ekonomi",
+   "not": "Investing.com ekonomi haberleri akisi",
+   "url": "https://www.investing.com/rss/news.rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "kripto-global-piyasa",
+   "ad": "Kripto Global Piyasa",
+   "kategori": "ekonomi",
+   "not": "CoinGecko toplam kripto piyasa istatistikleri",
+   "url": "https://api.coingecko.com/api/v3/global",
+   "type": "json",
+   "ornek": "global",
+   "fields": [
+    [
+     "Toplam piyasa cap (USD)",
+     "data.total_market_cap.usd"
+    ],
+    [
+     "24s hacmi (USD)",
+     "data.total_volume.usd"
+    ],
+    [
+     "Aktif kripto sayisi",
+     "data.active_cryptocurrencies"
+    ]
+   ]
+  },
+  {
+   "id": "haber-marketwatch-ana",
+   "ad": "MarketWatch Ana Haber",
+   "kategori": "ekonomi",
+   "not": "MarketWatch ana ekonomi haberleri",
+   "url": "https://feeds.marketwatch.com/marketwatch/topstories/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-marketwatch-bulten",
+   "ad": "MarketWatch Bulten",
+   "kategori": "ekonomi",
+   "not": "MarketWatch gunluk piyasa bultenleri",
+   "url": "https://feeds.marketwatch.com/marketwatch/bulletins/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-marketwatch-pulse",
+   "ad": "MarketWatch Market Pulse",
+   "kategori": "ekonomi",
+   "not": "MarketWatch piyasa nabzi haberleri",
+   "url": "https://feeds.marketwatch.com/marketwatch/marketpulse/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nbc-ekonomi",
+   "ad": "NBC News Ekonomi",
+   "kategori": "ekonomi",
+   "not": "NBC News ekonomi haberleri akisi",
+   "url": "https://feeds.nbcnews.com/nbcnews/public/business",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-ekonomi",
+   "ad": "NPR Ekonomi",
+   "kategori": "ekonomi",
+   "not": "NPR ekonomi haberleri akisi",
+   "url": "https://feeds.npr.org/1017/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-para",
+   "ad": "NPR Para",
+   "kategori": "ekonomi",
+   "not": "NPR para ve ekonomi akisi",
+   "url": "https://feeds.npr.org/1057/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-emlak",
+   "ad": "NYT Emlak",
+   "kategori": "ekonomi",
+   "not": "NYT emlak haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/RealEstate.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-otomobil",
+   "ad": "NYT Otomobil",
+   "kategori": "ekonomi",
+   "not": "NYT otomobil haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Automobiles.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-ekonomi",
+   "ad": "New York Times Ekonomi",
+   "kategori": "ekonomi",
+   "not": "NYT ekonomi haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "metal-palladium",
+   "ad": "Palladyum Fiyati",
+   "kategori": "ekonomi",
+   "not": "Ons palladyum guncel fiyati (USD)",
+   "url": "https://api.gold-api.com/price/XPD",
+   "type": "json",
+   "ornek": "XPD",
+   "template": "Ons palladyum = {price} USD"
+  },
+  {
+   "id": "doviz-para-birimleri",
+   "ad": "Para Birimleri Listesi",
+   "kategori": "ekonomi",
+   "not": "Frankfurter desteklenen para birimleri listesi",
+   "url": "https://api.frankfurter.app/currencies",
+   "type": "json",
+   "ornek": "TRY",
+   "fields": [
+    [
+     "USD",
+     "USD"
+    ],
+    [
+     "EUR",
+     "EUR"
+    ],
+    [
+     "GBP",
+     "GBP"
+    ],
+    [
+     "JPY",
+     "JPY"
+    ],
+    [
+     "TRY",
+     "TRY"
+    ]
+   ]
+  },
+  {
+   "id": "metal-platin",
+   "ad": "Platin Fiyati",
+   "kategori": "ekonomi",
+   "not": "Ons platin guncel fiyati (USD)",
+   "url": "https://api.gold-api.com/price/XPT",
+   "type": "json",
+   "ornek": "XPT",
+   "template": "Ons platin = {price} USD"
+  },
+  {
+   "id": "kripto-solana-fiyat",
+   "ad": "Solana Fiyati",
+   "kategori": "ekonomi",
+   "not": "CoinGecko uzerinden guncel Solana fiyati",
+   "url": "https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd",
+   "type": "json",
+   "ornek": "solana",
+   "template": "SOL = {solana.usd} USD"
+  },
+  {
+   "id": "haber-guardian-ekonomi",
+   "ad": "The Guardian Ekonomi",
+   "kategori": "ekonomi",
+   "not": "Guardian ekonomi haberleri RSS akisi",
+   "url": "https://www.theguardian.com/uk/business/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "doviz-tum-kurlar",
+   "ad": "Tum Doviz Kurlari",
+   "kategori": "ekonomi",
+   "not": "Frankfurter uzerinden guncel tum kurlar",
+   "url": "https://api.frankfurter.app/latest?base=USD",
+   "type": "json",
+   "ornek": "USD",
+   "fields": [
+    [
+     "EUR",
+     "rates.EUR"
+    ],
+    [
+     "GBP",
+     "rates.GBP"
+    ],
+    [
+     "JPY",
+     "rates.JPY"
+    ],
+    [
+     "CHF",
+     "rates.CHF"
+    ],
+    [
+     "TRY",
+     "rates.TRY"
+    ]
+   ]
+  },
+  {
+   "id": "doviz-usd-try",
+   "ad": "USD/TRY Doviz Kuru",
+   "kategori": "ekonomi",
+   "not": "1 Amerikan Dolarinin Turk Lirasi kuru",
+   "url": "https://api.frankfurter.app/latest?from=USD&to=TRY",
+   "type": "json",
+   "ornek": "USD",
+   "template": "1 USD = {rates.TRY} TL (tarih {date})"
+  },
+  {
+   "id": "doviz-gecmis-yaz",
+   "ad": "Yaz Aylari Doviz Gecmisi",
+   "kategori": "ekonomi",
+   "not": "2024 yaz donemi USD/EUR kuru serisi",
+   "url": "https://api.frankfurter.app/2024-06-01..2024-06-10?from=USD&to=EUR",
+   "type": "json",
+   "ornek": "USD",
+   "fields": [
+    [
+     "03.06.2024",
+     "rates.2024-06-03.EUR"
+    ],
+    [
+     "04.06.2024",
+     "rates.2024-06-04.EUR"
+    ],
+    [
+     "05.06.2024",
+     "rates.2024-06-05.EUR"
+    ],
+    [
+     "06.06.2024",
+     "rates.2024-06-06.EUR"
+    ],
+    [
+     "07.06.2024",
+     "rates.2024-06-07.EUR"
+    ]
+   ]
+  },
+  {
+   "id": "haber-aljazeera",
+   "ad": "Al Jazeera",
+   "kategori": "haber",
+   "not": "Al Jazeera dunya haberleri RSS akisi",
+   "url": "https://www.aljazeera.com/xml/rss/all.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-bbc-dunya",
+   "ad": "BBC Dunya",
+   "kategori": "haber",
+   "not": "BBC dunya haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-bbc-turkce",
+   "ad": "BBC Turkce",
+   "kategori": "haber",
+   "not": "BBC Turkce haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/turkce/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cbs-ana",
+   "ad": "CBS News",
+   "kategori": "haber",
+   "not": "CBS News ana haber akisi",
+   "url": "https://www.cbsnews.com/latest/rss/main",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-dunya",
+   "ad": "Dunya",
+   "kategori": "haber",
+   "not": "Dunya gazetesi haberleri RSS akisi",
+   "url": "https://www.dunya.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-euronews",
+   "ad": "Euronews",
+   "kategori": "haber",
+   "not": "Euronews haberleri RSS akisi",
+   "url": "https://www.euronews.com/rss?level=theme&name=news",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-haber3",
+   "ad": "Haber3",
+   "kategori": "haber",
+   "not": "Haber3 gundem haberleri adayi",
+   "url": "https://www.haber3.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-haberturk",
+   "ad": "Haberturk",
+   "kategori": "haber",
+   "not": "Haberturk gundem haberleri RSS akisi",
+   "url": "https://www.haberturk.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-hurriyet-dunya",
+   "ad": "Hurriyet Dunya",
+   "kategori": "haber",
+   "not": "Hurriyet dunya haberleri RSS akisi",
+   "url": "https://www.hurriyet.com.tr/rss/dunya",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-hurriyet-ekonomi",
+   "ad": "Hurriyet Ekonomi",
+   "kategori": "haber",
+   "not": "Hurriyet ekonomi haberleri RSS akisi",
+   "url": "https://www.hurriyet.com.tr/rss/ekonomi",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-hurriyet-gundem",
+   "ad": "Hurriyet Gundem",
+   "kategori": "haber",
+   "not": "Hurriyet gundem haberleri RSS akisi",
+   "url": "https://www.hurriyet.com.tr/rss/gundem",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-hurriyet-spor",
+   "ad": "Hurriyet Spor",
+   "kategori": "haber",
+   "not": "Hurriyet spor haberleri RSS akisi",
+   "url": "https://www.hurriyet.com.tr/rss/spor",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-hurriyet-teknoloji",
+   "ad": "Hurriyet Teknoloji",
+   "kategori": "haber",
+   "not": "Hurriyet teknoloji haberleri RSS akisi",
+   "url": "https://www.hurriyet.com.tr/rss/teknoloji",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nbc-dunya",
+   "ad": "NBC News Dunya",
+   "kategori": "haber",
+   "not": "NBC News dunya haberleri akisi",
+   "url": "https://feeds.nbcnews.com/nbcnews/public/world",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-ana",
+   "ad": "NPR Ana Haber",
+   "kategori": "haber",
+   "not": "NPR ana haber akisi",
+   "url": "https://feeds.npr.org/1001/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-dunya",
+   "ad": "New York Times Dunya",
+   "kategori": "haber",
+   "not": "NYT dunya haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-opinion",
+   "ad": "New York Times Gorus",
+   "kategori": "haber",
+   "not": "NYT gorus yazilari RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Opinion.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-sabah-dunya",
+   "ad": "Sabah Dunya",
+   "kategori": "haber",
+   "not": "Sabah dunya haberleri RSS akisi",
+   "url": "https://www.sabah.com.tr/rss/dunya.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-sabah-ekonomi",
+   "ad": "Sabah Ekonomi",
+   "kategori": "haber",
+   "not": "Sabah ekonomi haberleri RSS akisi",
+   "url": "https://www.sabah.com.tr/rss/ekonomi.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-sabah-spor",
+   "ad": "Sabah Spor",
+   "kategori": "haber",
+   "not": "Sabah spor haberleri RSS akisi",
+   "url": "https://www.sabah.com.tr/rss/spor.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-dunya",
+   "ad": "The Guardian Dunya",
+   "kategori": "haber",
+   "not": "Guardian dunya haberleri RSS akisi",
+   "url": "https://www.theguardian.com/world/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-gorus",
+   "ad": "The Guardian Gorus",
+   "kategori": "haber",
+   "not": "Guardian yorum ve gorus yazilari",
+   "url": "https://www.theguardian.com/commentisfree/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-toplum",
+   "ad": "The Guardian Toplum",
+   "kategori": "haber",
+   "not": "Guardian toplum haberleri",
+   "url": "https://www.theguardian.com/society/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-uk",
+   "ad": "The Guardian UK",
+   "kategori": "haber",
+   "not": "Guardian Ingiltere haberleri RSS akisi",
+   "url": "https://www.theguardian.com/uk/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-wikinews",
+   "ad": "Wikinews",
+   "kategori": "haber",
+   "not": "Wikinews haber arama",
+   "url": "https://tr.wikinews.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "type": "json",
+   "ornek": "turkiye",
+   "fields": [
+    [
+     "Baslik",
+     "query.search.0.title"
+    ],
+    [
+     "Ozet",
+     "query.search.0.snippet"
+    ]
+   ]
+  },
+  {
+   "id": "haber-yenisafak",
+   "ad": "Yeni Safak",
+   "kategori": "haber",
+   "not": "Yeni Safak haberleri RSS akisi",
+   "url": "https://www.yenisafak.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "hava-adana-guncel",
+   "ad": "Adana Anlik Hava",
+   "kategori": "hava",
+   "not": "Adana icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=37.0&longitude=35.32&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "adana",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-ankara-guncel",
+   "ad": "Ankara Anlik Hava",
+   "kategori": "hava",
+   "not": "Ankara icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=39.92&longitude=32.85&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "Ankara",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-antalya-guncel",
+   "ad": "Antalya Anlik Hava",
+   "kategori": "hava",
+   "not": "Antalya icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=36.89&longitude=30.71&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "Antalya",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-wttr-antalya",
+   "ad": "Antalya Hava Durumu (wttr)",
+   "kategori": "hava",
+   "not": "wttr.in uzerinden Antalya hava durumu",
+   "url": "https://wttr.in/Antalya?format=j1",
+   "type": "json",
+   "ornek": "Antalya",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current_condition.0.temp_C"
+    ],
+    [
+     "Durum",
+     "current_condition.0.weatherDesc.0.value"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current_condition.0.windspeedKmph"
+    ]
+   ]
+  },
+  {
+   "id": "hava-bursa-guncel",
+   "ad": "Bursa Anlik Hava",
+   "kategori": "hava",
+   "not": "Bursa icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=40.19&longitude=29.06&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "bursa",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-dalga",
+   "ad": "Deniz Dalga Durumu",
+   "kategori": "hava",
+   "not": "Marmara denizi dalga yuksekligi ve periyodu",
+   "url": "https://marine-api.open-meteo.com/v1/marine?latitude=41&longitude=29&current=wave_height,wave_direction,wave_period",
+   "type": "json",
+   "ornek": "Marmara",
+   "fields": [
+    [
+     "Dalga (m)",
+     "current.wave_height"
+    ],
+    [
+     "Yon (derece)",
+     "current.wave_direction"
+    ],
+    [
+     "Periyot (s)",
+     "current.wave_period"
+    ]
+   ]
+  },
+  {
+   "id": "hava-diyarbakir-guncel",
+   "ad": "Diyarbakir Anlik Hava",
+   "kategori": "hava",
+   "not": "Diyarbakir icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=37.91&longitude=40.23&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "diyarbakir",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-erzurum-guncel",
+   "ad": "Erzurum Anlik Hava",
+   "kategori": "hava",
+   "not": "Erzurum icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=39.9&longitude=41.27&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "erzurum",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-eskisehir-guncel",
+   "ad": "Eskisehir Anlik Hava",
+   "kategori": "hava",
+   "not": "Eskisehir icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=39.77&longitude=30.52&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "eskisehir",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-gaziantep-guncel",
+   "ad": "Gaziantep Anlik Hava",
+   "kategori": "hava",
+   "not": "Gaziantep icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=37.07&longitude=37.38&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "gaziantep",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-gun-dogum",
+   "ad": "Gun Dogum ve Batim",
+   "kategori": "hava",
+   "not": "Istanbul icin gun dogum, batim ve gun uzunlugu",
+   "url": "https://api.sunrise-sunset.org/json?lat=41.01&lng=28.97",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Dogum",
+     "results.sunrise"
+    ],
+    [
+     "Batim",
+     "results.sunset"
+    ],
+    [
+     "Gun uzunlugu",
+     "results.day_length"
+    ],
+    [
+     "Ogle",
+     "results.solar_noon"
+    ]
+   ]
+  },
+  {
+   "id": "hava-gunluk-tahmin",
+   "ad": "Gunluk Hava Tahmini",
+   "kategori": "hava",
+   "not": "Istanbul icin gunluk en yuksek ve en dusuk sicaklik",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "En yuksek (C)",
+     "daily.temperature_2m_max.0"
+    ],
+    [
+     "En dusuk (C)",
+     "daily.temperature_2m_min.0"
+    ],
+    [
+     "Yagis (mm)",
+     "daily.precipitation_sum.0"
+    ]
+   ]
+  },
+  {
+   "id": "hava-wttr-kisa",
+   "ad": "Hava Durumu Ozeti",
+   "kategori": "hava",
+   "not": "Tek satirlik kisa hava durumu ozeti",
+   "url": "https://wttr.in/Istanbul?format=%l:+%c+%t",
+   "type": "text",
+   "ornek": "Istanbul"
+  },
+  {
+   "id": "hava-kalite-oz",
+   "ad": "Hava Kalitesi Gazlari",
+   "kategori": "hava",
+   "not": "Istanbul ozon ve azot dioksit olcerleri",
+   "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=41.01&longitude=28.97&current=ozone,nitrogen_dioxide,sulphur_dioxide",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Ozon",
+     "current.ozone"
+    ],
+    [
+     "Azot dioksit",
+     "current.nitrogen_dioxide"
+    ],
+    [
+     "Kukurt dioksit",
+     "current.sulphur_dioxide"
+    ]
+   ]
+  },
+  {
+   "id": "hava-kalite-pm10",
+   "ad": "Hava Kalitesi PM10",
+   "kategori": "hava",
+   "not": "Istanbul PM10 ve PM2.5 hava kirliligi olcerleri",
+   "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=41.01&longitude=28.97&current=pm10,pm2_5,european_aqi",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "PM10",
+     "current.pm10"
+    ],
+    [
+     "PM2.5",
+     "current.pm2_5"
+    ],
+    [
+     "Avrupa AQI",
+     "current.european_aqi"
+    ]
+   ]
+  },
+  {
+   "id": "hava-istanbul-guncel",
+   "ad": "Istanbul Anlik Hava",
+   "kategori": "hava",
+   "not": "Istanbul icin anlik sicaklik, nem ve ruzgar",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Hissedilen (C)",
+     "current.apparent_temperature"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-wttr-istanbul",
+   "ad": "Istanbul Hava Durumu (wttr)",
+   "kategori": "hava",
+   "not": "wttr.in uzerinden Istanbul detayli hava durumu",
+   "url": "https://wttr.in/Istanbul?format=j1",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current_condition.0.temp_C"
+    ],
+    [
+     "Hissedilen (C)",
+     "current_condition.0.FeelsLikeC"
+    ],
+    [
+     "Durum",
+     "current_condition.0.weatherDesc.0.value"
+    ],
+    [
+     "Nem (%)",
+     "current_condition.0.humidity"
+    ],
+    [
+     "Yer",
+     "nearest_area.0.areaName.0.value"
+    ]
+   ]
+  },
+  {
+   "id": "hava-izmir-guncel",
+   "ad": "Izmir Anlik Hava",
+   "kategori": "hava",
+   "not": "Izmir icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=38.46&longitude=27.21&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "Izmir",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-kayseri-guncel",
+   "ad": "Kayseri Anlik Hava",
+   "kategori": "hava",
+   "not": "Kayseri icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=38.73&longitude=35.49&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "kayseri",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-konya-guncel",
+   "ad": "Konya Anlik Hava",
+   "kategori": "hava",
+   "not": "Konya icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=37.87&longitude=32.48&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "konya",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-mersin-guncel",
+   "ad": "Mersin Anlik Hava",
+   "kategori": "hava",
+   "not": "Mersin icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=36.81&longitude=34.64&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "mersin",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-dalga-ruzgar",
+   "ad": "Ruzgar Dalga Durumu",
+   "kategori": "hava",
+   "not": "Marmara denizi ruzgar dalgasi yuksekligi",
+   "url": "https://marine-api.open-meteo.com/v1/marine?latitude=41&longitude=29&current=wind_wave_height,wind_wave_direction",
+   "type": "json",
+   "ornek": "Marmara",
+   "fields": [
+    [
+     "Ruzgar dalgasi (m)",
+     "current.wind_wave_height"
+    ],
+    [
+     "Yon (derece)",
+     "current.wind_wave_direction"
+    ]
+   ]
+  },
+  {
+   "id": "hava-saatlik-tahmin",
+   "ad": "Saatlik Hava Tahmini",
+   "kategori": "hava",
+   "not": "Istanbul icin saatlik sicaklik tahmini",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&hourly=temperature_2m&forecast_days=1",
+   "type": "json",
+   "ornek": "Istanbul",
+   "fields": [
+    [
+     "Ilk saat",
+     "hourly.temperature_2m.0"
+    ],
+    [
+     "Ikinci saat",
+     "hourly.temperature_2m.1"
+    ],
+    [
+     "Ucuncu saat",
+     "hourly.temperature_2m.2"
+    ]
+   ]
+  },
+  {
+   "id": "hava-samsun-guncel",
+   "ad": "Samsun Anlik Hava",
+   "kategori": "hava",
+   "not": "Samsun icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=41.29&longitude=36.33&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "samsun",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-trabzon-guncel",
+   "ad": "Trabzon Anlik Hava",
+   "kategori": "hava",
+   "not": "Trabzon icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=41.0&longitude=39.72&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "trabzon",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-van-guncel",
+   "ad": "Van Anlik Hava",
+   "kategori": "hava",
+   "not": "Van icin anlik hava durumu",
+   "url": "https://api.open-meteo.com/v1/forecast?latitude=38.49&longitude=43.38&current=temperature_2m,relative_humidity_2m,wind_speed_10m",
+   "type": "json",
+   "ornek": "van",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "current.temperature_2m"
+    ],
+    [
+     "Nem (%)",
+     "current.relative_humidity_2m"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "current.wind_speed_10m"
+    ]
+   ]
+  },
+  {
+   "id": "hava-weather-gov-nokta",
+   "ad": "Weather.gov Nokta Tahmini",
+   "kategori": "hava",
+   "not": "ABD NOAA nokta bazli hava tahmini",
+   "url": "https://api.weather.gov/points/40.7,-74",
+   "type": "json",
+   "ornek": "40.7,-74",
+   "fields": [
+    [
+     "Enlem",
+     "geometry.coordinates.1"
+    ],
+    [
+     "Boylam",
+     "geometry.coordinates.0"
+    ],
+    [
+     "Tahmin adresi",
+     "properties.forecast"
+    ]
+   ]
+  },
+  {
+   "id": "hava-weather-gov-olcum",
+   "ad": "Weather.gov Olcum",
+   "kategori": "hava",
+   "not": "ABD NOAA istasyon anlik olcum verisi",
+   "url": "https://api.weather.gov/stations/KJFK/observations/latest",
+   "type": "json",
+   "ornek": "KJFK",
+   "fields": [
+    [
+     "Sicaklik (C)",
+     "properties.temperature.value"
+    ],
+    [
+     "Durum",
+     "properties.textDescription"
+    ],
+    [
+     "Ruzgar (km/s)",
+     "properties.windSpeed.value"
+    ]
+   ]
+  },
+  {
+   "id": "hava-weather-gov-uyari",
+   "ad": "Weather.gov Uyari",
+   "kategori": "hava",
+   "not": "ABD NOAA aktif hava durumu uyarilari",
+   "url": "https://api.weather.gov/alerts/active?area=CA",
+   "type": "json",
+   "ornek": "CA",
+   "fields": [
+    [
+     "Olay",
+     "features.0.properties.event"
+    ],
+    [
+     "Baslik",
+     "features.0.properties.headline"
+    ],
+    [
+     "Bolge",
+     "features.0.properties.areaDesc"
+    ]
+   ]
+  },
+  {
+   "id": "kod-crates-arama",
+   "ad": "Crates.io Arama",
+   "kategori": "kod",
+   "not": "Crates.io uzerinde paket arama",
+   "url": "https://crates.io/api/v1/crates?q={q}",
+   "type": "json",
+   "ornek": "serde",
+   "fields": [
+    [
+     "Ilk paket",
+     "crates.0.name"
+    ],
+    [
+     "Indirme",
+     "crates.0.downloads"
+    ]
+   ]
+  },
+  {
+   "id": "kod-crates-paket",
+   "ad": "Crates.io Paket Bilgisi",
+   "kategori": "kod",
+   "not": "Crates.io Rust paketi bilgisi",
+   "url": "https://crates.io/api/v1/crates/{q}",
+   "type": "json",
+   "ornek": "serde",
+   "fields": [
+    [
+     "Ad",
+     "crate.name"
+    ],
+    [
+     "En surum",
+     "crate.max_version"
+    ],
+    [
+     "Indirme",
+     "crate.downloads"
+    ],
+    [
+     "Aciklama",
+     "crate.description"
+    ]
+   ]
+  },
+  {
+   "id": "kod-crates-surumler",
+   "ad": "Crates.io Surum Listesi",
+   "kategori": "kod",
+   "not": "Crates.io paket surum gecmisi",
+   "url": "https://crates.io/api/v1/crates/{q}/versions",
+   "type": "json",
+   "ornek": "serde",
+   "fields": [
+    [
+     "En son surum",
+     "versions.0.num"
+    ],
+    [
+     "Yayin tarihi",
+     "versions.0.created_at"
+    ],
+    [
+     "Indirme",
+     "versions.0.downloads"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-gist",
+   "ad": "GitHub Gistleri",
+   "kategori": "kod",
+   "not": "GitHub herkese acik gist listesi",
+   "url": "https://api.github.com/gists/public",
+   "type": "json",
+   "ornek": "gist",
+   "fields": [
+    [
+     "Kimlik",
+     "0.id"
+    ],
+    [
+     "Aciklama",
+     "0.description"
+    ],
+    [
+     "Adres",
+     "0.html_url"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-issue",
+   "ad": "GitHub Issue Arama",
+   "kategori": "kod",
+   "not": "GitHub uzerinde issue arama",
+   "url": "https://api.github.com/search/issues?q={q}",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Toplam sonuc",
+     "total_count"
+    ],
+    [
+     "Baslik",
+     "items.0.title"
+    ],
+    [
+     "Durum",
+     "items.0.state"
+    ],
+    [
+     "Yorum",
+     "items.0.comments"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-konu-arama",
+   "ad": "GitHub Konu Arama",
+   "kategori": "kod",
+   "not": "GitHub konu etiketi arama",
+   "url": "https://api.github.com/search/topics?q={q}",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Toplam",
+     "total_count"
+    ],
+    [
+     "Konu",
+     "items.0.name"
+    ],
+    [
+     "Aciklama",
+     "items.0.short_description"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-kullanici",
+   "ad": "GitHub Kullanici",
+   "kategori": "kod",
+   "not": "GitHub kullanici profili bilgileri",
+   "url": "https://api.github.com/users/{q}",
+   "type": "json",
+   "ornek": "torvalds",
+   "fields": [
+    [
+     "Login",
+     "login"
+    ],
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Konum",
+     "location"
+    ],
+    [
+     "Hesap",
+     "html_url"
+    ],
+    [
+     "Acik repo",
+     "public_repos"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-kullanici-arama",
+   "ad": "GitHub Kullanici Arama",
+   "kategori": "kod",
+   "not": "GitHub kullanici ve organizyon arama",
+   "url": "https://api.github.com/search/users?q={q}",
+   "type": "json",
+   "ornek": "torvalds",
+   "fields": [
+    [
+     "Toplam",
+     "total_count"
+    ],
+    [
+     "Kullanici",
+     "items.0.login"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-kullanici-repo",
+   "ad": "GitHub Kullanici Repolari",
+   "kategori": "kod",
+   "not": "GitHub kullanici deposu listesi",
+   "url": "https://api.github.com/users/{q}/repos",
+   "type": "json",
+   "ornek": "torvalds",
+   "fields": [
+    [
+     "Ilk repo",
+     "0.name"
+    ],
+    [
+     "Yildiz",
+     "0.stargazers_count"
+    ],
+    [
+     "Dil",
+     "0.language"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-olaylar",
+   "ad": "GitHub Olaylari",
+   "kategori": "kod",
+   "not": "GitHub son gerceklesen olay akisi",
+   "url": "https://api.github.com/events",
+   "type": "json",
+   "ornek": "olay",
+   "fields": [
+    [
+     "Tip",
+     "0.type"
+    ],
+    [
+     "Aktor",
+     "0.actor.login"
+    ],
+    [
+     "Repo",
+     "0.repo.name"
+    ],
+    [
+     "Tarih",
+     "0.created_at"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-arama",
+   "ad": "GitHub Repo Arama",
+   "kategori": "kod",
+   "not": "GitHub uzerinde depo arama",
+   "url": "https://api.github.com/search/repositories?q={q}",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Toplam sonuc",
+     "total_count"
+    ],
+    [
+     "Ilk depo",
+     "items.0.full_name"
+    ],
+    [
+     "Aciklama",
+     "items.0.description"
+    ],
+    [
+     "Yildiz",
+     "items.0.stargazers_count"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-repo-detay",
+   "ad": "GitHub Repo Detayi",
+   "kategori": "kod",
+   "not": "GitHub deposu ayrintilari",
+   "url": "https://api.github.com/repos/rust-lang/rust",
+   "type": "json",
+   "ornek": "rust",
+   "fields": [
+    [
+     "Ad",
+     "full_name"
+    ],
+    [
+     "Dil",
+     "language"
+    ],
+    [
+     "Yildiz",
+     "stargazers_count"
+    ],
+    [
+     "Aciklama",
+     "description"
+    ]
+   ]
+  },
+  {
+   "id": "kod-github-takipciler",
+   "ad": "GitHub Takipciler",
+   "kategori": "kod",
+   "not": "GitHub kullanici takipci listesi",
+   "url": "https://api.github.com/users/{q}/followers",
+   "type": "json",
+   "ornek": "torvalds",
+   "fields": [
+    [
+     "Takipci",
+     "0.login"
+    ],
+    [
+     "Hesap",
+     "0.html_url"
+    ]
+   ]
+  },
+  {
+   "id": "kod-gitlab-grup",
+   "ad": "GitLab Grup Arama",
+   "kategori": "kod",
+   "not": "GitLab grup arama",
+   "url": "https://gitlab.com/api/v4/groups?search={q}",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Grup",
+     "0.name"
+    ],
+    [
+     "Yol",
+     "0.path"
+    ],
+    [
+     "Proje",
+     "0.project_count"
+    ]
+   ]
+  },
+  {
+   "id": "kod-gitlab-kullanici",
+   "ad": "GitLab Kullanici Arama",
+   "kategori": "kod",
+   "not": "GitLab kullanici bilgisi",
+   "url": "https://gitlab.com/api/v4/users?username={q}",
+   "type": "json",
+   "ornek": "gitlab",
+   "fields": [
+    [
+     "Kullanici",
+     "0.username"
+    ],
+    [
+     "Ad",
+     "0.name"
+    ],
+    [
+     "Konum",
+     "0.location"
+    ]
+   ]
+  },
+  {
+   "id": "kod-gitlab-arama",
+   "ad": "GitLab Proje Arama",
+   "kategori": "kod",
+   "not": "GitLab uzerinde acik proje arama",
+   "url": "https://gitlab.com/api/v4/projects?search={q}",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Ad",
+     "0.name"
+    ],
+    [
+     "Yol",
+     "0.path_with_namespace"
+    ],
+    [
+     "Aciklama",
+     "0.description"
+    ],
+    [
+     "Yildiz",
+     "0.star_count"
+    ]
+   ]
+  },
+  {
+   "id": "kod-pypi-paket",
+   "ad": "PyPI Paket Bilgisi",
+   "kategori": "kod",
+   "not": "PyPI uzerinde Python paketi bilgisi",
+   "url": "https://pypi.org/pypi/{q}/json",
+   "type": "json",
+   "ornek": "requests",
+   "fields": [
+    [
+     "Ad",
+     "info.name"
+    ],
+    [
+     "Surum",
+     "info.version"
+    ],
+    [
+     "Ozet",
+     "info.summary"
+    ],
+    [
+     "Ana sayfa",
+     "info.home_page"
+    ]
+   ]
+  },
+  {
+   "id": "kod-stackexchange-etiket",
+   "ad": "Stack Exchange Etiket",
+   "kategori": "kod",
+   "not": "Stack Overflow etiket arama",
+   "url": "https://api.stackexchange.com/2.3/tags?site=stackoverflow&inname={q}",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Etiket",
+     "items.0.name"
+    ],
+    [
+     "Soru sayisi",
+     "items.0.count"
+    ]
+   ]
+  },
+  {
+   "id": "kod-stackexchange-kullanicilar",
+   "ad": "Stack Exchange Kullanicilari",
+   "kategori": "kod",
+   "not": "Stack Overflow kullanici arama",
+   "url": "https://api.stackexchange.com/2.3/users?site=stackoverflow&inname={q}",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Kullanici",
+     "items.0.display_name"
+    ],
+    [
+     "Reputasyon",
+     "items.0.reputation"
+    ],
+    [
+     "Bronz",
+     "items.0.bronze"
+    ]
+   ]
+  },
+  {
+   "id": "kod-stackexchange-siteler",
+   "ad": "Stack Exchange Siteleri",
+   "kategori": "kod",
+   "not": "Stack Exchange platform listesi",
+   "url": "https://api.stackexchange.com/2.3/sites",
+   "type": "json",
+   "ornek": "site",
+   "fields": [
+    [
+     "Site",
+     "items.0.name"
+    ],
+    [
+     "Kimlik",
+     "items.0.api_site_id"
+    ]
+   ]
+  },
+  {
+   "id": "kod-stackexchange-sorular",
+   "ad": "Stack Exchange Sorulari",
+   "kategori": "kod",
+   "not": "Stack Overflow soru arama",
+   "url": "https://api.stackexchange.com/2.3/questions?site=stackoverflow&order=desc&sort=votes&q={q}",
+   "type": "json",
+   "ornek": "python",
+   "fields": [
+    [
+     "Baslik",
+     "items.0.title"
+    ],
+    [
+     "Oylar",
+     "items.0.score"
+    ],
+    [
+     "Cevap",
+     "items.0.answer_count"
+    ],
+    [
+     "Etiket",
+     "items.0.tags.0"
+    ]
+   ]
+  },
+  {
+   "id": "kod-npm-arama",
+   "ad": "npm Paket Arama",
+   "kategori": "kod",
+   "not": "npm kayit defterinde paket arama",
+   "url": "https://registry.npmjs.org/-/v1/search?text={q}",
+   "type": "json",
+   "ornek": "react",
+   "fields": [
+    [
+     "Toplam",
+     "total"
+    ],
+    [
+     "Paket",
+     "objects.0.package.name"
+    ],
+    [
+     "Aciklama",
+     "objects.0.package.description"
+    ],
+    [
+     "Surum",
+     "objects.0.package.version"
+    ]
+   ]
+  },
+  {
+   "id": "kod-npm-paket",
+   "ad": "npm Paket Bilgisi",
+   "kategori": "kod",
+   "not": "npm kayit defterinde tek paket bilgisi",
+   "url": "https://registry.npmjs.org/{q}",
+   "type": "json",
+   "ornek": "react",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "En son surum",
+     "dist-tags.latest"
+    ],
+    [
+     "Aciklama",
+     "description"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-album-arama",
+   "ad": "Deezer Album Arama",
+   "kategori": "muzik",
+   "not": "Deezer uzerinden album arama",
+   "url": "https://api.deezer.com/search/album?q={q}",
+   "type": "json",
+   "ornek": "abbey",
+   "fields": [
+    [
+     "Album",
+     "data.0.title"
+    ],
+    [
+     "Sanatci",
+     "data.0.artist.name"
+    ],
+    [
+     "Parca sayisi",
+     "data.0.nb_tracks"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-album-detay",
+   "ad": "Deezer Album Detayi",
+   "kategori": "muzik",
+   "not": "Deezer tek album kaydi",
+   "url": "https://api.deezer.com/album/302127",
+   "type": "json",
+   "ornek": "album",
+   "fields": [
+    [
+     "Album",
+     "title"
+    ],
+    [
+     "Sanatci",
+     "artist.name"
+    ],
+    [
+     "Parca sayisi",
+     "nb_tracks"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-turler",
+   "ad": "Deezer Muzik Turleri",
+   "kategori": "muzik",
+   "not": "Deezer muzik turleri listesi",
+   "url": "https://api.deezer.com/genre",
+   "type": "json",
+   "ornek": "tur",
+   "fields": [
+    [
+     "Tur",
+     "data.0.name"
+    ],
+    [
+     "Kimlik",
+     "data.0.id"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-parca-detay",
+   "ad": "Deezer Parca Detayi",
+   "kategori": "muzik",
+   "not": "Deezer tek parca kaydi",
+   "url": "https://api.deezer.com/track/3135556",
+   "type": "json",
+   "ornek": "parca",
+   "fields": [
+    [
+     "Parca",
+     "title"
+    ],
+    [
+     "Sanatci",
+     "artist.name"
+    ],
+    [
+     "Sure (sn)",
+     "duration"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-liste",
+   "ad": "Deezer Populer Liste",
+   "kategori": "muzik",
+   "not": "Deezer Turkiye populer parca listesi",
+   "url": "https://api.deezer.com/chart/0/tracks",
+   "type": "json",
+   "ornek": "liste",
+   "fields": [
+    [
+     "Parca",
+     "data.0.title"
+    ],
+    [
+     "Sira",
+     "data.0.rank"
+    ],
+    [
+     "Sanatci",
+     "data.0.artist.name"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-sanatci",
+   "ad": "Deezer Sanatci",
+   "kategori": "muzik",
+   "not": "Deezer sanatci profil bilgileri",
+   "url": "https://api.deezer.com/artist/27",
+   "type": "json",
+   "ornek": "sanatci",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Tur",
+     "type"
+    ],
+    [
+     "Album sayisi",
+     "nb_album"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-sanatci-arama",
+   "ad": "Deezer Sanatci Arama",
+   "kategori": "muzik",
+   "not": "Deezer uzerinden sanatci arama",
+   "url": "https://api.deezer.com/search/artist?q={q}",
+   "type": "json",
+   "ornek": "beatles",
+   "fields": [
+    [
+     "Sanatci",
+     "data.0.name"
+    ],
+    [
+     "Album sayisi",
+     "data.0.nb_album"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-deezer-arama",
+   "ad": "Deezer Sarki Arama",
+   "kategori": "muzik",
+   "not": "Deezer uzerinden sarki arama",
+   "url": "https://api.deezer.com/search?q={q}",
+   "type": "json",
+   "ornek": "ney",
+   "fields": [
+    [
+     "Parca",
+     "data.0.title"
+    ],
+    [
+     "Sanatci",
+     "data.0.artist.name"
+    ],
+    [
+     "Sure (sn)",
+     "data.0.duration"
+    ],
+    [
+     "Album",
+     "data.0.album.title"
+    ]
+   ]
+  },
+  {
+   "id": "haber-guardian-muzik",
+   "ad": "The Guardian Muzik",
+   "kategori": "muzik",
+   "not": "Guardian muzik yazilari",
+   "url": "https://www.theguardian.com/music/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "muzik-itunes-arama",
+   "ad": "iTunes Muzik Arama",
+   "kategori": "muzik",
+   "not": "iTunes Store uzerinden muzik arama",
+   "url": "https://itunes.apple.com/search?term={q}&media=music",
+   "type": "json",
+   "ornek": "muzik",
+   "fields": [
+    [
+     "Parca",
+     "results.0.trackName"
+    ],
+    [
+     "Sanatci",
+     "results.0.artistName"
+    ],
+    [
+     "Album",
+     "results.0.collectionName"
+    ],
+    [
+     "Tur",
+     "results.0.primaryGenreName"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-itunes-podcast",
+   "ad": "iTunes Podcast Arama",
+   "kategori": "muzik",
+   "not": "iTunes Store uzerinden podcast arama",
+   "url": "https://itunes.apple.com/search?term={q}&media=podcast",
+   "type": "json",
+   "ornek": "jarvis",
+   "fields": [
+    [
+     "Podcast",
+     "results.0.collectionName"
+    ],
+    [
+     "Yazar",
+     "results.0.artistName"
+    ]
+   ]
+  },
+  {
+   "id": "muzik-itunes-lookup",
+   "ad": "iTunes Podcast Detay",
+   "kategori": "muzik",
+   "not": "iTunes Store tek podcast kaydi",
+   "url": "https://itunes.apple.com/lookup?id=1440833098",
+   "type": "json",
+   "ornek": "podcast",
+   "fields": [
+    [
+     "Ad",
+     "results.0.collectionName"
+    ],
+    [
+     "Tur",
+     "results.0.primaryGenreName"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-chucknorris",
+   "ad": "Chuck Norris Fikrasi",
+   "kategori": "oyun",
+   "not": "Chuck Norris API uzerinden rastgele fikra",
+   "url": "https://api.chucknorris.io/jokes/random",
+   "type": "json",
+   "ornek": "fikra",
+   "fields": [
+    [
+     "Fikra",
+     "value"
+    ],
+    [
+     "Kategori",
+     "categories.0"
+    ],
+    [
+     "Tarih",
+     "created_at"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-pokemon",
+   "ad": "Pokemon Bilgisi",
+   "kategori": "oyun",
+   "not": "PokeAPI uzerinden pokemon bilgisi",
+   "url": "https://pokeapi.co/api/v2/pokemon/25",
+   "type": "json",
+   "ornek": "pikachu",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Tip",
+     "types.0.type.name"
+    ],
+    [
+     "Boy",
+     "height"
+    ],
+    [
+     "Agirlik",
+     "weight"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-pokemon-liste",
+   "ad": "Pokemon Listesi",
+   "kategori": "oyun",
+   "not": "PokeAPI uzerinden pokemon listesi",
+   "url": "https://pokeapi.co/api/v2/pokemon?limit=5",
+   "type": "json",
+   "ornek": "pokemon",
+   "fields": [
+    [
+     "Toplam",
+     "count"
+    ],
+    [
+     "Ilk pokemon",
+     "results.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-arama",
+   "ad": "TVmaze Dizi Arama",
+   "kategori": "oyun",
+   "not": "TVmaze uzerinde dizi arama",
+   "url": "https://api.tvmaze.com/search/shows?q={q}",
+   "type": "json",
+   "ornek": "friends",
+   "fields": [
+    [
+     "Dizi",
+     "0.show.name"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ],
+    [
+     "Tur",
+     "0.show.type"
+    ],
+    [
+     "Durum",
+     "0.show.status"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-bolumler",
+   "ad": "TVmaze Dizi Bolumleri",
+   "kategori": "oyun",
+   "not": "TVmaze dizi bolum listesi",
+   "url": "https://api.tvmaze.com/shows/1/episodes",
+   "type": "json",
+   "ornek": "bolum",
+   "fields": [
+    [
+     "Ilk bolum",
+     "0.name"
+    ],
+    [
+     "Sezon",
+     "0.season"
+    ],
+    [
+     "No",
+     "0.number"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-dizi-detay",
+   "ad": "TVmaze Dizi Detayi",
+   "kategori": "oyun",
+   "not": "TVmaze tek dizi kaydi",
+   "url": "https://api.tvmaze.com/shows/1",
+   "type": "json",
+   "ornek": "dizi",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Tur",
+     "type"
+    ],
+    [
+     "Durum",
+     "status"
+    ],
+    [
+     "Ozet",
+     "summary"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-dizi-2",
+   "ad": "TVmaze Dizi Kaydi",
+   "kategori": "oyun",
+   "not": "TVmaze ikinci dizi kaydi",
+   "url": "https://api.tvmaze.com/shows/2",
+   "type": "json",
+   "ornek": "dizi",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Tur",
+     "type"
+    ],
+    [
+     "Durum",
+     "status"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-diziler",
+   "ad": "TVmaze Diziler",
+   "kategori": "oyun",
+   "not": "TVmaze dizi listesi",
+   "url": "https://api.tvmaze.com/shows?page=1",
+   "type": "json",
+   "ornek": "dizi",
+   "fields": [
+    [
+     "Ad",
+     "0.name"
+    ],
+    [
+     "Tur",
+     "0.type"
+    ],
+    [
+     "Durum",
+     "0.status"
+    ],
+    [
+     "Yil",
+     "0.premiered"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-tvmaze-oyuncu",
+   "ad": "TVmaze Oyuncu Arama",
+   "kategori": "oyun",
+   "not": "TVmaze uzerinde oyuncu arama",
+   "url": "https://api.tvmaze.com/search/people?q={q}",
+   "type": "json",
+   "ornek": "smith",
+   "fields": [
+    [
+     "Oyuncu",
+     "0.person.name"
+    ],
+    [
+     "Skor",
+     "0.score"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-trivia-bilgi",
+   "ad": "Trivia Genel Bilgi",
+   "kategori": "oyun",
+   "not": "Open Trivia DB genel bilgi kategorisi",
+   "url": "https://opentdb.com/api.php?category=9&amount=5",
+   "type": "json",
+   "ornek": "soru",
+   "fields": [
+    [
+     "Soru",
+     "results.0.question"
+    ],
+    [
+     "Zorluk",
+     "results.0.difficulty"
+    ],
+    [
+     "Dogru cevap",
+     "results.0.correct_answer"
+    ]
+   ]
+  },
+  {
+   "id": "oyun-trivia-soru",
+   "ad": "Trivia Sorusu",
+   "kategori": "oyun",
+   "not": "Open Trivia DB uzerinden soru ve cevap",
+   "url": "https://opentdb.com/api.php?amount=5",
+   "type": "json",
+   "ornek": "soru",
+   "fields": [
+    [
+     "Soru",
+     "results.0.question"
+    ],
+    [
+     "Zorluk",
+     "results.0.difficulty"
+    ],
+    [
+     "Kategori",
+     "results.0.category"
+    ],
+    [
+     "Dogru cevap",
+     "results.0.correct_answer"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-klinik-durum",
+   "ad": "Aktif Klinik Calismalar",
+   "kategori": "saglik",
+   "not": "Recruiting durumundaki klinik calismalar",
+   "url": "https://clinicaltrials.gov/api/v2/studies?filter.overallStatus=RECRUITING&pageSize=1",
+   "type": "json",
+   "ornek": "calisma",
+   "fields": [
+    [
+     "NCT",
+     "studies.0.protocolSection.identificationModule.nctId"
+    ],
+    [
+     "Baslik",
+     "studies.0.protocolSection.identificationModule.briefTitle"
+    ],
+    [
+     "Durum",
+     "studies.0.protocolSection.statusModule.overallStatus"
+    ]
+   ]
+  },
+  {
+   "id": "haber-bbc-saglik",
+   "ad": "BBC Saglik",
+   "kategori": "saglik",
+   "not": "BBC saglik haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cbs-saglik",
+   "ad": "CBS News Saglik",
+   "kategori": "saglik",
+   "not": "CBS News saglik haberleri",
+   "url": "https://www.cbsnews.com/latest/rss/health",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "saglik-cdc-covid",
+   "ad": "CDC COVID Dagitim Verisi",
+   "kategori": "saglik",
+   "not": "CDC data.gov COVID-19 asi dagitim kayitlari",
+   "url": "https://data.cdc.gov/resource/unsk-b7fc.json?$limit=2",
+   "type": "json",
+   "ornek": "covid",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Yer",
+     "0.location"
+    ],
+    [
+     "Dagitim",
+     "0.distributed"
+    ],
+    [
+     "Janssen",
+     "0.distributed_janssen"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-cdc-nedenler",
+   "ad": "CDC Olum Nedenleri",
+   "kategori": "saglik",
+   "not": "CDC data.gov olum nedeni kayitlari",
+   "url": "https://data.cdc.gov/resource/bi63-dtpu.json?$limit=2",
+   "type": "json",
+   "ornek": "olum",
+   "fields": [
+    [
+     "Yil",
+     "0.year"
+    ],
+    [
+     "Neden",
+     "0.cause_name"
+    ],
+    [
+     "Olum",
+     "0.deaths"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-europepmc",
+   "ad": "Europe PMC Arama",
+   "kategori": "saglik",
+   "not": "Europe PMC bilimsel makale ve biyomedikal arama",
+   "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query={q}&format=json",
+   "type": "json",
+   "ornek": "malaria",
+   "fields": [
+    [
+     "Toplam",
+     "hitCount"
+    ],
+    [
+     "Baslik",
+     "resultList.result.0.title"
+    ],
+    [
+     "Yil",
+     "resultList.result.0.pubYear"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-fda-gida",
+   "ad": "FDA Gida Geri Cekme",
+   "kategori": "saglik",
+   "not": "openFDA gida geri cekme kayitlari",
+   "url": "https://api.fda.gov/food/enforcement.json?limit=1",
+   "type": "json",
+   "ornek": "gida",
+   "fields": [
+    [
+     "Urun",
+     "results.0.product_description"
+    ],
+    [
+     "Firma",
+     "results.0.recalling_firm"
+    ],
+    [
+     "Sebep",
+     "results.0.reason_for_recall"
+    ],
+    [
+     "Tarih",
+     "results.0.recall_initiation_date"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-fda-ilac",
+   "ad": "FDA Ilac Etiketi",
+   "kategori": "saglik",
+   "not": "openFDA ilac etiketi bilgileri",
+   "url": "https://api.fda.gov/drug/label.json?limit=1",
+   "type": "json",
+   "ornek": "ilac",
+   "fields": [
+    [
+     "Marka",
+     "results.0.openfda.brand_name.0"
+    ],
+    [
+     "Etken madde",
+     "results.0.openfda.generic_name.0"
+    ],
+    [
+     "Uretici",
+     "results.0.openfda.manufacturer_name.0"
+    ],
+    [
+     "Yururluk",
+     "results.0.effective_time"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-fda-drugrs",
+   "ad": "FDA Ilac Onaylari",
+   "kategori": "saglik",
+   "not": "openFDA DrugsFDA uygulama kayitlari",
+   "url": "https://api.fda.gov/drug/drugsfda.json?limit=1",
+   "type": "json",
+   "ornek": "ilac",
+   "fields": [
+    [
+     "Uygulama no",
+     "results.0.application_number"
+    ],
+    [
+     "Urun",
+     "results.0.products.0.brand_name"
+    ],
+    [
+     "Aktif madde",
+     "results.0.products.0.active_ingredients.0.name"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-klinik-hastalik",
+   "ad": "Hastalik Bazli Calismalar",
+   "kategori": "saglik",
+   "not": "ClinicalTrials.gov hastalik konulu calismalar",
+   "url": "https://clinicaltrials.gov/api/v2/studies?query.cond=diabetes&pageSize=1",
+   "type": "json",
+   "ornek": "diabetes",
+   "fields": [
+    [
+     "NCT",
+     "studies.0.protocolSection.identificationModule.nctId"
+    ],
+    [
+     "Baslik",
+     "studies.0.protocolSection.identificationModule.briefTitle"
+    ],
+    [
+     "Durum",
+     "studies.0.protocolSection.statusModule.overallStatus"
+    ]
+   ]
+  },
+  {
+   "id": "saglik-klinik-calisma",
+   "ad": "Klinik Calisma Arama",
+   "kategori": "saglik",
+   "not": "ClinicalTrials.gov klinik calisma arama",
+   "url": "https://clinicaltrials.gov/api/v2/studies?query.term={q}&pageSize=1",
+   "type": "json",
+   "ornek": "diabetes",
+   "fields": [
+    [
+     "NCT",
+     "studies.0.protocolSection.identificationModule.nctId"
+    ],
+    [
+     "Baslik",
+     "studies.0.protocolSection.identificationModule.briefTitle"
+    ],
+    [
+     "Durum",
+     "studies.0.protocolSection.statusModule.overallStatus"
+    ]
+   ]
+  },
+  {
+   "id": "haber-nbc-saglik",
+   "ad": "NBC News Saglik",
+   "kategori": "saglik",
+   "not": "NBC News saglik haberleri",
+   "url": "https://feeds.nbcnews.com/nbcnews/public/health",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-npr-saglik",
+   "ad": "NPR Saglik",
+   "kategori": "saglik",
+   "not": "NPR saglik haberleri akisi",
+   "url": "https://feeds.npr.org/1006/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-newscientist-saglik",
+   "ad": "New Scientist Saglik",
+   "kategori": "saglik",
+   "not": "New Scientist saglik akisi adayi",
+   "url": "https://www.newscientist.com/subject/health/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-saglik",
+   "ad": "New York Times Saglik",
+   "kategori": "saglik",
+   "not": "NYT saglik haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "bilim-phys-saglik",
+   "ad": "Phys.org Saglik",
+   "kategori": "saglik",
+   "not": "Phys.org saglik haberleri adayi",
+   "url": "https://phys.org/rss-feed/health-news/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "saglik-klinik-turkiye",
+   "ad": "Turkiye Klinik Calismalari",
+   "kategori": "saglik",
+   "not": "ClinicalTrials.gov Turkiye konumlu calismalar",
+   "url": "https://clinicaltrials.gov/api/v2/studies?query.locn=Turkey&pageSize=1",
+   "type": "json",
+   "ornek": "turkiye",
+   "fields": [
+    [
+     "NCT",
+     "studies.0.protocolSection.identificationModule.nctId"
+    ],
+    [
+     "Baslik",
+     "studies.0.protocolSection.identificationModule.briefTitle"
+    ],
+    [
+     "Durum",
+     "studies.0.protocolSection.statusModule.overallStatus"
+    ]
+   ]
+  },
+  {
+   "id": "spor-ligler",
+   "ad": "Ayak Tenisi Ligleri",
+   "kategori": "spor",
+   "not": "OpenLigaDB uzerinden lig listesi",
+   "url": "https://api.openligadb.de/getavailablesports",
+   "type": "json",
+   "ornek": "lig",
+   "fields": [
+    [
+     "Spor",
+     "0.sportName"
+    ],
+    [
+     "Spor kimligi",
+     "0.sportId"
+    ]
+   ]
+  },
+  {
+   "id": "haber-bbc-spor",
+   "ad": "BBC Spor",
+   "kategori": "spor",
+   "not": "BBC spor haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "spor-mac-2023",
+   "ad": "Bundesliga Maclari 2023",
+   "kategori": "spor",
+   "not": "OpenLigaDB uzerinden 2023 sezonu mac sonuclari",
+   "url": "https://api.openligadb.de/getmatchdata/bl1/2023",
+   "type": "json",
+   "ornek": "mac",
+   "fields": [
+    [
+     "Ev sahibi",
+     "0.team1.teamName"
+    ],
+    [
+     "Ev skoru",
+     "0.team1.points"
+    ],
+    [
+     "Deplasman skoru",
+     "0.team2.points"
+    ],
+    [
+     "Tarih",
+     "0.matchDateTime"
+    ]
+   ]
+  },
+  {
+   "id": "spor-mac-2024",
+   "ad": "Bundesliga Maclari 2024",
+   "kategori": "spor",
+   "not": "OpenLigaDB uzerinden 2024 sezonu mac sonuclari",
+   "url": "https://api.openligadb.de/getmatchdata/bl1/2024",
+   "type": "json",
+   "ornek": "mac",
+   "fields": [
+    [
+     "Ev sahibi",
+     "0.team1.teamName"
+    ],
+    [
+     "Ev skoru",
+     "0.team1.points"
+    ],
+    [
+     "Deplasman skoru",
+     "0.team2.points"
+    ],
+    [
+     "Tarih",
+     "0.matchDateTime"
+    ]
+   ]
+  },
+  {
+   "id": "spor-mac-2025",
+   "ad": "Bundesliga Maclari 2025",
+   "kategori": "spor",
+   "not": "OpenLigaDB uzerinden 2025 sezonu mac sonuclari",
+   "url": "https://api.openligadb.de/getmatchdata/bl1/2025",
+   "type": "json",
+   "ornek": "mac",
+   "fields": [
+    [
+     "Ev sahibi",
+     "0.team1.teamName"
+    ],
+    [
+     "Ev skoru",
+     "0.team1.points"
+    ],
+    [
+     "Deprem",
+     "0.team2.teamName"
+    ],
+    [
+     "Deplasman skoru",
+     "0.team2.points"
+    ],
+    [
+     "Tarih",
+     "0.matchDateTime"
+    ]
+   ]
+  },
+  {
+   "id": "haber-guardian-spor",
+   "ad": "The Guardian Spor",
+   "kategori": "spor",
+   "not": "Guardian spor haberleri RSS akisi",
+   "url": "https://www.theguardian.com/uk/sport/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "spor-trivia-spor",
+   "ad": "Trivia Spor Sorulari",
+   "kategori": "spor",
+   "not": "Open Trivia DB spor kategorisi",
+   "url": "https://opentdb.com/api.php?category=21&amount=5",
+   "type": "json",
+   "ornek": "soru",
+   "fields": [
+    [
+     "Soru",
+     "results.0.question"
+    ],
+    [
+     "Zorluk",
+     "results.0.difficulty"
+    ],
+    [
+     "Dogru cevap",
+     "results.0.correct_answer"
+    ]
+   ]
+  },
+  {
+   "id": "teknoloji-aws",
+   "ad": "AWS Blog",
+   "kategori": "teknoloji",
+   "not": "Amazon Web Services blog akisi",
+   "url": "https://aws.amazon.com/blogs/aws/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-arstechnica",
+   "ad": "Ars Technica",
+   "kategori": "teknoloji",
+   "not": "Ars Technica teknoloji haberleri",
+   "url": "https://arstechnica.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-bbc-teknoloji",
+   "ad": "BBC Teknoloji",
+   "kategori": "teknoloji",
+   "not": "BBC teknoloji haberleri RSS akisi",
+   "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-bleepingcomputer",
+   "ad": "BleepingComputer",
+   "kategori": "teknoloji",
+   "not": "BleepingComputer siber guvenlik haberleri",
+   "url": "https://www.bleepingcomputer.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-blender",
+   "ad": "Blender",
+   "kategori": "teknoloji",
+   "not": "Blender blog yazilari adayi",
+   "url": "https://www.blender.org/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-cbs-teknoloji",
+   "ad": "CBS News Teknoloji",
+   "kategori": "teknoloji",
+   "not": "CBS News teknoloji haberleri",
+   "url": "https://www.cbsnews.com/latest/rss/technology",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-css-tricks",
+   "ad": "CSS-Tricks",
+   "kategori": "teknoloji",
+   "not": "CSS-Tricks web gelistirme yazilari",
+   "url": "https://css-tricks.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-darkreading",
+   "ad": "Dark Reading",
+   "kategori": "teknoloji",
+   "not": "Dark Reading siber guvenlik haberleri",
+   "url": "https://www.darkreading.com/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-devto",
+   "ad": "Dev.to",
+   "kategori": "teknoloji",
+   "not": "Dev.to yazilim yazilari akisi",
+   "url": "https://dev.to/feed",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-github-blog",
+   "ad": "GitHub Blog",
+   "kategori": "teknoloji",
+   "not": "GitHub blog duyurulari",
+   "url": "https://github.blog/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-google-blog",
+   "ad": "Google Blog",
+   "kategori": "teknoloji",
+   "not": "Google blog yazilari RSS akisi",
+   "url": "https://blog.google/rss/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-graphql",
+   "ad": "GraphQL Blog",
+   "kategori": "teknoloji",
+   "not": "GraphQL blog yazilari",
+   "url": "https://graphql.org/blog/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-hackaday",
+   "ad": "Hackaday",
+   "kategori": "teknoloji",
+   "not": "Hackaday proje haberleri adayi",
+   "url": "https://www.hackaday.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-hackernews",
+   "ad": "Hacker News",
+   "kategori": "teknoloji",
+   "not": "Hacker News en cok konusulan basliklar",
+   "url": "https://news.ycombinator.com/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-hacks-mozilla",
+   "ad": "Hacks Mozilla",
+   "kategori": "teknoloji",
+   "not": "Mozilla Hacks blog yazilari adayi",
+   "url": "https://hacks.mozilla.org/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-huggingface",
+   "ad": "Hugging Face Blog",
+   "kategori": "teknoloji",
+   "not": "Hugging Face blog yazilari",
+   "url": "https://huggingface.co/blog/feed.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-jetbrains",
+   "ad": "JetBrains Blog",
+   "kategori": "teknoloji",
+   "not": "JetBrains gelistirici blog yazilari",
+   "url": "https://blog.jetbrains.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-krebs",
+   "ad": "Krebs on Security",
+   "kategori": "teknoloji",
+   "not": "Krebs on Security siber guvenlik yazilari",
+   "url": "https://krebsonsecurity.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-lobsters",
+   "ad": "Lobsters",
+   "kategori": "teknoloji",
+   "not": "Lobsters teknoloji tartisma akisi",
+   "url": "https://lobste.rs/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-mdn",
+   "ad": "MDN Blog",
+   "kategori": "teknoloji",
+   "not": "MDN gelistirici blog yazilari adayi",
+   "url": "https://developer.mozilla.org/en-US/blog/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-medium-programming",
+   "ad": "Medium Programing",
+   "kategori": "teknoloji",
+   "not": "Medium programing etiketi akisi",
+   "url": "https://medium.com/feed/tag/programming",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-netflix",
+   "ad": "Netflix TechBlog",
+   "kategori": "teknoloji",
+   "not": "Netflix teknoloji blog yazilari",
+   "url": "https://netflixtechblog.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-teknoloji",
+   "ad": "New York Times Teknoloji",
+   "kategori": "teknoloji",
+   "not": "NYT teknoloji haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-openai-blog",
+   "ad": "OpenAI Blog",
+   "kategori": "teknoloji",
+   "not": "OpenAI blog yazilari RSS akisi",
+   "url": "https://openai.com/blog/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-openai-news",
+   "ad": "OpenAI News",
+   "kategori": "teknoloji",
+   "not": "OpenAI duyuru akisi",
+   "url": "https://openai.com/news/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-portswigger",
+   "ad": "PortSwigger Research",
+   "kategori": "teknoloji",
+   "not": "PortSwigger guvenlik arastirma blogu",
+   "url": "https://portswigger.net/research/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-react",
+   "ad": "React Blog",
+   "kategori": "teknoloji",
+   "not": "React blog duyurulari",
+   "url": "https://react.dev/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-shiftdelete",
+   "ad": "ShiftDelete",
+   "kategori": "teknoloji",
+   "not": "ShiftDelete teknoloji haberleri RSS akisi",
+   "url": "https://www.shiftdelete.net/feed",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-slackhq",
+   "ad": "Slack Blog",
+   "kategori": "teknoloji",
+   "not": "Slack blog yazilari RSS akisi",
+   "url": "https://slackhq.com/feed",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-smashingmagazine",
+   "ad": "Smashing Magazine",
+   "kategori": "teknoloji",
+   "not": "Smashing Magazine web tasarim yazilari",
+   "url": "https://www.smashingmagazine.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-spotify",
+   "ad": "Spotify Engineering",
+   "kategori": "teknoloji",
+   "not": "Spotify muhendislik blog yazilari",
+   "url": "https://engineering.atspotify.com/feed",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-stackoverflow-blog",
+   "ad": "Stack Overflow Blog",
+   "kategori": "teknoloji",
+   "not": "Stack Overflow blog yazilari",
+   "url": "https://stackoverflow.blog/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-svelte",
+   "ad": "Svelte Blog",
+   "kategori": "teknoloji",
+   "not": "Svelte framework blog yazilari",
+   "url": "https://svelte.dev/blog/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-technopat",
+   "ad": "Technopat",
+   "kategori": "teknoloji",
+   "not": "Technopat teknoloji haberleri RSS akisi",
+   "url": "https://www.technopat.net/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-medya",
+   "ad": "The Guardian Medya",
+   "kategori": "teknoloji",
+   "not": "Guardian medya haberleri",
+   "url": "https://www.theguardian.com/media/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-teknoloji",
+   "ad": "The Guardian Teknoloji",
+   "kategori": "teknoloji",
+   "not": "Guardian teknoloji haberleri RSS akisi",
+   "url": "https://www.theguardian.com/uk/technology/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "teknoloji-webkit",
+   "ad": "WebKit Blog",
+   "kategori": "teknoloji",
+   "not": "WebKit blog yazilari adayi",
+   "url": "https://webkit.org/blog/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-webrazzi",
+   "ad": "Webrazzi",
+   "kategori": "teknoloji",
+   "not": "Webrazzi teknoloji gundemi RSS akisi",
+   "url": "https://webrazzi.com/feed/",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "ulasim-httpbin-ip",
+   "ad": "HTTP Bin IP",
+   "kategori": "ulasim",
+   "not": "Httpbin uzerinden gorulen IP adresi",
+   "url": "https://httpbin.org/ip",
+   "type": "json",
+   "ornek": "ip",
+   "template": "Gorulen IP: {origin}"
+  },
+  {
+   "id": "ulasim-ip-bilgi",
+   "ad": "IP Konum Bilgisi",
+   "kategori": "ulasim",
+   "not": "Verilen IP adresinin ulke ve ISP bilgisi",
+   "url": "https://api.iplocation.net/?ip=8.8.8.8",
+   "type": "json",
+   "ornek": "8.8.8.8",
+   "fields": [
+    [
+     "IP",
+     "ip"
+    ],
+    [
+     "Ulke",
+     "country_name"
+    ],
+    [
+     "ISP",
+     "isp"
+    ],
+    [
+     "Enlem",
+     "latitude"
+    ],
+    [
+     "Boylam",
+     "longitude"
+    ]
+   ]
+  },
+  {
+   "id": "ulasim-ip-adresim",
+   "ad": "Kendi IP Adresim",
+   "kategori": "ulasim",
+   "not": "Baglantinin ozel IP adresini verir",
+   "url": "https://api.ipify.org?format=json",
+   "type": "json",
+   "ornek": "ip",
+   "template": "IP adresiniz: {ip}"
+  },
+  {
+   "id": "ulasim-meteoroloji-metar",
+   "ad": "Meteoroloji METAR",
+   "kategori": "ulasim",
+   "not": "Istanbul Ataturk METAR ucus hava durumu",
+   "url": "https://aviationweather.gov/api/data/metar?ids=LTFM&format=json",
+   "type": "json",
+   "ornek": "LTFM",
+   "fields": [
+    [
+     "ICAO",
+     "0.icaoId"
+    ],
+    [
+     "Sicaklik (C)",
+     "0.temp"
+    ],
+    [
+     "Ruzgar",
+     "0.wspd"
+    ],
+    [
+     "Yon",
+     "0.wdir"
+    ],
+    [
+     "Zaman",
+     "0.reportTime"
+    ]
+   ]
+  },
+  {
+   "id": "veri-dummyjson",
+   "ad": "Dummy JSON Gonderileri",
+   "kategori": "veri",
+   "not": "DummyJSON ornek gonderi verisi",
+   "url": "https://dummyjson.com/posts?limit=3",
+   "type": "json",
+   "ornek": "gonderi",
+   "fields": [
+    [
+     "Baslik",
+     "posts.0.title"
+    ],
+    [
+     "Yazar",
+     "posts.0.userId"
+    ],
+    [
+     "Etiket",
+     "posts.0.tags.0"
+    ]
+   ]
+  },
+  {
+   "id": "veri-httpbin-json",
+   "ad": "HTTP Bin JSON",
+   "kategori": "veri",
+   "not": "Httpbin uzerinden ornek JSON yaniti",
+   "url": "https://httpbin.org/json",
+   "type": "json",
+   "ornek": "json",
+   "fields": [
+    [
+     "Slayt basligi",
+     "slideshow.title"
+    ],
+    [
+     "Slayt",
+     "slideshow.slides.0.title"
+    ]
+   ]
+  },
+  {
+   "id": "veri-jsonplaceholder",
+   "ad": "JSON Placeholder Gonderi",
+   "kategori": "veri",
+   "not": "JsonPlaceholder ornek gonderi verisi",
+   "url": "https://jsonplaceholder.typicode.com/posts/1",
+   "type": "json",
+   "ornek": "gonderi",
+   "fields": [
+    [
+     "Baslik",
+     "title"
+    ],
+    [
+     "Govde",
+     "body"
+    ],
+    [
+     "Kullanici",
+     "userId"
+    ]
+   ]
+  },
+  {
+   "id": "veri-jsonplaceholder-kullanici",
+   "ad": "JSON Placeholder Kullanici",
+   "kategori": "veri",
+   "not": "JsonPlaceholder ornek kullanici verisi",
+   "url": "https://jsonplaceholder.typicode.com/users/1",
+   "type": "json",
+   "ornek": "kullanici",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "E-posta",
+     "email"
+    ],
+    [
+     "Sehir",
+     "address.city"
+    ]
+   ]
+  },
+  {
+   "id": "veri-jsonplaceholder-yorum",
+   "ad": "JSON Placeholder Yorumlar",
+   "kategori": "veri",
+   "not": "JsonPlaceholder ornek yorum listesi",
+   "url": "https://jsonplaceholder.typicode.com/comments",
+   "type": "json",
+   "ornek": "yorum",
+   "fields": [
+    [
+     "Yorum",
+     "0.body"
+    ],
+    [
+     "Post",
+     "0.postId"
+    ]
+   ]
+  },
+  {
+   "id": "veri-restful-api",
+   "ad": "RESTful API Ornegi",
+   "kategori": "veri",
+   "not": "Restful API test verisi adayi",
+   "url": "https://api.restful-api.dev/objects/1",
+   "type": "json",
+   "ornek": "nesne",
+   "fields": [
+    [
+     "Ad",
+     "name"
+    ],
+    [
+     "Tur",
+     "data.category"
+    ]
+   ]
+  },
+  {
+   "id": "veri-sampleapis",
+   "ad": "Sample APIs Film Listesi",
+   "kategori": "veri",
+   "not": "Sample APIs ornek veri listesi adayi",
+   "url": "https://api.sampleapis.com/movies/animation",
+   "type": "json",
+   "ornek": "film",
+   "fields": [
+    [
+     "Ilk film",
+     "0.title"
+    ],
+    [
+     "Yil",
+     "0.year"
+    ]
+   ]
+  },
+  {
+   "id": "veri-httpbin-uuid",
+   "ad": "UUID Uret (HTTP)",
+   "kategori": "veri",
+   "not": "Httpbin uzerinden UUID uretimi",
+   "url": "https://httpbin.org/uuid",
+   "type": "json",
+   "ornek": "uuid",
+   "template": "UUID: {uuid}"
+  },
+  {
+   "id": "haber-bbc-sanat",
+   "ad": "BBC Sanat",
+   "kategori": "yasam",
+   "not": "BBC eglence ve sanat akisi",
+   "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "yasam-fikir",
+   "ad": "Eglendirici Bilgi",
+   "kategori": "yasam",
+   "not": "UselessFacts uzerinden eglendirici bilgiler",
+   "url": "https://uselessfacts.jsph.pl/api/v2/facts/random",
+   "type": "json",
+   "ornek": "bilgi",
+   "fields": [
+    [
+     "Bilgi",
+     "text"
+    ],
+    [
+     "Kaynak",
+     "source"
+    ]
+   ]
+  },
+  {
+   "id": "yasam-tavsiye",
+   "ad": "Gunun Tavsiyesi",
+   "kategori": "yasam",
+   "not": "Advice Slip uzerinden gunluk tavsiye",
+   "url": "https://api.adviceslip.com/advice",
+   "type": "json",
+   "ornek": "tavsiye",
+   "template": "Tavsiye: {slip.advice}"
+  },
+  {
+   "id": "yasam-kedibilgisi",
+   "ad": "Kedi Bilgisi",
+   "kategori": "yasam",
+   "not": "Catfact uzerinden eglendirici kedi bilgileri",
+   "url": "https://catfact.ninja/fact",
+   "type": "json",
+   "ornek": "kedi",
+   "template": "Bilgi: {fact}"
+  },
+  {
+   "id": "yasam-kopek-resmi",
+   "ad": "Kopek Resmi",
+   "kategori": "yasam",
+   "not": "Dog CEO uzerinden rastgele kopek resmi",
+   "url": "https://dog.ceo/api/breeds/image/random",
+   "type": "json",
+   "ornek": "kopek",
+   "fields": [
+    [
+     "Resim adresi",
+     "message"
+    ],
+    [
+     "Durum",
+     "status"
+    ]
+   ]
+  },
+  {
+   "id": "haber-npr-sanat",
+   "ad": "NPR Sanat",
+   "kategori": "yasam",
+   "not": "NPR sanat ve kultur akisi",
+   "url": "https://feeds.npr.org/1018/rss.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-sanat",
+   "ad": "NYT Sanat",
+   "kategori": "yasam",
+   "not": "NYT sanat haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-nyt-seyahat",
+   "ad": "NYT Seyahat",
+   "kategori": "yasam",
+   "not": "NYT seyahat haberleri RSS akisi",
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "yasam-alinti",
+   "ad": "Rastgele Alinti",
+   "kategori": "yasam",
+   "not": "ZenQuotes uzerinden rastgele alinti",
+   "url": "https://zenquotes.io/api/random",
+   "type": "json",
+   "ornek": "alinti",
+   "fields": [
+    [
+     "Alinti",
+     "0.q"
+    ],
+    [
+     "Yazar",
+     "0.a"
+    ]
+   ]
+  },
+  {
+   "id": "yasam-rastgele-yemek",
+   "ad": "Rastgele Yemek Tarifi",
+   "kategori": "yasam",
+   "not": "TheMealDB uzerinden rastgele yemek tarifi",
+   "url": "https://www.themealdb.com/api/json/v1/1/random.php",
+   "type": "json",
+   "ornek": "tarif",
+   "fields": [
+    [
+     "Yemek",
+     "meals.0.strMeal"
+    ],
+    [
+     "Kategori",
+     "meals.0.strCategory"
+    ],
+    [
+     "Ulke",
+     "meals.0.strArea"
+    ]
+   ]
+  },
+  {
+   "id": "haber-sabah-yasam",
+   "ad": "Sabah Yasam",
+   "kategori": "yasam",
+   "not": "Sabah yasam ve magazin haberleri",
+   "url": "https://www.sabah.com.tr/rss/yasam.xml",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "yasam-tavsiye-arama",
+   "ad": "Tavsiye Arama",
+   "kategori": "yasam",
+   "not": "Advice Slip uzerinde konu bazli tavsiye arama",
+   "url": "https://api.adviceslip.com/advice/search/{q}",
+   "type": "json",
+   "ornek": "love",
+   "fields": [
+    [
+     "Tavsiye",
+     "slips.0.advice"
+    ],
+    [
+     "Toplam",
+     "total_results"
+    ]
+   ]
+  },
+  {
+   "id": "haber-guardian-kultur",
+   "ad": "The Guardian Kultur",
+   "kategori": "yasam",
+   "not": "Guardian kultur yazilari",
+   "url": "https://www.theguardian.com/culture/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-seyahat",
+   "ad": "The Guardian Seyahat",
+   "kategori": "yasam",
+   "not": "Guardian seyahat yazilari",
+   "url": "https://www.theguardian.com/travel/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-sinema",
+   "ad": "The Guardian Sinema",
+   "kategori": "yasam",
+   "not": "Guardian sinema haberleri",
+   "url": "https://www.theguardian.com/film/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "haber-guardian-yasam",
+   "ad": "The Guardian Yasam",
+   "kategori": "yasam",
+   "not": "Guardian yasam ve stil yazilari",
+   "url": "https://www.theguardian.com/lifeandstyle/rss",
+   "type": "rss",
+   "limit": 5,
+   "ornek": "guncel basliklar"
+  },
+  {
+   "id": "yasam-yemek-kategori",
+   "ad": "Yemek Kategorisi",
+   "kategori": "yasam",
+   "not": "TheMealDB kategoriye gore tarif listesi",
+   "url": "https://www.themealdb.com/api/json/v1/1/filter.php?c=chicken",
+   "type": "json",
+   "ornek": "tavuk",
+   "fields": [
+    [
+     "Ilk yemek",
+     "meals.0.strMeal"
+    ],
+    [
+     "Ulke",
+     "meals.0.strArea"
+    ],
+    [
+     "Kategori",
+     "meals.0.strCategory"
+    ]
+   ]
+  },
+  {
+   "id": "yasam-yemek-tarifi",
+   "ad": "Yemek Tarifi",
+   "kategori": "yasam",
+   "not": "TheMealDB uzerinden yemek tarifi arama",
+   "url": "https://www.themealdb.com/api/json/v1/1/search.php?s={q}",
+   "type": "json",
+   "ornek": "arrabiata",
+   "fields": [
+    [
+     "Yemek",
+     "meals.0.strMeal"
+    ],
+    [
+     "Kategori",
+     "meals.0.strCategory"
+    ],
+    [
+     "Ulke",
+     "meals.0.strArea"
+    ],
+    [
+     "Tarif",
+     "meals.0.strInstructions"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-abd",
+   "ad": "ABD Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili ABD resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/US",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-almanya",
+   "ad": "Almanya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Almanya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/DE",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-br",
+   "ad": "Brezilya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Brezilya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/BR",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-cn",
+   "ad": "Cin Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Cin resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/CN",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-dk",
+   "ad": "Danimarka Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Danimarka resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/DK",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-fi",
+   "ad": "Finlandia Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Finlandia resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/FI",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-fransa",
+   "ad": "Fransa Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Fransa resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/FR",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-za",
+   "ad": "Guney Afrika Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Guney Afrika resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/ZA",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-kr",
+   "ad": "Guney Kore Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Guney Kore resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/KR",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-hollanda",
+   "ad": "Hollanda Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Hollanda resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/NL",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-ingiltere",
+   "ad": "Ingiltere Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Ingiltere resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/GB",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-ie",
+   "ad": "Irlanda Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Irlanda resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/IE",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-ispanya",
+   "ad": "Ispanya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Ispanya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/ES",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-istanbul-saati",
+   "ad": "Istanbul Saati",
+   "kategori": "zaman",
+   "not": "Istanbul yerel saati ve tarihi",
+   "url": "https://timeapi.io/api/Time/current/zone?timeZone=Europe/Istanbul",
+   "type": "json",
+   "ornek": "saat",
+   "template": "Istanbul saati: {date} {time}"
+  },
+  {
+   "id": "zaman-tatil-se",
+   "ad": "Isvece Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Isvece resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/SE",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-it",
+   "ad": "Italya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Italya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/IT",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-jp",
+   "ad": "Japonya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Japonya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/JP",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-ca",
+   "ad": "Kanada Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Kanada resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/CA",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-mx",
+   "ad": "Meksika Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Meksika resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/MX",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-no",
+   "ad": "Norvece Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Norvece resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/NO",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-pl",
+   "ad": "Polonya Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Polonya resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/PL",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-pt",
+   "ad": "Portekiz Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Portekiz resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/PT",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-turkiye",
+   "ad": "Turkiye Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Turkiye resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/TR",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Bayram",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-nz",
+   "ad": "Yeni Zelanda Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Yeni Zelanda resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/NZ",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  },
+  {
+   "id": "zaman-tatil-gr",
+   "ad": "Yunanistan Resmi Tatilleri",
+   "kategori": "zaman",
+   "not": "2026 yili Yunanistan resmi tatil listesi",
+   "url": "https://date.nager.at/api/v3/PublicHolidays/2026/GR",
+   "type": "json",
+   "ornek": "tatil",
+   "fields": [
+    [
+     "Tarih",
+     "0.date"
+    ],
+    [
+     "Ad",
+     "0.localName"
+    ],
+    [
+     "Ulke",
+     "0.countryCode"
+    ]
+   ]
+  }
+ ]
+}

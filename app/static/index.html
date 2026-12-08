@@ -12,7 +12,7 @@
   <script defer src="vendor/three.min.js"></script>
   <script defer src="orb2d.js"></script>
   <script defer src="orb.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=1110"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -243,6 +243,7 @@
         <button type="button" class="tool-tab" data-tab="spell" role="tab" aria-selected="false">Yazim</button>
         <button type="button" class="tool-tab" data-tab="schedule" role="tab" aria-selected="false">Zamanlayici</button>
         <button type="button" class="tool-tab" data-tab="corpus" role="tab" aria-selected="false">Arastirma</button>
+        <button type="button" class="tool-tab" data-tab="systems" role="tab" aria-selected="false">Sistemler</button>
       </div>
       <div class="drawer-body">
 
@@ -387,6 +388,22 @@
           </div>
           <div class="tool-note" id="corpus-note"></div>
           <div class="corpus-list" id="corpus-list"></div>
+        </section>
+
+        <!-- Sistem kayit defteri: ucretsiz HTTP sistemleri -->
+        <section class="tool-pane" data-pane="systems" hidden>
+          <div class="tool-row">
+            <input type="search" id="sys-q" class="field" placeholder="Sistem ara (doviz, altin, deprem, nasa...)" autocomplete="off" />
+            <select id="sys-cat" class="field field-sm" title="Kategori">
+              <option value="">Tum kategoriler</option>
+            </select>
+            <input type="text" id="sys-arg" class="field" placeholder="Sorgu (or. USD, Istanbul, deprem)" autocomplete="off" />
+            <button type="button" class="ghost-btn small" id="btn-sys-run">Calistir</button>
+            <button type="button" class="ghost-btn small" id="btn-sys-refresh">Yenile</button>
+          </div>
+          <div class="tool-note" id="sys-note">Sistemler yukleniyor...</div>
+          <div class="systems-grid" id="sys-grid"></div>
+          <div class="system-out" id="sys-out" hidden></div>
         </section>
 
       </div>

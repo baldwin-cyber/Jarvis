@@ -5,6 +5,11 @@ $DST = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis-Kaynak'
 
 # 1) Uygulama kodu (data klasoru haric - veritabani kopyalanmaz)
 Copy-Item "$SRC\app\*.py" "$DST\app\" -Force
+# 1a) Sistem kayit defteri katalogu (JSON - *.py degil, ayri kopyalanir)
+if (Test-Path "$SRC\app\systems_catalog.json") {
+    Copy-Item "$SRC\app\systems_catalog.json" "$DST\app\systems_catalog.json" -Force
+    Write-Output '  katalog: app\systems_catalog.json'
+}
 if (Test-Path "$DST\app\static") { Remove-Item "$DST\app\static" -Recurse -Force }
 Copy-Item "$SRC\app\static" "$DST\app\static" -Recurse -Force
 

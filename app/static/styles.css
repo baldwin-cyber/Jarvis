@@ -876,6 +876,58 @@ body {
 .corpus-alinti { margin-top: 5px; font-size: 12px; line-height: 1.5; color: var(--txt-dim); white-space: pre-wrap; word-break: break-word; }
 
 /* ---------------- Azaltılmış hareket ---------------- */
+
+/* ---------------- Canli ceviri / duzenleme / Gemini yardimi ---------------- */
+.bubble-tr {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent);
+  background: rgba(79, 214, 255, .07);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--txt-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bubble-tr:empty { display: none; }
+.bubble-wait { opacity: .6; }
+.bubble[contenteditable="true"]:hover { outline: 1px dashed var(--stroke-strong); outline-offset: 2px; }
+.bubble[contenteditable="true"]:focus { outline: 1px solid var(--accent); outline-offset: 2px; }
+.msg-edited .bubble { border-left: 2px solid var(--warn); }
+.msg-edited .stamp::after { content: " - duzenlendi"; color: var(--warn); }
+
+/* ---------------- Sistemler paneli ---------------- */
+.systems-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
+.system-card {
+  text-align: left;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  cursor: pointer;
+  color: var(--txt);
+  font: inherit;
+}
+.system-card:hover { background: var(--glass-strong); border-color: var(--stroke-strong); }
+.system-card .sc-ad { font-size: 12.5px; font-weight: 600; }
+.system-card .sc-kategori { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-top: 3px; }
+.system-card .sc-not { font-size: 11px; color: var(--txt-faint); margin-top: 4px; line-height: 1.4; }
+.system-out {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--txt-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

@@ -42,24 +42,45 @@ try:
     import corpus
 except Exception:
     corpus = None
+try:
+    import weather
+except Exception:
+    weather = None
+try:
+    import websearch
+except Exception:
+    websearch = None
+try:
+    import modelmgr
+except Exception:
+    modelmgr = None
+try:
+    import systems
+except Exception:
+    systems = None
 from llm import LlamaClient
 from memory import Memory
 
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 CONTEXT_TOKENS = int(os.environ.get("JARVIS_CTX", "16384"))
 RESERVED_TOKENS = 1600
-MAX_PROMPT_TOKENS = 170   # zayif CPU'da prompt degerlendirmesi pahali (her token ~63 ms)
+MAX_PROMPT_TOKENS = 1200  # degisken baglam butcesi (ozet + bellek + arsiv + hava + web)
 CHARS_PER_TOKEN = 2.8
 LLM_URL = os.environ.get("JARVIS_LLM_URL", "http://127.0.0.1:8080")
 
-SYSTEM_PROMPT = """Sen JARVIS'sin: Turkce kisa yazilim asistani.
-Once en fazla 2 cumle yaz.
-Komut calistirmak icin <CMD reason="aciklama">komut</CMD> biciminde yaz.
-Dosya yazmak icin <WRITE path="dosya.py">kod</WRITE> biciminde yaz.
-Sadece proje klasorune yaz. Sistem klasorlerine dokunma. Silme yok."""
+SYSTEM_PROMPT = """Sen JARVIS'sin. Kurallar:
+- SADECE kullanici mesajindaki istegi yap; kafasina gore ek is yapma.
+- Bildiginden baska bir sey uydurma. Emin degilsen "bilmiyorum" de.
+- Is komutu: <CMD reason="aciklama">komut</CMD>
+- Dosya yazma: <WRITE path="dosya.py">kod</WRITE>
+- Sadece proje klasorune yaz. Sistem klasorlerine dokunma. Silme yok.
+- En fazla 3 cumle, Turkce."""
 
 CMD_RE = re.compile(r'<CMD(?:\s+reason="([^"]*)")?\s*>(.*?)</CMD>', re.S)
 WRITE_RE = re.compile(r'<WRITE\s+path="([^"]+)"\s*>(.*?)</WRITE>', re.S)
+# Metne dayali arac cagrisi: model <SYS id="sistem-id">sorgu</SYS> yazar.
+# Sunucu bu etiketi ayiklar, sistemi calistirir ve sonucu modele geri besler.
+SYS_RE = re.compile(r'<SYS\s+id="([^"]*)"\s*>(.*?)</SYS>', re.S | re.I)
 SHELL_RE = re.compile(r'```(?:bash|sh|shell|cmd|powershell|ps1)\s*\n(.*?)```', re.S | re.I)
 # Kucuk modeller bazen etiket yerine "Komut: `dir`" gibi satir ici bicim yazar.
 INLINE_CMD_RE = re.compile(r'(?:Komut|Command)\s*:\s*`([^`\n]{1,200})`', re.I)
@@ -76,9 +97,11 @@ CMD_OPEN_RE = re.compile(r'<CMD\b', re.I)
 CMD_CLOSE_RE = re.compile(r'</CMD>', re.I)
 WRITE_OPEN_RE = re.compile(r'<WRITE\b', re.I)
 WRITE_CLOSE_RE = re.compile(r'</WRITE>', re.I)
+SYS_OPEN_RE = re.compile(r'<SYS\b', re.I)
+SYS_CLOSE_RE = re.compile(r'</SYS>', re.I)
 # Etiket adinin yarisi: model "<CMD" etiketini "<", "CMD", " reason=..." gibi
 # parcalara bolup gonderebiliyor. Yarim etiket adi de tamponda tutulmali.
-PARTIAL_TAG_RE = re.compile(r'<(?:C(?:M(?:D)?)?|W(?:R(?:I(?:T(?:E)?)?)?)?)?$', re.I)
+PARTIAL_TAG_RE = re.compile(r'<(?:C(?:M(?:D)?)?|W(?:R(?:I(?:T(?:E)?)?)?)?|S(?:Y(?:S)?)?)?$', re.I)
 FENCE_RE = re.compile(r'```')
 
 
@@ -104,10 +127,13 @@ class ControlParser:
             m_cmd = CMD_RE.search(self.buf)
             m_wr = WRITE_RE.search(self.buf)
             m_sh = SHELL_RE.search(self.buf)
+            m_sys = SYS_RE.search(self.buf)
             if m_cmd:
                 cands.append((m_cmd.start(), "cmd", m_cmd))
             if m_wr:
                 cands.append((m_wr.start(), "write", m_wr))
+            if m_sys:
+                cands.append((m_sys.start(), "sys", m_sys))
             if m_sh and not (CMD_RE.search(m_sh.group(1)) or WRITE_RE.search(m_sh.group(1))):
                 # Kod blogunun ICINDE CMD/WRITE etiketi varsa etiketi tercih et
                 # (kucuk modeller etiketi kod blogunun icine koyabiliyor).
@@ -136,6 +162,10 @@ class ControlParser:
                 if komut:
                     out.append({"kind": "cmd", "command": komut,
                                 "reason": "satir ici komut"})
+            elif kind == "sys":
+                out.append({"kind": "sys",
+                            "sys_id": (match.group(1) or "").strip(),
+                            "sorgu": (match.group(2) or "").strip()})
             else:
                 out.append({"kind": "write",
                             "path": (match.group(1) or "").strip(),
@@ -176,6 +206,10 @@ class ControlParser:
                 if not WRITE_CLOSE_RE.search(tail):
                     return idx
                 break
+            if SYS_OPEN_RE.match(tail):
+                if not SYS_CLOSE_RE.search(tail):
+                    return idx
+                break
             idx = self.buf.rfind("<", 0, idx)
 
         # Yarim etiket adi ("<", "<C", "<CM", "<W" ...)
@@ -213,8 +247,10 @@ class ControlParser:
 class ChatReq(BaseModel):
     message: str
     temperature: float = 0.6
-    max_tokens: int = 220
+    max_tokens: int = 400
     mode: str = "auto"   # auto | local | worker (Gemini isci)
+    escalate: bool = True   # yerel model bilmezse Gemini'ye sor
+    canli_ceviri: bool = False   # arayuz canli ceviriyi kendi yonetir
 
 
 async def warmup_llm() -> None:
@@ -254,6 +290,20 @@ class TranslateReq(BaseModel):
 
 class FsOpenReq(BaseModel):
     path: str = ""
+
+
+class HistoryEditReq(BaseModel):
+    id: int
+    content: str = ""
+
+
+class SystemRunReq(BaseModel):
+    id: str = ""
+    sorgu: str = ""
+
+
+class ModelActivateReq(BaseModel):
+    model: str = ""
 
 
 app = FastAPI(title="Jarvis", version="1.0")
@@ -555,6 +605,247 @@ def _hata_olayi_mi(olay: str) -> bool:
         return False
 
 
+# ---------------------------------------------------------------------
+# HAVA DURUMU / WEB ARAMASI (guncel bilgi, ucretsiz HTTP)
+# ---------------------------------------------------------------------
+
+_HAVA_KELIMELERI = ("hava durumu", "hava nasil", "sicaklik", "sıcaklık",
+                    "yagmur", "yağmur", "ruzgar", "rüzgar", "tahmin",
+                    "bulutlu", "dondur", "kar yag", "nem orani", "hava kodu",
+                    "weather", "temperature", "forecast")
+
+_WEB_KELIMELERI = ("internet", "web", "arastir", "araştır", "guncel", "güncel",
+                   "haber", "fiyat", "kurlar", "doviz", "döviz", "kripto",
+                   "bitcoin", "news", "latest", "search", "wikipedia",
+                   "istatistik", "veri kaynagi", "link ver")
+
+_BELIRSIZ_IMARELERI = ("bilmiyorum", "bilmiyorum", "emin degilim",
+                       "emin olamiyorum", "bilgim yok", "bilgimiz yok",
+                       "veri yok", "dogulayamiyorum", "doğrulayamıyorum",
+                       "i don't know", "not sure", "cannot verify",
+                       "bilmiyorsun", "fikrim yok")
+
+
+def _sehir_tespit(mesaj: str) -> str:
+    """Mesajdaki sehir adini bulur (weather modulu listesi)."""
+    if weather is None:
+        return ""
+    m = (mesaj or "").lower()
+    en_iyi = ""
+    for ad in weather.SEHIRLER:
+        if ad in m and len(ad) > len(en_iyi):
+            en_iyi = ad
+    return en_iyi
+
+
+def _hava_istegi(mesaj: str) -> bool:
+    m = (mesaj or "").lower()
+    return any(k in m for k in _HAVA_KELIMELERI)
+
+
+def _hava_bloku(mesaj: str):
+    """Hava durumu baglami (canli + 16 gunluk tahmin)."""
+    if weather is None or not _hava_istegi(mesaj):
+        return "", {}
+    sehir = _sehir_tespit(mesaj) or "istanbul"
+    try:
+        veri = weather.guncel(sehir)
+    except Exception:
+        veri = {}
+    if not veri.get("ok"):
+        return "", {}
+    try:
+        blok = weather.blokla(veri)
+    except Exception:
+        blok = ""
+    return blok, veri
+
+
+def _web_istegi(mesaj: str, arama_sonuc: list) -> bool:
+    m = (mesaj or "").lower()
+    if _islem_komutu(mesaj):
+        return False
+    if any(k in m for k in _WEB_KELIMELERI):
+        return True
+    return False
+
+
+def _web_bloku(mesaj: str, arama_sonuc: list):
+    """Ucretsiz HTTP saglayicilarindan web aramasi baglami."""
+    if websearch is None or not _web_istegi(mesaj, arama_sonuc):
+        return "", {}
+    try:
+        veri = websearch.ara(mesaj, 5)
+    except Exception:
+        veri = {}
+    if not veri.get("ok"):
+        return "", {}
+    try:
+        blok = websearch.blokla(veri)
+    except Exception:
+        blok = ""
+    return blok, veri
+
+
+def _sistem_calistir(kimlik: str, sorgu: str) -> Dict[str, Any]:
+    """Sistem kayit defterinden bir sistemi calistirir (guvenli sarmalayici)."""
+    if systems is None:
+        return {"ok": False, "ad": str(kimlik), "cikti": "",
+                "hata": "Sistem modulu yuklu degil.", "kategori": "diger"}
+    try:
+        return systems.calistir(str(kimlik or "").strip().lower(), str(sorgu or ""))
+    except Exception as exc:
+        return {"ok": False, "ad": str(kimlik), "cikti": "",
+                "hata": str(exc)[:200], "kategori": "diger"}
+
+
+def _sistem_katalog_ozeti(limit: int = 40) -> str:
+    """Modele verilecek kisa sistem listesi (kimlik + ad)."""
+    if systems is None:
+        return ""
+    try:
+        hepsi = systems.listele()
+    except Exception:
+        return ""
+    satirlar = []
+    for s in hepsi[:limit]:
+        satirlar.append(s.get("id", "") + " = " + str(s.get("ad", "")))
+    if not satirlar:
+        return ""
+    return ("KULLANILABILIR SISTEMLER (id = ad): "
+            + "; ".join(satirlar) + ". Ihtiyac duyarsan "
+            + '"<SYS id=\"kimlik\">sorgu</SYS>" yazarak arac cagir.')
+
+
+_SISTEM_STOP = set(
+    "bir bu ve ile icin gibi ne nasil neden hangi kim nerede ne zaman "
+    "acikla anlat ver verir al verilen sonra daha cok az cok".split())
+
+
+def _sistem_eslestir(mesaj: str, en_fazla: int = 2) -> List[Dict[str, Any]]:
+    """Mesajdaki kelimelere gore en uygun sistemleri secer.
+
+    Model zayif oldugu icin arac cagirmasi modele birakilmaz: sunucu
+    metni kendisi okur, katalogdaki sistem adlariyla eslestirir ve uygun
+    sistemi calistirir. Model sadece sonucu okur.
+    """
+    if systems is None:
+        return []
+    try:
+        hepsi = systems.listele()
+    except Exception:
+        return []
+    dusuk = (mesaj or "").lower()
+    kelimeler = set(re.findall(r"[a-z0-9]+", dusuk))
+    kelimeler = {k for k in kelimeler if len(k) > 2 and k not in _SISTEM_STOP}
+    # Turkce ekler: "istanbulda" -> "istanbul", "ankara'da" -> "ankara".
+    for k in list(kelimeler):
+        for ek in ("lar", "ler", "da", "de", "ta", "te", "ya", "ye", "in", "i", "n"):
+            if len(k) > len(ek) + 3 and k.endswith(ek):
+                kelimeler.add(k[:-len(ek)])
+                break
+    if not kelimeler:
+        return []
+    puanli = []
+    # Mesajda acikca gecen sehir varsa onun sistemi onceliklidir.
+    sehirler = []
+    if weather is not None:
+        try:
+            for ad in weather.SEHIRLER:
+                if str(ad).lower() in kelimeler:
+                    sehirler.append(str(ad).lower())
+        except Exception:
+            pass
+    # Para birimi / finans kelimeleri de guclu bir gostergedir.
+    finans = kelimeler & set(["usd", "eur", "gbp", "jpy", "try", "tl", "doviz",
+                              "kuru", "para", "bist", "borsa", "altin", "gumus",
+                              "petrol", "bitcoin", "btc", "kripto", "faiz"])
+    for s in hepsi:
+        havuz = set(re.findall(r"[a-z0-9]+",
+                               (str(s.get("ad", "")) + " " + str(s.get("id", "")) + " "
+                                + str(s.get("not", ""))).lower()))
+        kesisim = kelimeler & havuz
+        if not kesisim and not sehirler:
+            continue
+        puan = len(kesisim)
+        ad = str(s.get("ad", "")).lower()
+        if ad in dusuk:
+            puan += 3
+        # Sistem adinda mesajdaki sehir geciyorsa cok guclu eslesmedir.
+        for sehir in sehirler:
+            if sehir in ad:
+                puan += 20
+                break
+        # Finans kelimesi sistem adinda da geciyorsa guclu eslesmedir.
+        for kelime in finans:
+            if kelime in ad or kelime in str(s.get("id", "")).lower():
+                puan += 12
+                break
+        # Sehir belirtilmemisse sehir sistemleri yaniltici olur; atlanir.
+        if not sehirler and "hava" in str(s.get("id", "")).lower():
+            continue
+        for kelime in kelimeler:
+            if len(kelime) > 3 and kelime in ad:
+                puan += 5
+                break
+        puanli.append((puan, s.get("id", ""), s))
+    puanli.sort(key=lambda x: -x[0])
+    return [x[2] for x in puanli[:en_fazla]]
+
+
+def _sistem_bloku(mesaj: str):
+    """Metne gore secilen sistemlerin ciktisi (baglam olarak modele gider)."""
+    if systems is None:
+        return "", []
+    secilen = _sistem_eslestir(mesaj, 2)
+    if not secilen:
+        return "", []
+    bloklar = []
+    hepsi = []
+    for s in secilen:
+        try:
+            sonuc = systems.calistir(s["id"], mesaj)
+        except Exception as exc:
+            sonuc = {"ok": False, "ad": s.get("ad", s["id"]), "cikti": "",
+                     "hata": str(exc)[:160]}
+        hepsi.append(sonuc)
+        if not sonuc.get("ok"):
+            continue
+        bloklar.append("[ARAC: " + str(sonuc.get("ad", s["id"])) + "] "
+                      + str(sonuc.get("cikti", ""))[:600])
+    if not bloklar:
+        return "", hepsi
+    return ("ARAC SONUCLARI (canli veri; bu veriden cevap ver):\n"
+            + "\n".join(bloklar)), hepsi
+
+
+def _belirsiz_mi(metin: str) -> bool:
+    """Yerel model cevabi yetersiz/emin degil mi?"""
+    s = (metin or "").strip().lower()
+    if len(s) < 25:
+        return True
+    return any(k in s for k in _BELIRSIZ_IMARELERI)
+
+
+def _gemini_cevap(msgs: List[Dict[str, str]], user_msg: str) -> str:
+    """Ayni soruyu Gemini'ye sorar (yerel model bilmiyorsa)."""
+    try:
+        if gemini.POOL.count() == 0:
+            return ""
+        istemci = getattr(gemini, "CLIENT", None)
+        if istemci is None:
+            istemci = gemini.GeminiClient(gemini.POOL, gemini.MODEL_CHAIN)
+        sistem = msgs[0]["content"] if msgs else ""
+        son = msgs[-1]["content"] if msgs else user_msg
+        cevap = istemci.generate(
+            [{"role": "system", "content": sistem},
+             {"role": "user", "content": son}],
+            temperature=0.3, max_output_tokens=700)
+        return str((cevap or {}).get("text") or "").strip()
+    except Exception:
+        return ""
+
+
 def _yerel_arama(sorgu: str, limit: int = 4):
     """Yerel veri deposunda arama yapar.
 
@@ -622,6 +913,65 @@ async def corpus_search(q: str = "", section: str = "",
                 "adet": len(sonuclar), "sonuclar": sonuclar}
     except Exception as exc:
         return {"ok": False, "not": str(exc), "sonuclar": []}
+
+
+@app.get("/api/models")
+async def models_list() -> Dict[str, Any]:
+    """Yerel modeller, aktif model ve baglam bilgisi."""
+    if modelmgr is None:
+        return {"ok": False, "not": "Model yoneticisi yuklu degil.", "modeller": []}
+    try:
+        return {"ok": True, "modeller": modelmgr.listele(),
+                "aktif": modelmgr.aktif_bilgi()}
+    except Exception as exc:
+        return {"ok": False, "not": str(exc), "modeller": []}
+
+
+@app.post("/api/models/activate")
+async def models_activate(model: str = "",
+                        payload: Optional[ModelActivateReq] = None) -> Dict[str, Any]:
+    """Yerel modeli degistirir (llama-server yeniden baslatilir).
+
+    Hem query (model=dengeli) hem JSON govde ({"model": "dengeli"}) kabul eder.
+    """
+    if modelmgr is None:
+        return {"ok": False, "not": "Model yoneticisi yuklu degil."}
+    kimlik = str(model or "").strip()
+    if not kimlik and payload is not None:
+        kimlik = str(payload.model or "").strip()
+    if not kimlik:
+        return {"ok": False, "not": "Model kimligi bos."}
+    try:
+        return await asyncio.to_thread(modelmgr.degistir, kimlik)
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.get("/api/weather")
+async def weather_api(city: str = "istanbul", forecast: int = 16) -> Dict[str, Any]:
+    """Canli hava durumu + 16 gunluk tahmin + iklim normalleri."""
+    if weather is None:
+        return {"ok": False, "not": "Hava durumu modulu yuklu degil."}
+    try:
+        veri = weather.guncel(city, forecast)
+        try:
+            veri["normaller"] = weather.normaller(city)
+        except Exception:
+            veri["normaller"] = {}
+        return veri
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.get("/api/web-search")
+async def web_search_api(q: str = "", limit: int = 8) -> Dict[str, Any]:
+    """Ucretsiz HTTP saglayicilariyla web aramasi."""
+    if websearch is None:
+        return {"ok": False, "not": "Web arama modulu yuklu degil."}
+    try:
+        return websearch.ara(q, limit)
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
 
 
 @app.post("/api/corpus/index")
@@ -699,6 +1049,52 @@ async def history(limit: int = 100, session: int = 0) -> Dict[str, Any]:
     else:
         items = memory.recent_messages_all(limit=limit)
     return {"items": items, "session": ACTIVE_SESSION}
+
+
+@app.post("/api/history/edit")
+async def history_edit(payload: HistoryEditReq) -> Dict[str, Any]:
+    """Ekran gorunen mesaji duzenler (arayuzde baloncuk duzenleme)."""
+    try:
+        ok = memory.update_message(int(payload.id), str(payload.content or ""))
+        return {"ok": bool(ok), "id": int(payload.id)}
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+
+
+@app.get("/api/systems")
+async def systems_list(kategori: str = "", q: str = "") -> Dict[str, Any]:
+    """Sistem kayit defteri: tum sistemler (katalog + yerel)."""
+    if systems is None:
+        return {"ok": False, "not": "Sistem modulu yuklu degil.", "sistemler": []}
+    try:
+        hepsi = systems.listele()
+        if kategori:
+            hepsi = [s for s in hepsi if s.get("kategori") == kategori]
+        if q:
+            ara = q.lower()
+            hepsi = [s for s in hepsi
+                     if ara in str(s.get("ad", "")).lower()
+                     or ara in str(s.get("id", "")).lower()
+                     or ara in str(s.get("not", "")).lower()]
+        return {"ok": True, "adet": len(hepsi), "sistemler": hepsi,
+                "kategoriler": systems.kategoriler()}
+    except Exception as exc:
+        return {"ok": False, "not": str(exc), "sistemler": []}
+
+
+@app.post("/api/systems/run")
+async def systems_run(payload: SystemRunReq) -> Dict[str, Any]:
+    """Secili sistemi calistirir (ucretsiz HTTP cagrisi veya yerel Python)."""
+    if systems is None:
+        return {"ok": False, "not": "Sistem modulu yuklu degil."}
+    kimlik = str(payload.id or "").strip().lower()
+    if not kimlik:
+        return {"ok": False, "not": "Sistem kimligi bos."}
+    try:
+        sonuc = await asyncio.to_thread(systems.calistir, kimlik, str(payload.sorgu or ""))
+        return sonuc
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
 
 
 @app.get("/api/memory")
@@ -849,11 +1245,29 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # islem komutu degilse, yerel veriye dayali arastirma tercih edilir;
         # boylece internet kesintisinde de guncel veriye ulasilir.
         arama_baglam, arama_sonuc = _yerel_arama(user_msg)
+
+        # --- HAVA DURUMU: "simdi" ve 2026/2027 sorularini canli veriyle
+        # yanitlar (ucretsiz Open-Meteo; 16 gunluk tahmin dahil).
+        hava_blok, hava_veri = _hava_bloku(user_msg)
+
+        # --- WEB ARAMASI: guncel bilgi isteyen sorularda ucretsiz HTTP
+        # saglayicilarindan sonuc cekilir.
+        web_blok, web_veri = _web_bloku(user_msg, arama_sonuc)
+
+        # --- SISTEM KAYIT DEFTERI: metne gore uygun sistem secilir ve
+        # calistirilir. Boylece model "kafana gore" degil, verilen metne
+        # gore arac cagirmis olur.
+        sistem_blok, sistem_veri = _sistem_bloku(user_msg)
+
+        ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok) if b]
+        toplam_baglam = "\n\n".join(ek_bloklar)
+
         isci_tercih = (mode == "worker" or
                        (mode == "auto" and not sohbet_mi
                         and ajan["yonlendirme"] == "isci"))
         arastirma_modu = False
-        if isci_tercih and arama_sonuc and not _islem_komutu(user_msg):
+        if isci_tercih and (arama_sonuc or hava_veri or web_veri) \
+                and not _islem_komutu(user_msg):
             isci_tercih = False
             arastirma_modu = True
 
@@ -883,10 +1297,23 @@ async def chat(req: ChatReq) -> StreamingResponse:
             yield sse({"type": "research", "adet": len(arama_sonuc),
                        "bolumler": sorted(set(x.get("bolum", "") for x in arama_sonuc)),
                        "kaynak": "yerel_veri" if arastirma_modu else "baglam"})
+        if hava_veri:
+            canli = hava_veri.get("canli") or {}
+            yield sse({"type": "weather", "sehir": hava_veri.get("sehir", ""),
+                       "kaynak": hava_veri.get("kaynak", ""),
+                       "sicaklik": canli.get("sicaklik"),
+                       "aciklama": canli.get("aciklama", "")})
+        if web_veri:
+            yield sse({"type": "websearch", "adet": len(web_veri.get("sonuclar") or []),
+                       "saglayici": web_veri.get("saglayici", [])})
+        if sistem_veri:
+            yield sse({"type": "system", "phase": "auto",
+                       "adet": len(sistem_veri),
+                       "adlar": [str(x.get("ad", "")) for x in sistem_veri]})
 
         try:
             msgs = prepare_messages(user_msg, model_text=model_msg, sohbet=sohbet_mi,
-                                    ek_baglam=arama_baglam)
+                                    ek_baglam=toplam_baglam)
         except Exception as exc:
             yield sse({"type": "error", "message": f"Baglam hatasi: {exc}"})
             yield sse({"type": "state", "mode": "idle"})
@@ -900,6 +1327,7 @@ async def chat(req: ChatReq) -> StreamingResponse:
         parser = ControlParser()
         shown: List[str] = []
         raw_parts: List[str] = []
+        sistem_ciktilari: List[Dict[str, Any]] = []
         tokens_out = 0
         t_first: Optional[float] = None
         try:
@@ -919,6 +1347,17 @@ async def chat(req: ChatReq) -> StreamingResponse:
                                 t_first = time.time()
                             shown.append(item["text"])
                             yield sse({"type": "token", "text": item["text"]})
+                    elif item["kind"] == "sys":
+                        # Metne dayali arac cagrisi: model <SYS id="..">sorgu</SYS>
+                        # yazdi. Sistem calistirilir, cikti modele geri beslenir.
+                        cikti = await asyncio.to_thread(
+                            _sistem_calistir, item["sys_id"], item["sorgu"])
+                        yield sse({"type": "system", "id": item["sys_id"],
+                                   "ad": cikti.get("ad", item["sys_id"]),
+                                   "ok": cikti.get("ok", False),
+                                   "cikti": str(cikti.get("cikti", ""))[:900],
+                                   "hata": str(cikti.get("hata", ""))[:200]})
+                        sistem_ciktilari.append(cikti)
                     elif item["kind"] == "cmd":
                         if not "".join(shown).strip():
                             # Model bazen sadece etiketi uretir; ekranda
@@ -963,10 +1402,72 @@ async def chat(req: ChatReq) -> StreamingResponse:
 
         text = "".join(shown).strip()
 
+        # --- ARAC CAGIRISI GERI BESLEME: model <SYS> ile bir sistem istediyse
+        # sistem calistirilir, ciktisi modele tekrar verilir ve model bu veriyle
+        # son cevabi uretir. Boylece "kafana gore" degil, "verilen metne gore"
+        # arac cagirmis olur.
+        if sistem_ciktilari and systems is not None:
+            bloklar = []
+            for c in sistem_ciktilari:
+                if not c.get("ok"):
+                    continue
+                bloklar.append("[" + str(c.get("ad") or c.get("id") or "sistem") + "] "
+                              + str(c.get("cikti", ""))[:700])
+            if bloklar:
+                yield sse({"type": "system", "phase": "done",
+                           "adet": len(bloklar)})
+                yeni = list(msgs)
+                yeni.append({"role": "assistant",
+                             "content": "Sistem sonuclarini aldim."})
+                yeni.append({"role": "user",
+                             "content": ("ARAC SONUCU:\n" + "\n".join(bloklar)
+                                         + "\n\nBu verilere dayanarak Turkce ve kisa "
+                                           "cevap ver. Yeni arac cagrisi gerekmiyorsa "
+                                           "sadece cevabi yaz.")})
+                yeni = yeni[-9:]
+                shown2: List[str] = []
+                raw2: List[str] = []
+                try:
+                    async for ev2 in client.stream_chat(
+                            yeni, temperature=req.temperature,
+                            max_tokens=req.max_tokens):
+                        raw2.append(ev2["text"])
+                        for it2 in parser.feed(ev2["text"]):
+                            if it2["kind"] == "token" and it2["text"]:
+                                shown2.append(it2["text"])
+                    for it2 in parser.flush():
+                        if it2["kind"] == "token" and it2["text"]:
+                            shown2.append(it2["text"])
+                except Exception as exc:
+                    yield sse({"type": "error",
+                               "message": "Arac sonrasi cevap hatasi: " + str(exc)[:160]})
+                if shown2:
+                    text = "".join(shown2).strip()
+                    # Ekran guncellenir: baloncukta tek metin kalir.
+                    yield sse({"type": "replace", "text": text})
+
+        # --- GEMINI ESKALASYONU: yerel model emin degilse (veya kisa/bos
+        # cevap verdiyse) ayni soru Gemini'ye sorulur; ekrandaki cevap
+        # guncellenir. Boylece "bilmiyorum" yerine dogru bilgi gelir.
+        if (text and req.escalate and mode != "worker"
+                and gemini.POOL.count() > 0 and _belirsiz_mi(text)):
+            yield sse({"type": "escalate", "phase": "start",
+                       "text": "Yerel model emin degil; Gemini'ye soruluyor."})
+            g_cevap = await asyncio.to_thread(_gemini_cevap, msgs, user_msg)
+            if g_cevap:
+                text = g_cevap
+                yield sse({"type": "replace", "text": g_cevap})
+                yield sse({"type": "escalate", "phase": "done",
+                           "text": "Cevap Gemini ile guclendirildi."})
+            else:
+                yield sse({"type": "escalate", "phase": "fail",
+                           "text": "Gemini cevabi alinamadi."})
+
         # --- Cevabi kullanici diline geri cevir (kod bloklari korunur)
         cevap_ceviri = None
         if (ceviri_aktif and translator.AYAR.get("yanit_dili") and text
-                and dil_bilgi["lang"] != "en" and dil_bilgi.get("conf", 0) >= 0.12):
+                and dil_bilgi["lang"] != "en" and dil_bilgi.get("conf", 0) >= 0.12
+                and not req.canli_ceviri):
             # Ceviri beklerken arayuz "ceviriliyor" bilgisi gosterir.
             yield sse({"type": "translation_pending", "lang": dil_bilgi["lang"],
                        "ad": dil_bilgi["ad"]})
@@ -987,6 +1488,9 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # formatini gecmisten ogrenir. Ekrandaki metin etiketsizdir.
         raw_text = "".join(raw_parts).strip()
         store_text = raw_text or text
+        if sistem_ciktilari and raw_parts:
+            # Arac sonrasi ikinci tur varsa bellege SON metin yazilir.
+            store_text = text or store_text
         if cevap_ceviri and cevap_ceviri.get("ok") and cevap_ceviri.get("text"):
             # Kullaniciya gosterilen metin Turkce/ozgun dilde saklanir.
             store_text = cevap_ceviri["text"]

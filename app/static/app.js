@@ -234,7 +234,12 @@
     return fetch(apiUrl('/api/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
-      body: JSON.stringify({ message: message, mode: workerMode })
+      body: JSON.stringify({
+        message: message,
+        mode: workerMode,
+        canli_ceviri: state.canliCeviri !== false,
+        escalate: state.escalate !== false
+      })
     }).then(function (resp) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       var ctype = resp.headers.get('Content-Type') || '';
@@ -379,7 +384,7 @@
   // =========================================================
   // Sohbet arayüzü
   // =========================================================
-  function addMessage(role, html, stamp) {
+  function addMessage(role, html, stamp, msgId) {
     var wrap = document.createElement('div');
     wrap.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-jarvis');
     var bubble = document.createElement('div');
@@ -392,7 +397,78 @@
     wrap.appendChild(time);
     el.chatLog.appendChild(wrap);
     scrollDown();
+    if (msgId) {
+      // Mesaj duzenleme: baloncuk duzenlenebilir olur; kaydetmek icin
+      // disari tiklanir (Ctrl+Enter da calisir).
+      wrap.setAttribute('data-eski', (bubble.innerText || '').trim());
+      bubble.setAttribute('contenteditable', 'true');
+      bubble.setAttribute('spellcheck', 'false');
+      bubble.title = 'Duzenlemek icin tikla; kaydetmek icin disari tikla';
+      bubble.addEventListener('blur', function () {
+        mesajKaydet(msgId, bubble, wrap);
+      });
+      bubble.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); bubble.blur(); }
+      });
+    }
     return bubble;
+  }
+
+  function mesajKaydet(msgId, bubble, wrap) {
+    var yeni = (bubble.innerText || '').trim();
+    var eski = wrap.getAttribute('data-eski') || '';
+    if (!yeni || yeni === eski) return;
+    apiPost('/api/history/edit', { id: msgId, content: yeni }).then(function (d) {
+      if (d && d.ok) {
+        wrap.setAttribute('data-eski', yeni);
+        wrap.classList.add('msg-edited');
+        toast('Mesaj duzenlendi');
+      }
+    }).catch(function () { toast('Duzenleme kaydedilemedi'); });
+  }
+
+  // --- Canli ceviri: akistan gelen metin cumle cumle cevrilir.
+  function liveCevirKur(bubble) {
+    var d = { kalan: '', cevriler: '', calisiyor: false, kutu: null, dil: '' };
+    var kutu = document.createElement('div');
+    kutu.className = 'bubble-tr';
+    if (bubble.parentNode) bubble.parentNode.insertBefore(kutu, bubble.nextSibling);
+    d.kutu = kutu;
+    return d;
+  }
+
+  function liveCevirBitir(d) {
+    if (!d || !d.dil) return Promise.resolve(d ? d.cevriler : '');
+    var parcalar = d.kalan.match(/[^.!?\n]+[.!?](\s|$)/g);
+    var son = (parcalar || []).join(' ').trim();
+    d.kalan = d.kalan.replace(/[^.!?\n]+[.!?](\s|$)/g, ' ');
+    if (!son) return Promise.resolve(d.cevriler);
+    return apiPost('/api/translate', { text: son, target: d.dil, provider: 'hiz' })
+      .then(function (r) {
+        if (r && r.ok && r.text) d.cevriler += ' ' + r.text;
+        return d.cevriler;
+      })
+      .catch(function () { return d.cevriler; });
+  }
+
+  function liveCevirEkle(d, metin) {
+    if (!d || !d.dil || !metin) return;
+    d.kalan += metin;
+    var parcalar = d.kalan.match(/[^.!?\n]+[.!?](\s|$)/g);
+    if (!parcalar) return;
+    var parcaMetin = parcalar.join(' ').trim();
+    d.kalan = d.kalan.replace(/[^.!?\n]+[.!?](\s|$)/g, ' ');
+    if (!parcaMetin || d.calisiyor) return;
+    d.calisiyor = true;
+    apiPost('/api/translate', { text: parcaMetin, target: d.dil, provider: 'hiz' })
+      .then(function (r) {
+        d.calisiyor = false;
+        if (r && r.ok && r.text) {
+          d.cevriler += ' ' + r.text;
+          if (d.kutu) d.kutu.textContent = d.cevriler.trim();
+        }
+      })
+      .catch(function () { d.calisiyor = false; });
   }
 
   function scrollDown() {
@@ -786,6 +862,7 @@
     var bubble = addMessage('jarvis', '');
     var buffer = '';
     var cmdCount = 0;
+    var liveTr = liveCevirKur(bubble);
 
     function flush() {
       bubble.innerHTML = renderText(buffer) + '<span class="caret"></span>';
@@ -803,6 +880,7 @@
           case 'token':
             buffer += (ev.text || '');
             flush();
+            liveCevirEkle(liveTr, ev.text || '');
             break;
 
           // Alt ajan 1 karari: sohbet mi, yazilim gorevi mi?
@@ -821,6 +899,11 @@
               el.metaLang.title = 'Algılanan dil: ' + (ev.ad || ev.lang) +
                 ' (güven ' + (ev.conf != null ? ev.conf : '-') + ')' +
                 (ev.cevirdi ? ' | Modele İngilizce gönderildi (' + (ev.saglayici || '') + ')' : '');
+            }
+            // Canli ceviri hedefi: kullanici diline cevir.
+            if (liveTr && ev.lang && ev.lang !== 'en' &&
+                (ev.conf == null || ev.conf >= 0.12)) {
+              liveTr.dil = ev.lang;
             }
             break;
 
@@ -842,6 +925,68 @@
             if (ev.text) {
               buffer = ev.text;
               flush();
+            }
+            break;
+
+          // Gemini eskalasyonu: yerel model emin degilse devreye girdi
+          case 'escalate':
+            bubble.classList.remove('bubble-wait');
+            if (el.metaLang) {
+              el.metaLang.title = ev.text || 'Gemini yardimi';
+            }
+            if (ev.phase === 'start') bubble.classList.add('bubble-wait');
+            break;
+
+          // Cevap tamamen degisti (Gemini cevabi ya da duzeltme)
+          case 'replace':
+            if (ev.text) {
+              buffer = ev.text;
+              flush();
+              if (liveTr) {
+                liveTr.kalan = '';
+                liveTr.cevriler = '';
+                liveTr.dil = '';
+                if (liveTr.kutu) liveTr.kutu.textContent = '';
+              }
+            }
+            break;
+
+          // Hava durumu bilgisi kullanildi
+          case 'weather':
+            if (el.metaLang) {
+              el.metaLang.title = 'Hava durumu: ' + (ev.sehir || '') + ' ' +
+                (ev.sicaklik != null ? ev.sicaklik + ' derece, ' : '') +
+                (ev.aciklama || '') + ' (' + (ev.kaynak || '') + ')';
+            }
+            break;
+
+          // Web aramasi sonuclari kullanildi
+          case 'websearch':
+            if (el.metaLang) {
+              el.metaLang.title = 'Web aramasi: ' + (ev.adet || 0) + ' sonuc (' +
+                (ev.saglayici || []).join(', ') + ')';
+            }
+            break;
+
+          // Sistem kayit defteri: arac cagrisi / otomatik eslesme
+          case 'system':
+            if (ev.phase === 'auto') {
+              if (el.metaLang) {
+                el.metaLang.title = 'Sistem: ' + (ev.adlar || []).join(', ') +
+                  ' (' + (ev.adet || 0) + ') ';
+              }
+            } else if (ev.phase === 'done') {
+              if (el.metaLang) {
+                el.metaLang.title = 'Sistem sonucu alindi (' + (ev.adet || 0) + ')';
+              }
+            } else if (ev.ad) {
+              if (el.metaLang) {
+                el.metaLang.title = 'Sistem: ' + ev.ad + (ev.ok ? '' : ' (hata)');
+              }
+              if (ev.cikti) {
+                buffer += '\n\u2699 ' + ev.ad + ': ' + ev.cikti.slice(0, 400) + '\n';
+                flush();
+              }
             }
             break;
 
@@ -878,9 +1023,24 @@
       },
       onDone: function () {
         bubble.style.opacity = '';
+        bubble.classList.remove('bubble-wait');
         bubble.innerHTML = renderText(buffer);
         if (!buffer.trim()) {
           bubble.innerHTML = '<span style="color:var(--txt-faint)">(yanıt alınamadı)</span>';
+        }
+        // Canli ceviri: kalan cumleleri cevirip baloncugu Turkce metne cevir.
+        if (liveTr && liveTr.dil) {
+          liveCevirBitir(liveTr).then(function (tr) {
+            if (tr && tr.trim()) {
+              buffer = tr.trim();
+              flush();
+            }
+            if (liveTr.kutu && liveTr.kutu.parentNode) {
+              liveTr.kutu.parentNode.removeChild(liveTr.kutu);
+            }
+          });
+        } else if (liveTr.kutu && liveTr.kutu.parentNode) {
+          liveTr.kutu.parentNode.removeChild(liveTr.kutu);
         }
         setBusy(false);
         if (cmdCount > 0) {
@@ -1302,6 +1462,23 @@
     if ($('corpus-q')) $('corpus-q').addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') { ev.preventDefault(); corpusSearch(); }
     });
+    if ($('btn-sys-refresh')) $('btn-sys-refresh').addEventListener('click', function () { sysCiz(); });
+    if ($('btn-sys-run')) $('btn-sys-run').addEventListener('click', function () { sysCalistir(sysSecili); });
+    if ($('sys-q')) $('sys-q').addEventListener('input', function () { sysCiz(); });
+    if ($('sys-cat')) $('sys-cat').addEventListener('change', function () { sysCiz(); });
+    if ($('sys-arg')) $('sys-arg').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); sysCalistir(sysSecili); }
+    });
+    if ($('sys-grid')) $('sys-grid').addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.system-card') : null;
+      if (!btn) return;
+      sysSecili = btn.getAttribute('data-sys') || '';
+      var grid = $('sys-grid');
+      var kartlar = grid ? grid.querySelectorAll('.system-card') : [];
+      for (var i = 0; i < kartlar.length; i++) { kartlar[i].classList.remove('sel'); }
+      btn.classList.add('sel');
+      sysCalistir(sysSecili);
+    });
     if ($('btn-profile')) $('btn-profile').addEventListener('click', cycleProfile);
     if (el.btnTranslator) {
       el.btnTranslator.addEventListener('click', function () {
@@ -1423,6 +1600,85 @@
     else if (name === 'spell') runSpell();
     else if (name === 'schedule') loadSchedule();
     else if (name === 'corpus') loadCorpusStatus();
+    else if (name === 'systems') loadSystems();
+  }
+
+  // --- Sistem kayit defteri (ucretsiz HTTP sistemleri) ---
+  var sysSecili = '';
+
+  function sysNote(metin) {
+    var n = $('sys-note');
+    if (n) n.textContent = metin || '';
+  }
+
+  function loadSystems() {
+    return apiGet('/api/systems').then(function (d) {
+      if (!d || !d.ok) { sysNote((d && d.not) || 'Sistemler yuklenemedi.'); return d; }
+      var sel = $('sys-cat');
+      if (sel && sel.options.length <= 1) {
+        var cats = d.kategoriler || [];
+        for (var i = 0; i < cats.length; i++) {
+          var opt = document.createElement('option');
+          opt.value = cats[i];
+          opt.textContent = cats[i];
+          sel.appendChild(opt);
+        }
+      }
+      sysNote((d.adet || 0) + ' sistem kayitli.');
+      return sysCiz();
+    }).catch(function () { sysNote('Sistem modulune erisilemedi.'); return null; });
+  }
+
+  function sysCiz() {
+    var q = (($('sys-q') || {}).value || '').trim();
+    var cat = (($('sys-cat') || {}).value || '');
+    var url = '/api/systems';
+    var par = [];
+    if (q) par.push('q=' + encodeURIComponent(q));
+    if (cat) par.push('kategori=' + encodeURIComponent(cat));
+    if (par.length) url += '?' + par.join('&');
+    return apiGet(url).then(function (d) {
+      if (!d || !d.ok) { sysNote((d && d.not) || 'Sistemler yuklenemedi.'); return d; }
+      var liste = d.sistemler || [];
+      sysNote(liste.length + ' sistem gosteriliyor.');
+      var grid = $('sys-grid');
+      if (!grid) return d;
+      var html = '';
+      for (var i = 0; i < liste.length; i++) {
+        var s = liste[i];
+        html += '<button type="button" class="system-card" data-sys="' +
+          escapeHtml(s.id || '') + '">' +
+          '<div class="sc-ad">' + escapeHtml(s.ad || s.id || '') + '</div>' +
+          '<div class="sc-kategori">' + escapeHtml(s.kategori || '') + '</div>' +
+          '<div class="sc-not">' + escapeHtml(s.not || '') + '</div>' +
+          '</button>';
+      }
+      if (!html) html = '<div class="system-out">Eslesen sistem yok.</div>';
+      grid.innerHTML = html;
+      return d;
+    }).catch(function (e) { sysNote('Hata: ' + e.message); return null; });
+  }
+
+  function sysCalistir(id) {
+    var sorgu = (($('sys-arg') || {}).value || '').trim();
+    var out = $('sys-out');
+    if (!id) return Promise.resolve();
+    if (out) { out.hidden = false; out.textContent = 'Calistiriliyor: ' + id + '...'; }
+    sysNote('Calistiriliyor: ' + id);
+    return apiPost('/api/systems/run', { id: id, sorgu: sorgu }).then(function (d) {
+      if (!d) return null;
+      var metin = d.ok ? (d.cikti || '') : ('Hata: ' + (d.hata || d.not || 'bilinmiyor'));
+      if (out) {
+        out.hidden = false;
+        out.textContent = (d.ad || id) + '\n\n' + metin +
+          (d.kaynak ? '\n\nKaynak: ' + d.kaynak : '');
+      }
+      sysNote(d.ok ? 'Calistirildi: ' + (d.ad || id) : 'Hata: ' + (d.hata || 'bilinmiyor'));
+      return d;
+    }).catch(function (e) {
+      if (out) { out.hidden = false; out.textContent = 'Hata: ' + e.message; }
+      return null;
+    });
   }
 
   // --- Yerel veri deposu (internetsiz arastirma) ---

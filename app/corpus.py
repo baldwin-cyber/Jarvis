@@ -392,17 +392,51 @@ def _manifest_oku() -> dict:
     return {}
 
 
-def _baslik_uret(metin: str, yol: str) -> str:
-    """Ilk bos olmayan satiri (yoksa dosya adini) baslik yapar."""
-    baslik = ""
-    for satir in (metin or "").splitlines():
+def _baslik_uret(metin: str, yol: str, kaynak: dict = None,
+                  dosya: dict = None) -> str:
+    """Belge basligini uretir.
+
+    Siradan metin dosyalarinda ilk bos olmayan satir kullanilir.
+    Yapisal dosyalarda (JSON/GeoJSON/CSV/XML) ilk satir anlamsiz oldugu
+    icin icerikten anlamli bir alan (place / title / <title>) aranir; bulunamazsa
+    kaynak adi + dosya adi gosterilir.
+    """
+    metin = metin or ""
+    ad = os.path.basename(yol)
+    temel = ad.lower()
+    for ek in (".bz2", ".gz", ".xz", ".zst"):
+        if temel.endswith(ek):
+            temel = temel[:-len(ek)]
+    yapisal = temel.endswith((".json", ".geojson", ".ndjson", ".csv", ".tsv",
+                               ".xml", ".pbf", ".zip"))
+
+    if yapisal:
+        for desen in (r'"place"\s*:\s*"([^"]{3,90})"',
+                      r'"title"\s*:\s*"([^"]{3,110})"',
+                      r'"name"\s*:\s*"([^"]{3,110})"',
+                      r"<title>(.*?)</title>"):
+            es = re.search(desen, metin, re.S)
+            if es:
+                deger = " ".join(es.group(1).split())
+                if deger:
+                    return deger[:120]
+
+    ilk = ""
+    for satir in metin.splitlines():
         s = satir.strip()
         if s:
-            baslik = s
+            ilk = s
             break
-    if not baslik:
-        baslik = os.path.basename(yol)
-    return baslik[:120]
+    if ilk and not yapisal and not ilk.startswith(("{", "[")):
+        return ilk[:120]
+
+    kaynak_adi = str((kaynak or {}).get("ad") or "").strip()
+    dosya_adi = str((dosya or {}).get("dosya") or ad).strip()
+    if kaynak_adi and dosya_adi:
+        return (kaynak_adi + " - " + dosya_adi)[:120]
+    if kaynak_adi:
+        return kaynak_adi[:120]
+    return (dosya_adi or ad)[:120]
 
 
 # ---------------------------------------------------------------------
@@ -499,7 +533,7 @@ def indeksle(bolum: str = None, ilerleme=None) -> dict:
                     if not metin.strip():
                         sonuc["hata"] += 1
                         continue
-                    baslik = _baslik_uret(metin, yol)
+                    baslik = _baslik_uret(metin, yol, kaynak, dosya)
                     url = str(dosya.get("url") or kaynak_url or "").strip()
                     tarih = str(dosya.get("tarih")
                                 or kaynak.get("tarih")

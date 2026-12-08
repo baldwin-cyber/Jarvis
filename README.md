@@ -19,6 +19,13 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Sesli kullanim** | Mikrofon (Web Speech API) + cevaplari sesli okuma, Turkce ses secimi. |
 | **Alt ajanlar** | Iki gomulu alt ajan mesaji once "sohbet mi, gorev mi" diye siniflandirir. Sohbetse komut uretilmez; gorevse eylem + hedef cikarilip isciye gider. |
 | **Dil katmani (157 dil)** | Mesaj modele Ingilizce gider, cevap kullanici diline geri cevrilir. Kod bloklari ceviride korunur. |
+| **Canli hava durumu** | Open-Meteo ucretsiz API: anlik durum, **16 gunluk tahmin**, 30 TR sehrinin iklim normalleri (yerel arsivden, cevrimdisi). |
+| **Ucretsiz web aramasi** | 8 saglayici (DuckDuckGo, Wikipedia, StackExchange, Hacker News, arXiv, GitHub, OpenLibrary, Crossref) - API anahtari gerekmez. |
+| **Sistem kayit defteri** | Yuzlerce ucretsiz HTTP sistemi (doviz, haber, bilim, spor, saglik, cografi...) tek JSON katalogda; sohbet icinden veya **Sistemler** sekmesinden calistirilir. |
+| **Arac cagirma** | Model metin icinde `<SYS id="...">sorgu</SYS>` yazar; sunucu sistemi calistirip sonucu modele geri besler. Ayrica mesaj metniyle otomatik eslestirme yapilir. |
+| **Gemini eskalasyonu** | Yerel model emin degilse veya kisa/bos cevap verirse ayni soru Gemini'ye sorulur; ekrandaki baloncuk **guncellenir** (cift cevap olmaz). |
+| **Anlik ceviri + duzenleme** | Cevap ekrana ciktiktan sonra cümle cümle Türkçeye cevrilir; baloncuk tiklanip duzenlenebilir (`/api/history/edit`). |
+| **Yerel veri deposu** | SQLite FTS5 indeksi: deprem, hava durumu, saglik, cografi, ekonomi, dil bilgisi. Turkce es anlamli destegi. |
 | **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
 
 ---
@@ -58,9 +65,19 @@ powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-o
 
 | Model | Boyut | Ilk token | Uretim | Not |
 |---|---|---|---|---|
-| **Qwen2.5-1.5B-Instruct Q4_K_M** | 940 MB | **~4.6 sn** | ~7 tok/sn | Varsayilan. Zayif CPU icin ideal. |
-| Gemma 3 4B it Q4_K_M | 2.37 GB | ~90 sn | ~2 tok/sn | Kalite modu: `JARVIS_MODEL` ile secilir. |
-| Qwen2.5-0.5B-Instruct Q4_K_M | 469 MB | ~2 sn | ~18 tok/sn | En hizli, en dusuk kalite. |
+| **Qwen2.5-1.5B-Instruct Q4_K_M** | 940 MB | **~4.6 sn** | ~7 tok/sn | **Varsayilan (hiz).** Zayif CPU icin ideal. |
+| Gemma 3 4B it Q5_K_M | 2.70 GB | ~30 sn | ~1 tok/sn | Dengeli mod. Kaliteli cevap, orta hiz. |
+| Gemma 3 4B it Q8_0 | 3.94 GB | ~60 sn | ~0.6 tok/sn | Kalite modu: en isabetli, **cok yavas**. |
+| Qwen2.5-0.5B-Instruct Q4_K_M | 469 MB | ~2 sn | ~18 tok/sn | Hafif mod (pil). En dusuk kalite. |
+
+> **Donanim gercegi:** Bu makine i5-2520M / 2 cekirdek / 11,8 GB RAM. 4B
+> model Q8'de ~0.1-0.6 tok/sn ile pratikte kullanilamaz. Bu yuzden varsayilan
+> **hiz** modunda kalir; Q5 ve Q8 **model yoneticisi** ile tek tikla secilir
+> (`/api/models/activate`). Guclu modelin yerini alan cozum yazilimsaldir:
+> kisa prompt, arac kullanimi ve bilinmeyende Gemini'ye eskalasyon.
+>
+> Baglam **8K (8192)**, KV onbellegi `q8_0` ile bellek tasarrufu saglar.
+> Model secimi `data/model-ayar.json` dosyasinda saklanir.
 
 Model degistirmek icin `run-jarvis.cmd` cift tiklamadan once:
 
@@ -367,8 +384,61 @@ kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
 | GET | `/api/corpus/status` | Yerel veri deposu ve arama indeksi durumu |
 | GET | `/api/corpus/search?q=&section=&limit=` | Kelime + bolum bazli yerel arama |
 | POST | `/api/corpus/index` | Yerel arama indeksini yeniden kurar (arka planda) |
+| GET | `/api/weather?city=&forecast=` | Canli hava durumu + 16 gunluk tahmin + iklim normalleri |
+| GET | `/api/web-search?q=&limit=` | Ucretsiz HTTP saglayicilarla web aramasi |
+| GET | `/api/models` | Yerel model listesi + aktif model bilgisi |
+| POST | `/api/models/activate` | Model degistirir (llama-server yeniden baslatilir) |
+| GET | `/api/systems` | Sistem kayit defteri (katalog + yerel sistemler) |
+| POST | `/api/systems/run` | Secili sistemi calistirir (ucretsiz HTTP veya yerel Python) |
+| POST | `/api/history/edit` | Ekrandaki mesaji duzenler (baloncuk duzenleme) |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
+
+---
+
+## Sistem Kayit Defteri (ucretsiz HTTP sistemleri)
+
+`app/systems_catalog.json` dosyasi, ucretsiz HTTP uzerinden calisan sistemlerin
+JSON tanimlarini icerir. Her tanim su alanlari kullanir:
+
+| Alan | Aciklama |
+|---|---|
+| `id` | Benzersiz kimlik (kebab-case, ASCII) |
+| `ad` | Gorunen ad |
+| `kategori` | Gruplama (hava, ekonomi, haber, bilgi, ...) |
+| `url` | URL sablonu; `{q}` sorgu, `{p1}`..`{p5}` ek parametre |
+| `type` | `json` (varsayilan) / `text` / `rss` |
+| `extract` / `fields` / `template` | JSON icinden alinacak deger (en fazla biri) |
+| `ornek` | Ornek sorgu metni |
+
+Yeni bir sistem eklemek icin tek bir JSON blogu yeterlidir.
+
+```powershell
+# Sistemi calistir
+curl.exe -X POST -H "Content-Type: application/json" `
+  -d '{"id":"doviz-usd-try","sorgu":"USD"}' http://127.0.0.1:8000/api/systems/run
+
+# Katalogu yeniden uret ve dogrula
+python tools\build-systems-catalog.py
+python tools\test-systems.py
+```
+
+Arayuzde **Araclar > Sistemler** sekmesinden tum sistemler gorulur, secilip
+calistirilir. Sohbet icinde de metne gore otomatik eslestirme yapilir; model
+`<SYS id="...">sorgu</SYS>` yazarak arac cagirir.
+
+---
+
+## Veri yonetimi (budama)
+
+Veri deposu `tools/datasets.json` katalogu tarafindan yonetilir. Katalogda
+referansi olmayan dosyalar gereksizdir.
+
+```powershell
+python tools\prune-datasets.py            # onizleme (guvenli, silmez)
+python tools\prune-datasets.py --onay     # cop kutusuna tasir (geri alinabilir)
+python tools\prune-datasets.py --temizle  # cop kutusundan kalici sil
+```
 
 ---
 
