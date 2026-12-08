@@ -29,29 +29,46 @@ PORT = 8080
 VARSAYILAN = "hiz"
 CTX = int(os.environ.get("JARVIS_CTX", "16384"))
 
-MODELLER: List[Dict[str, Any]] = [
-    {"id": "hiz", "ad": "Hiz - Qwen2.5 1.5B Q4_K_M",
-     "dosya": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-     "not": "En hizli; sohbet, komut ve arama icin varsayilan."},
-    {"id": "dengeli", "ad": "Dengeli - Gemma 3 4B Q5_K_M",
-     "dosya": "gemma-3-4b-it-Q5_K_M.gguf",
-     "not": "Daha zeki, orta hiz."},
-    {"id": "kalite", "ad": "Kalite - Gemma 3 4B Q8_0",
-     "dosya": "gemma-3-4b-it-Q8_0.gguf",
-     "not": "En kaliteli; duyarli model, yavas (2-4 tok/sn)."},
-    {"id": "hafif", "ad": "Hafif - Qwen2.5 0.5B Q4_K_M",
-     "dosya": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-     "not": "En hafif; pil modu icin."},
-    {"id": "hiz-q8", "ad": "Hiz+Kalite - Qwen2.5 1.5B Q8_0",
-     "dosya": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
-     "not": "1.5B Q8: yogun ve kaliteli; Q4 kadar hizli ise tercih edilir.",
-     "ctx": 16384},
-    {"id": "gorsel", "ad": "Gorsel - Gemma 3 4B Q4_K_M (+ mmproj)",
-     "dosya": "gemma-3-4b-it-Q4_K_M.gguf",
-     "not": "Yerel gorsel gorme: resim ve ekrani modelin kendisi gorur.",
-     "ctx": 8192, "mmproj": "mmproj-model-f16.gguf"},
-]
+# Model listesi donanim.py katalogundan turetilir (TEK KAYNAK).
+# Boylece yeni model eklenince hem katalogda hem model yoneticisinde gorunur.
+try:
+    import donanim
+except Exception:
+    donanim = None
 
+
+def _oto_ctx() -> int:
+    """Cihaza gore otomatik baglam penceresi (3K - 16K)."""
+    if donanim is None:
+        return CTX
+    try:
+        return int(donanim.baglam_onerisi())
+    except Exception:
+        return CTX
+
+
+def _katalog_modeller() -> List[Dict[str, Any]]:
+    if donanim is None:
+        return []
+    liste = []
+    for k in donanim.KATALOG:
+        liste.append({
+            "id": str(k.get("mg") or k["id"]),
+            "ad": str(k.get("ad", "")) + " " + str(k.get("quant", "")),
+            "dosya": str(k["dosya"]),
+            "not": str(k.get("not", "")),
+            "katalog_id": str(k["id"]),
+            "quant": str(k.get("quant", "")),
+            "b": float(k.get("b", 0)),
+            "boyut_mb": int(k.get("boyut_mb", 0)),
+            "min_ram": int(k.get("min_ram", 4)),
+            "mmproj": str(k.get("mmproj") or ""),
+            "ctx": _oto_ctx(),
+        })
+    return liste
+
+
+MODELLER: List[Dict[str, Any]] = _katalog_modeller()
 
 def _ayar_yaz(aktif: str, ctx: int = CTX) -> None:
     try:
@@ -93,7 +110,7 @@ def listele() -> List[Dict[str, Any]]:
             "dosya": m["dosya"], "mevcut": var,
             "mb": int(boyut / (1024 * 1024)) if var else 0,
             "aktif": m["id"] == str(ayar.get("aktif") or VARSAYILAN),
-            "ctx": int(m.get("ctx") or CTX),
+            "ctx": _oto_ctx(),
             "mmproj": m.get("mmproj", ""),
         })
     return cikti
@@ -173,7 +190,7 @@ def degistir(model_id: str) -> Dict[str, Any]:
     except Exception:
         pass
     time.sleep(2)
-    ctx = int(m.get("ctx") or CTX)
+    ctx = _oto_ctx()
     if not _sunucu_baslat(yol, ctx, str(m.get("mmproj") or "")):
         return {"ok": False, "not": "llama-server baslatilamadi."}
     _ayar_yaz(m["id"], ctx)

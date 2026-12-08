@@ -3112,6 +3112,105 @@ async def hizlilik_uc() -> Dict[str, Any]:
     return await asyncio.to_thread(temizlikmod.hizlilik_analizi)
 
 
+
+class ModelSecReq(BaseModel):
+    model: str = ""
+
+
+def _model_indir_baslat(model_id: str) -> Dict[str, Any]:
+    """Model indirmesini arka planda baslatir (ilerleme /api/model-indir/durum)."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    if INDIRME.get("calisiyor"):
+        return {"ok": False, "hata": "zaten bir indirme calisiyor"}
+    INDIRME.update({"calisiyor": True, "yuzde": 0, "mb": 0, "toplam_mb": 0,
+                    "model": model_id, "bitti": False, "hata": "", "dosya": ""})
+
+    def ilerleme(bilgi: Dict[str, Any]) -> None:
+        INDIRME.update({"yuzde": bilgi.get("yuzde", 0),
+                        "mb": bilgi.get("mb", 0),
+                        "toplam_mb": bilgi.get("toplam_mb", 0),
+                        "model": bilgi.get("model", model_id)})
+
+    def is_parcacigi() -> None:
+        try:
+            sonuc = donanimmod.model_indir(model_id, ilerleme)
+            INDIRME["bitti"] = True
+            INDIRME["dosya"] = sonuc.get("dosya", "")
+            if not sonuc.get("ok"):
+                INDIRME["hata"] = sonuc.get("hata", "")
+            else:
+                INDIRME["yuzde"] = 100
+        except Exception as exc:
+            INDIRME["hata"] = str(exc)
+        finally:
+            INDIRME["calisiyor"] = False
+
+    threading.Thread(target=is_parcacigi, daemon=True).start()
+    return {"ok": True, "not": "indirme basladi"}
+
+
+def _model_aktiflestir(model_id: str) -> Dict[str, Any]:
+    """Secilen modeli indirir (gerekirse) ve aktiflestirir."""
+    if donanimmod is None or modelmgr is None:
+        return {"ok": False, "hata": "model modulu yuklu degil."}
+    kayit = None
+    for k in donanimmod.KATALOG:
+        if model_id in (str(k.get("id")), str(k.get("mg"))):
+            kayit = k
+            break
+    if kayit is None:
+        return {"ok": False, "hata": "bilinmeyen model: " + str(model_id)}
+    yol = os.path.join(donanimmod.MODEL_KLASORU, kayit["dosya"])
+    if not os.path.exists(yol):
+        baslat = _model_indir_baslat(kayit["id"])
+        if not baslat.get("ok"):
+            return baslat
+        return {"ok": True, "adim": "indiriliyor", "model": kayit["ad"],
+                "quant": kayit.get("quant", ""),
+                "boyut_mb": kayit["boyut_mb"]}
+    mg = str(kayit.get("mg") or kayit["id"])
+    sonuc = modelmgr.degistir(mg)
+    if not sonuc.get("ok"):
+        return {"ok": False, "hata": sonuc.get("not", "model aktiflestirilemedi")}
+    return {"ok": True, "adim": "aktif", "model": kayit["ad"], "id": mg,
+            "quant": kayit.get("quant", ""),
+            "baglam": sonuc.get("ctx", donanimmod.baglam_onerisi())}
+
+
+@app.get("/api/model-secim")
+async def model_secim_uc() -> Dict[str, Any]:
+    """Model secim ekrani verisi: katalog + durum + otomatik oneri."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    katalog = await asyncio.to_thread(donanimmod.model_katalog)
+    oneri = await asyncio.to_thread(donanimmod.otomatik_secim)
+    durum = await asyncio.to_thread(donanimmod.model_durumu)
+    aktif_id = str((durum.get("aktif") or {}).get("aktif_id") or "")
+    for k in katalog:
+        k["aktif"] = (str(k.get("mg") or k.get("id")) == aktif_id)
+        k["uygun"] = bool(k.get("uygun"))
+    return {"ok": True, "liste": katalog, "oneri": oneri, "durum": durum,
+            "baglam_merdiveni": list(donanimmod.BAGLAM_MERDIVENI),
+            "oto_ctx": donanimmod.baglam_onerisi()}
+
+
+@app.post("/api/model-kur")
+async def model_kur_uc(req: ModelSecReq) -> Dict[str, Any]:
+    """Otomatik kurulum: en mantikli modeli indir + aktiflestir + baglam ayarla."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    if req.model:
+        return await asyncio.to_thread(_model_aktiflestir, req.model)
+    oneri = await asyncio.to_thread(donanimmod.otomatik_secim)
+    return await asyncio.to_thread(_model_aktiflestir, str(oneri.get("model_id")))
+
+
+@app.post("/api/model-sec")
+async def model_sec_uc(req: ModelSecReq) -> Dict[str, Any]:
+    """Secilen modeli indirir (gerekirse) ve aktiflestirir."""
+    return await asyncio.to_thread(_model_aktiflestir, req.model)
+
 @app.get("/{full_path:path}")
 async def static_files(full_path: str) -> Response:
     """Kok dizinden statik dosyalari servis eder (index.html -> styles.css, app.js, vendor/...)."""

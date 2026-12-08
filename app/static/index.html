@@ -97,6 +97,8 @@
 
         <button type="button" class="chip-btn" id="btn-sistem" title="Sistem: donanım taraması, model seçimi, bakım">Sistem</button>
 
+        <button type="button" class="chip-btn" id="btn-model-sec" title="Model seçimi: 1B-4B arası Q4/Q5/Q8 modelleri">Model</button>
+
         <button type="button" class="chip-btn" id="btn-kontrol" title="Masaüstü kontrolü: klavye ve fare, canlı ekran">Kontrol</button>
 
         <button type="button" class="icon-btn" id="btn-mic" aria-label="Mikrofonu aç" aria-pressed="false" title="Mikrofonu aç">
@@ -570,10 +572,16 @@
           <div class="tool-note" id="setup-progress-note"></div>
         </div>
         <div class="tool-row">
-          <button type="button" class="ghost-btn" id="btn-setup-indir">Modeli İndir</button>
+          <button type="button" class="ghost-btn" id="btn-setup-oto">Otomatik Kur</button>
+          <button type="button" class="ghost-btn" id="btn-setup-indir">Önerilen Modeli İndir</button>
           <button type="button" class="ghost-btn" id="btn-setup-basar">Kurulumu Tamamla</button>
         </div>
         <div class="tool-note" id="setup-note"></div>
+        <div class="setup-models-head">
+          <h3 class="panel-h">Model Seçimi · 1B – 4B · Q4 / Q5 / Q8</h3>
+          <span class="tool-note" id="setup-ctx-note"></span>
+        </div>
+        <div class="setup-models" id="setup-models"></div>
       </div>
     </div>
 </body>

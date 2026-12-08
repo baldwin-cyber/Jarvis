@@ -57,6 +57,64 @@ def port_open(port, host=HOST):
             pass
 
 
+def _katalog_modul():
+    """app/donanim.py modulu (model katalogu TEK kaynak)."""
+    if APP_PKG_DIR not in sys.path:
+        sys.path.insert(0, APP_PKG_DIR)
+    try:
+        import donanim
+        return donanim
+    except Exception:
+        return None
+
+
+def _ayar_oku():
+    """data/model-ayar.json (aktif model kimligi + baglam penceresi)."""
+    try:
+        import json as _json
+        yol = os.path.join(APP_DIR, "data", "model-ayar.json")
+        with open(yol, "r", encoding="utf-8") as fh:
+            veri = _json.load(fh)
+        return veri if isinstance(veri, dict) else {}
+    except Exception:
+        return {}
+
+
+def pick_ctx():
+    """Baglam penceresi: ayar dosyasi > RAM/CPU otomatik > 16384."""
+    try:
+        ctx = int(_ayar_oku().get("ctx") or 0)
+    except Exception:
+        ctx = 0
+    if ctx >= 1024:
+        return ctx
+    donanim = _katalog_modul()
+    if donanim is not None:
+        try:
+            otomatik = int(donanim.baglam_onerisi())
+            if otomatik >= 1024:
+                return otomatik
+        except Exception:
+            pass
+    return 16384
+
+
+def _ayar_ctx_yaz(ctx):
+    """Baglam degerini ayar dosyasina yazar (bir sonraki acilista hizli)."""
+    try:
+        import json as _json
+        ayar = _ayar_oku()
+        ayar["ctx"] = int(ctx)
+        klasor = os.path.join(APP_DIR, "data")
+        if not os.path.isdir(klasor):
+            return
+        with open(os.path.join(klasor, "model-ayar.json"), "w",
+                  encoding="utf-8") as fh:
+            _json.dump(ayar, fh, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def pick_model():
     """Aktif modeli secer: data/model-ayar.json > varsayilan sira.
 
@@ -64,25 +122,28 @@ def pick_model():
     hafif (Qwen 0.5B Q4).
     """
     models = os.path.join(APP_DIR, "models")
-    tercih = ""
-    try:
-        import json as _json
-        with open(os.path.join(APP_DIR, "data", "model-ayar.json"),
-                  "r", encoding="utf-8") as fh:
-            tercih = str((_json.load(fh) or {}).get("aktif") or "")
-    except Exception:
-        tercih = ""
-    eslesme = {
-        "hiz": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-        "hiz-q8": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
-        "dengeli": "gemma-3-4b-it-Q5_K_M.gguf",
-        "kalite": "gemma-3-4b-it-Q8_0.gguf",
-        "gorsel": "gemma-3-4b-it-Q4_K_M.gguf",
-        "hafif": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-    }
+    tercih = str(_ayar_oku().get("aktif") or "").strip().lower()
     sira = []
-    if tercih and eslesme.get(tercih):
-        sira.append(eslesme[tercih])
+    donanim = _katalog_modul()
+    if tercih and donanim is not None:
+        for k in donanim.KATALOG:
+            if tercih in (str(k.get("id") or "").strip().lower(),
+                          str(k.get("mg") or "").strip().lower()):
+                dosya = str(k.get("dosya") or "")
+                if dosya:
+                    sira.append(dosya)
+                break
+    if tercih and not sira:
+        eslesme = {
+            "hiz": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+            "hiz-q8": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
+            "dengeli": "gemma-3-4b-it-Q5_K_M.gguf",
+            "kalite": "gemma-3-4b-it-Q8_0.gguf",
+            "gorsel": "gemma-3-4b-it-Q4_K_M.gguf",
+            "hafif": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        }
+        if eslesme.get(tercih):
+            sira.append(eslesme[tercih])
     sira += ["Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
              "gemma-3-4b-it-Q8_0.gguf",
              "gemma-3-4b-it-Q5_K_M.gguf",
@@ -108,14 +169,27 @@ def ensure_llm():
     if not model:
         log("HATA: models klasorunda model yok")
         return None
-    args = [exe, "-m", model, "-t", "4", "-c", "16384",
+    ctx = pick_ctx()
+    args = [exe, "-m", model, "-t", "4", "-tb", "4", "-c", str(ctx),
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
             "--parallel", "1", "--host", HOST, "--port", str(LLM_PORT),
             "--flash-attn", "auto",
             # Surekli batching: KV onbellegi istekler arasi korunur, boylece
             # sistem promptu + gecmis her turda yeniden degerlendirilmez.
             "--cont-batching"]
-    log("LLM sunucusu baslatiliyor: " + os.path.basename(model))
+    donanim = _katalog_modul()
+    if donanim is not None:
+        for k in donanim.KATALOG:
+            if str(k.get("dosya") or "") == os.path.basename(model):
+                mm = str(k.get("mmproj") or "")
+                if mm:
+                    yol = os.path.join(APP_DIR, "models", mm)
+                    if os.path.isfile(yol):
+                        args += ["--mmproj", yol]
+                break
+    _ayar_ctx_yaz(ctx)
+    log("LLM sunucusu baslatiliyor: " + os.path.basename(model)
+        + " (baglam " + str(ctx) + ")")
     os.makedirs(LOG_DIR, exist_ok=True)
     out = open(os.path.join(LOG_DIR, "llama-server.log"), "a", encoding="utf-8")
     err = open(os.path.join(LOG_DIR, "llama-server.err.log"), "a", encoding="utf-8")

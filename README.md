@@ -106,7 +106,55 @@ powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-o
 >
 > **Otomatik secim:** donanim taramasi cihaza gore model + baglam onerir
 > (`GET /api/donanim`, `GET /api/ilk-acilis`).
->
+
+### Model secim ekrani (v1.15.0 - 1B-4B, Q4/Q5/Q8)
+
+Ilk acilis ekraninda **11 model** listelenir; her modelin Q4_K_M, Q5_K_M ve
+Q8_0 varyantlari tek tabloda. Satira tiklaninca model indirilir, indirme
+bitince **otomatik aktiflestirilir** ve baglam ayarlanir.
+
+| Kimlik | Model | Quant | Boyut | min RAM |
+|---|---|---|---|---|
+| qwen-0.5b-q4 | Qwen2.5 0.5B | Q4_K_M | 469 MB | 2 GB |
+| gemma-1b-q4 | Gemma-3 1B | Q4_K_M | 769 MB | 3 GB |
+| gemma-1b-q5 | Gemma-3 1B | Q5_K_M | 934 MB | 3 GB |
+| qwen-1.5b-q4 | Qwen2.5 1.5B | Q4_K_M | 1067 MB | 4 GB |
+| qwen-1.5b-q5 | Qwen2.5 1.5B | Q5_K_M | 1226 MB | 4 GB |
+| qwen-1.5b-q8 | Qwen2.5 1.5B | Q8_0 | 1807 MB | 5 GB |
+| qwen-3b-q4 | Qwen2.5 3B | Q4_K_M | 2007 MB | 6 GB |
+| qwen-3b-q5 | Qwen2.5 3B | Q5_K_M | 2326 MB | 7 GB |
+| gemma-4b-q4 | Gemma-3 4B | Q4_K_M | 2374 MB | 8 GB |
+| gemma-4b-q5 | Gemma-3 4B | Q5_K_M | 2699 MB | 8 GB |
+| gemma-4b-q8 | Gemma-3 4B | Q8_0 | 3939 MB | 10 GB |
+
+Katalog `app/donanim.py` icinde `KATALOG` sabitidir ve **tek kaynaktir**;
+`modelmgr.MODELLER` buradan turetilir.
+
+**Otomatik baglam merdiveni** (RAM + islemciye gore):
+
+```
+3072 / 4096 / 6144 / 8192 / 10240 / 12288 / 14336 / 16384
+```
+
+2 mantiksal cekirdek -> bir kademe dusuk, 8+ cekirdek -> bir kademe yuksek,
+NVIDIA VRAM varsa RAM'in yarisi eklenir. Bu makinede 11,8 GB RAM + 4
+cekirdek -> **16384**.
+
+**API:**
+
+| Uc | Metot | Aciklama |
+|---|---|---|
+| `/api/model-secim` | GET | Katalog + disk durumu + oneri + merdiven |
+| `/api/model-kur` | POST | Bos = otomatik kur; dolu = secilen model |
+| `/api/model-sec` | POST | Secilen modeli indir + aktiflestir |
+
+```bat
+REM Otomatik kurulum (en mantikli modeli indirir, aktiflestirir, baglam ayarlar)
+curl -X POST http://127.0.0.1:8000/api/model-kur -H "Content-Type: application/json" -d "{\"model\": \"\"}"
+
+REM Belirli modeli sec (diskte yoksa indirir)
+curl -X POST http://127.0.0.1:8000/api/model-kur -H "Content-Type: application/json" -d "{\"model\": \"gemma-1b-q5\"}"
+```>
 > **Hiz icin yapilanlar:** model `--load-mode mmap+mlock` ile RAM'e kilitlenir
 > (isletim sistemi modeli diske yazmaz), guc plani "Yuksek performans",
 > islemci taban hizi %100, arka plan surecleri kapatilir.

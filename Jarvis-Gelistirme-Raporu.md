@@ -1771,4 +1771,116 @@ Dogrulama: /api/donanim, /api/hizlilik, /api/terminal sorunsuz calisti.
 - Depoya **Jarvis.exe** ve **runtime/** (llama-server + dll) eklendi; modeller
   (`models/`) depoya girmez (indirilebilir).
 
+---
+
+## 17. v1.15.0 - Model Secim Ekrani, Q4/Q5/Q8 Katalogu, Otomatik Baglam
+
+**Hedef:** Kullanicinin istegi - "model secme ekrani, 1B-4B arasi tum
+modellerin Q4 ve Q5 (ayrica Q8) varyantlari listeden secilip indirilsin;
+RAM ve islemciye gore baglam penceresi 3K-16K merdiveninden otomatik
+ayarlansin; en mantikli sistem tek akista kurulsun."
+
+### 17.1 Model katalogu (11 model, tek kaynak)
+
+app/donanim.py icindeki `KATALOG` listesi genisletildi. Artik 1B - 4B
+arasindaki her modelin Q4_K_M, Q5_K_M ve Q8_0 varyantlari tek tabloda:
+
+| Kimlik | Model | Quant | Boyut | min RAM |
+|---|---|---|---|---|
+| qwen-0.5b-q4 | Qwen2.5 0.5B | Q4_K_M | 469 MB | 2 GB |
+| gemma-1b-q4 | Gemma-3 1B | Q4_K_M | 769 MB | 3 GB |
+| gemma-1b-q5 | Gemma-3 1B | Q5_K_M | 934 MB | 3 GB |
+| qwen-1.5b-q4 | Qwen2.5 1.5B | Q4_K_M | 1067 MB | 4 GB |
+| qwen-1.5b-q5 | Qwen2.5 1.5B | Q5_K_M | 1226 MB | 4 GB |
+| qwen-1.5b-q8 | Qwen2.5 1.5B | Q8_0 | 1807 MB | 5 GB |
+| qwen-3b-q4 | Qwen2.5 3B | Q4_K_M | 2007 MB | 6 GB |
+| qwen-3b-q5 | Qwen2.5 3B | Q5_K_M | 2326 MB | 7 GB |
+| gemma-4b-q4 | Gemma-3 4B | Q4_K_M | 2374 MB | 8 GB |
+| gemma-4b-q5 | Gemma-3 4B | Q5_K_M | 2699 MB | 8 GB |
+| gemma-4b-q8 | Gemma-3 4B | Q8_0 | 3939 MB | 10 GB |
+
+Her kayit `url`, `dosya`, `boyut_mb`, `min_ram`, `quant`, `b`, `mg`, `mmproj`
+ve `not` alanlarini tasir. **Tek kaynak ilkesi:** `modelmgr.MODELLER` artik
+elle yazilmaz, `donanim.KATALOG` uzerinden turetilir - yeni model eklenince
+hem katalogda hem model yoneticisinde otomatik gorunur.
+
+### 17.2 Baglam merdiveni (3K - 16K, otomatik)
+
+`BAGLAM_MERDIVENI = [3072, 4096, 6144, 8192, 10240, 12288, 14336, 16384]`
+
+`baglam_onerisi()` RAM + mantiksal cekirdek + NVIDIA VRAM bilgisine gore
+merdivende kademe secer:
+
+- 2 mantiksal cekirdek -> bir kademe dusuk (daralan bellek bant genisligi)
+- 8+ mantiksal cekirdek -> bir kademe yuksek
+- NVIDIA GPU ve 4 GB+ VRAM varsa RAM'in yarisi eklenir (ayri kartin bellegi)
+- Bu makinede: 11,8 GB RAM + 4 cekirdek -> **16384**
+
+### 17.3 Otomatik sistem kurulumu (tek akis)
+
+`otomatik_secim()` en mantikli modeli secer ve gerekceyi yazar:
+
+- GPU varsa -> kalite odakli (Gemma-3 4B)
+- CPU-only -> hiz odakli (Qwen2.5 1.5B Q4)
+- **Diskte hazir model varsa o tercih edilir** (gereksiz indirme yapilmaz)
+- Bu makinede: "11.8 GB RAM -> en hizli model" = Qwen2.5 1.5B Q4 (diskte var)
+
+Akis: cihaz taramasi -> oneri -> indirme (ilerleme cubugu) -> aktivasyon ->
+baglam ayari. Arayuzde tek tikla; indirme bitince model **otomatik**
+aktiflestirilir (arada ikinci tik gerekmez).
+
+### 17.4 Yeni API uclari (3 adet)
+
+| Uc | Metot | Aciklama |
+|---|---|---|
+| /api/model-secim | GET | Katalog + disk durumu + otomatik oneri + merdiven |
+| /api/model-kur | POST | Bos model = otomatik kur; dolu = secilen model |
+| /api/model-sec | POST | Secilen modeli indir + aktiflestir |
+
+`/api/model-kur` bos model gonderildiginde otomatik secimi isler; model
+diskte degilse indirmeyi baslatip `adim: "indiriliyor"` doner, ilerleme
+`/api/model-indir/durum` ucundan okunur.
+
+### 17.5 Arayuz degisiklikleri
+
+- Ilk acilis **Sistem Taramasi** ekranina model listesi eklendi
+  (`#setup-models`): her satir model adi, quant rozeti, MB, parametre, min RAM
+  ve sagda **Indir** / **Kullan** / **Aktif** durumu.
+- **Otomatik Kur** ve **Onerilen Modeli Indir** duymeleri.
+- Baslikta **Model** rozeti (tiklaninca ayni ekrani acar).
+- Baglam rozeti merdiveni gosterir: "Otomatik baglam: 16384 token -
+  merdiven: 3072 / 4096 / ... / 16384".
+- Yeni CSS: `.setup-models`, `.mrow`, `.m-ad`, `.m-q`, `.m-meta`, `.m-rozet`.
+
+### 17.6 desktop_main.py duzeltmesi (model + baglam)
+
+Masaustu baslaticisi yeni katalog kimliklerini cozemiyordu: `pick_model()`
+yalnizca 6 eski etiketi (`hiz`, `hiz-q8`, `dengeli`, `kalite`, `gorsel`,
+`hafif`) taniyordu ve `-c 16384` sabit kodluydu. Artik:
+
+- `pick_model()` `donanim.KATALOG` uzerinden **katalog id** veya **mg**
+  etiketi ile model dosyasini cozer (hiz-q5, orta, orta-q5, gemma1-q4/q5
+  dahil).
+- `pick_ctx()` once `data/model-ayar.json` icindeki baglami, yoksa RAM/CPU
+  otomatik hesabini, sonra 16384 varsayilanini kullanir.
+- Secilen Gemma modeline `mmproj` otomatik baglanir (yerel gorsel gorme).
+- Baglam degeri ayar dosyasina yazilir; sonraki acilista yeniden hesaplanmaz.
+
+### 17.7 Dogrulama (canli)
+
+- `/api/model-secim` -> 12 kayit (11 model + mmproj), oto_ctx **16384**,
+  merdiven 3072/4096/6144/8192/10240/12288/14336/16384.
+- `POST /api/model-kur` (bos model) -> 14,9 sn: Qwen2.5 1.5B Q4 + 16384.
+- **Gemma-3 1B Q5** indirme -> 811 MB, tamamlandi; aktivasyon 11,9 sn.
+- Q5 ile canli uretim: 8,3 sn, yanit "Merhaba!" (model degistirme dogrulandi).
+- Ayarlar: `{"aktif": "gemma1-q5", "ctx": 16384}`; Q4'e donuldu:
+  `{"aktif": "hiz", "ctx": 16384}`.
+- `tools/test-v14.py` -> **68 gecti, 0 kaldi** (24 yeni model/merdiven
+  testi dahil).
+
+### 17.8 GitHub
+
+- v1.15.0 commit: model secim ekrani, Q4/Q5/Q8 katalogu, otomatik baglam
+  merdiveni, otomatik aktivasyon, desktop_main duzeltmesi.
+
 

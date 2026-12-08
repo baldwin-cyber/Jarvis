@@ -1608,6 +1608,98 @@
     // =========================================================
     // v1.14  ILK ACILIS: SISTEM TARAMASI + OTOMATIK MODEL
     // =========================================================
+
+    // =========================================================
+    // v1.15  MODEL SECIM EKRANI (1B-4B, Q4/Q5/Q8)
+    // =========================================================
+    function modelListesiYukle() {
+      return apiGet('/api/model-secim').then(function (d) {
+        if (!d || !d.liste) return null;
+        var kutu = $('setup-models');
+        if (!kutu) return d;
+        var html = '';
+        d.liste.forEach(function (m) {
+          var btn = m.aktif
+            ? '<span class="m-rozet">Aktif</span>'
+            : '<button type="button" class="ghost-btn small m-btn" data-model="'
+              + escBr(m.id) + '">' + (m.diskte ? 'Kullan' : 'İndir') + '</button>';
+          html += '<div class="mrow' + (m.aktif ? ' aktif' : '') + '">'
+            + '<div class="m-bilgi">'
+            + '<div class="m-ad">' + escBr(m.ad) + ' <span class="m-q">'
+            + escBr(m.quant) + '</span></div>'
+            + '<div class="m-meta">' + (m.boyut_mb || 0) + ' MB · ' + (m.b || 0)
+            + 'B · min RAM ' + (m.min_ram || 0) + ' GB'
+            + (m.mmproj ? ' · yerel görsel' : '') + '</div>'
+            + '<div class="m-not">' + escBr(m.not || '') + '</div>'
+            + '</div><div class="m-sag">' + btn + '</div></div>';
+        });
+        kutu.innerHTML = html;
+        var ctxNot = $('setup-ctx-note');
+        if (ctxNot) {
+          ctxNot.textContent = 'Otomatik bağlam: ' + (d.oto_ctx || 0)
+            + ' token · merdiven: ' + (d.baglam_merdiveni || []).join(' / ');
+        }
+        var oneriNot = $('setup-note');
+        if (oneriNot && d.oneri) {
+          oneriNot.textContent = 'Öneri: ' + d.oneri.ad + ' ' + (d.oneri.quant || '')
+            + ' · bağlam ' + (d.oneri.baglam || 0) + ' · ' + (d.oneri.gerekce || '')
+            + (d.oneri.diskte_var ? ' (diskte hazır)'
+              : ' (indirilecek: ' + (d.oneri.indirilecek_mb || 0) + ' MB)');
+        }
+        return d;
+      }).catch(function () { return null; });
+    }
+
+    function setupIndirmeIzle() {
+      var kutu = $('setup-progress');
+      if (kutu) kutu.hidden = false;
+      var timer = setInterval(function () {
+        apiGet('/api/model-indir/durum').then(function (s) {
+          var fill = $('setup-bar-fill');
+          if (fill && s) fill.style.width = (s.yuzde || 0) + '%';
+          var not = $('setup-progress-note');
+          if (not && s) {
+            not.textContent = (s.model || '') + ' · %' + (s.yuzde || 0)
+              + ' (' + (s.mb || 0) + '/' + (s.toplam_mb || 0) + ' MB)'
+              + (s.hata ? (' · HATA: ' + s.hata) : '');
+          }
+          if (s && (s.bitti || s.hata)) {
+            clearInterval(timer);
+            modelListesiYukle();
+            if (s.bitti) {
+              toast('Model indirildi, aktiflestiriliyor...');
+              apiPost('/api/model-kur', { model: s.model || '' })
+                .then(function (d2) {
+                  if (d2 && d2.ok) {
+                    toast('Aktif model: ' + d2.model + ' · bağlam '
+                      + (d2.baglam || 0));
+                  }
+                  modelListesiYukle();
+                })
+                .catch(function () { modelListesiYukle(); });
+            }
+          }
+        }).catch(function () { clearInterval(timer); });
+      }, 1200);
+    }
+
+    function modelKur(model_id) {
+      return apiPost('/api/model-kur', { model: model_id || '' }).then(function (d) {
+        if (!d || !d.ok) {
+          toast((d && (d.hata || d.not)) || 'İşlem başarısız');
+          return null;
+        }
+        if (d.adim === 'indiriliyor') {
+          toast('Model indiriliyor: ' + d.model);
+          setupIndirmeIzle();
+        } else {
+          toast('Aktif model: ' + d.model + ' · bağlam ' + (d.baglam || 0));
+        }
+        modelListesiYukle();
+        return d;
+      }).catch(function (e) { toast('Hata: ' + e.message); return null; });
+    }
+
     function setupSatir(ad, yuzde, not) {
       var w = Math.max(2, Math.min(100, Math.round(yuzde || 0)));
       return '<div class="bar-row"><span class="bar-k">' + escBr(ad)
@@ -1661,6 +1753,7 @@
       if (!ov) return;
       ov.hidden = false;
       setupTara();
+      modelListesiYukle();
       if (window.__setupTimer) clearInterval(window.__setupTimer);
       window.__setupTimer = setInterval(setupTara, 5000);
     }
@@ -1706,6 +1799,15 @@
 
     if ($('btn-ustup')) $('btn-ustup').addEventListener('click', ustupDegistir);
     if ($('btn-sistem')) $('btn-sistem').addEventListener('click', setupAc);
+    if ($('btn-model-sec')) $('btn-model-sec').addEventListener('click', setupAc);
+    if ($('btn-setup-oto')) $('btn-setup-oto').addEventListener('click', function () {
+      modelKur('');
+    });
+    if ($('setup-models')) $('setup-models').addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.m-btn') : null;
+      if (!btn) return;
+      modelKur(btn.getAttribute('data-model'));
+    });
     if ($('btn-setup-indir')) $('btn-setup-indir').addEventListener('click', setupIndir);
     if ($('btn-setup-basar')) $('btn-setup-basar').addEventListener('click', function () {
       try { localStorage.setItem('jarvis_setup_done', '1'); } catch (e) {}

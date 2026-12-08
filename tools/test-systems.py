@@ -279,7 +279,13 @@ def test_canli(sistemler, adet):
             if "429" in hata or "yanit vermedi" in hata:
                 time.sleep(2.5)
                 sonuc = S.calistir(kimlik, ornek)
-        if sonuc.get("ok") and str(sonuc.get("cikti", "")).strip():
+        if not (sonuc.get("ok") and str(sonuc.get("cikti", "")).strip()):
+            # Hiz siniri (429) ve zaman asimi gecici olabilir: bir kez daha dene.
+            hata = str(sonuc.get("hata") or "")
+            if "429" in hata or "yanit vermedi" in hata:
+                time.sleep(2.5)
+                sonuc = S.calistir(kimlik, ornek)
+        if sonuc.get("ok") and str(sonuc.get("cikti", "")).strip()):
             basarili += 1
         else:
             hatalar.append(kimlik + " :: " + str(sonuc.get("hata") or "bos cikti"))

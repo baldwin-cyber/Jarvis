@@ -314,6 +314,68 @@ def test_api() -> None:
     dogru("kontrol kapali kaldi", k2.get("aktif") is False)
 
 
+def test_model_secim() -> None:
+    print("\n[Model secim ekrani - v1.15]")
+    try:
+        import donanim
+    except Exception as exc:
+        kaldi("donanim importu (model secim)", str(exc))
+        return
+
+    katalog = donanim.KATALOG
+    dogru("katalog 11 model", len(katalog) == 11, str(len(katalog)))
+    for b in (1.0, 1.5, 3.0, 4.0):
+        dogru("katalogta " + str(b) + "B var",
+              any(abs(float(k.get("b", 0)) - b) < 0.01 for k in katalog))
+    quants = set(str(k.get("quant", "")) for k in katalog)
+    dogru("Q4 varyanti var", "Q4_K_M" in quants, ",".join(sorted(quants)))
+    dogru("Q5 varyanti var", "Q5_K_M" in quants, ",".join(sorted(quants)))
+    dogru("Q8 varyanti var", "Q8_0" in quants, ",".join(sorted(quants)))
+    q5_modeller = [k for k in katalog if str(k.get("quant")) == "Q5_K_M"]
+    dogru("Q5 model sayisi >= 4", len(q5_modeller) >= 4, str(len(q5_modeller)))
+    dogru("her modelde URL var",
+          all(str(k.get("url", "")).startswith("http") for k in katalog))
+    dogru("her modelde min_ram var",
+          all(int(k.get("min_ram", 0)) > 0 for k in katalog))
+
+    merdiven = list(donanim.BAGLAM_MERDIVENI)
+    dogru("merdiven 8 kademe", len(merdiven) == 8, str(len(merdiven)))
+    dogru("merdiven 3072 ile basliyor", merdiven[0] == 3072, str(merdiven[0]))
+    dogru("merdiven 16384 ile bitiyor", merdiven[-1] == 16384, str(merdiven[-1]))
+    dogru("merdiven artan", merdiven == sorted(merdiven))
+    dogru("merdiven 3K-4K-6K-8K-10K-12K-14K-16K",
+          merdiven == [3072, 4096, 6144, 8192, 10240, 12288, 14336, 16384],
+          "/".join(str(x) for x in merdiven))
+
+    rapor = donanim.donanim_tara()
+    ctx = int(donanim.baglam_onerisi(rapor))
+    dogru("oto baglam merdivende", ctx in merdiven, str(ctx))
+    dogru("oto baglam 3072-16384 arasi", 3072 <= ctx <= 16384, str(ctx))
+    dogru("oto baglam kararli",
+          int(donanim.baglam_onerisi(rapor)) == ctx)
+
+    oneri = donanim.otomatik_secim(rapor)
+    dogru("oneri model_id var", bool(oneri.get("model_id")),
+          str(oneri.get("model_id")))
+    dogru("oneri gerekce var", bool(oneri.get("gerekce")),
+          str(oneri.get("gerekce"))[:60])
+    dogru("oneri baglam merdivende", int(oneri.get("baglam", 0)) in merdiven,
+          str(oneri.get("baglam")))
+    dogru("oneri diskte_var bilgisi var",
+          "diskte_var" in oneri, str(oneri.get("diskte_var")))
+
+    try:
+        import modelmgr
+    except Exception as exc:
+        kaldi("modelmgr importu", str(exc))
+        return
+    dogru("modelmgr model sayisi = katalog",
+          len(modelmgr.MODELLER) == len(katalog),
+          str(len(modelmgr.MODELLER)) + " vs " + str(len(katalog)))
+    oto = modelmgr._oto_ctx()
+    dogru("modelmgr oto ctx merdivende", int(oto) in merdiven, str(oto))
+
+
 def test_sohbet() -> None:
     print("\n[Sohbet entegrasyonu]")
     olaylar = api_sse("/api/chat", "bilgisayarim yavas, hizlandirir misin?")
@@ -335,7 +397,7 @@ def main() -> int:
                     help="Canli API ve sohbet testlerini de calistir")
     args = ap.parse_args()
 
-    print("Jarvis v1.14 - Donanim / Tarayici / Gorsel / Kontrol / Bakim testi")
+    print("Jarvis v1.14 - Donanim / Tarayici / Gorsel / Kontrol / Bakim / Model testi")
     print("Kok dizin: " + ROOT)
 
     test_donanim()
@@ -343,6 +405,7 @@ def main() -> int:
     test_gorsel()
     test_kontrol()
     test_temizlik()
+    test_model_secim()
     if args.canli:
         test_api()
         test_sohbet()

@@ -40,40 +40,71 @@ MODEL_KLASORU = os.path.join(KOK, "models")
 AYAR_DOSYASI = os.path.join(KOK, "data", "model-ayar.json")
 HF = "https://huggingface.co"
 
+# Baglam penceresi merdiveni (RAM + islemciye gore otomatik secim)
+BAGLAM_MERDIVENI = [3072, 4096, 6144, 8192, 10240, 12288, 14336, 16384]
+
 # --- MODEL KATALOGU -------------------------------------------------
 # id: benzersiz kod, dosya: GGUF adi, url: indirme adresi,
 # mmproj: gorsel projeksiyon dosyasi (yoksa None)
 KATALOG: List[Dict[str, Any]] = [
-    {"id": "qwen-1.5b-q4", "ad": "Qwen2.5 1.5B Q4_K_M",
-     "dosya": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
-     "url": HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-     "boyut_mb": 1067, "b": 1.5, "kalite": "hizli", "gorsel": False,
-     "mmproj": None, "min_ram": 4, "mg": "hiz"},
-    {"id": "qwen-1.5b-q8", "ad": "Qwen2.5 1.5B Q8_0",
-     "dosya": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
-     "url": HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q8_0.gguf",
-     "boyut_mb": 1807, "b": 1.5, "kalite": "yogun", "gorsel": False,
-     "mmproj": None, "min_ram": 5, "mg": "hiz-q8"},
-    {"id": "gemma-4b-q4", "ad": "Gemma-3 4B Q4_K_M",
-     "dosya": "gemma-3-4b-it-Q4_K_M.gguf",
-     "url": HF + "/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
-     "boyut_mb": 2374, "b": 4.0, "kalite": "iyi", "gorsel": True,
-     "mmproj": "mmproj-model-f16.gguf", "min_ram": 8, "mg": "gorsel"},
-    {"id": "gemma-4b-q8", "ad": "Gemma-3 4B Q8_0",
-     "dosya": "gemma-3-4b-it-Q8_0.gguf",
-     "url": HF + "/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q8_0.gguf",
-     "boyut_mb": 3939, "b": 4.0, "kalite": "en iyi", "gorsel": True,
-     "mmproj": "mmproj-model-f16.gguf", "min_ram": 10, "mg": "kalite"},
-    {"id": "gemma-4b-q5", "ad": "Gemma-3 4B Q5_K_M",
-     "dosya": "gemma-3-4b-it-Q5_K_M.gguf",
-     "url": HF + "/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q5_K_M.gguf",
-     "boyut_mb": 2699, "b": 4.0, "kalite": "dengeli", "gorsel": True,
-     "mmproj": "mmproj-model-f16.gguf", "min_ram": 8, "mg": "dengeli"},
-    {"id": "qwen-0.5b-q4", "ad": "Qwen2.5 0.5B Q4_K_M",
+    {"id": "qwen-0.5b-q4", "ad": "Qwen2.5 0.5B", "quant": "Q4_K_M", "b": 0.5,
      "dosya": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
      "url": HF + "/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
-     "boyut_mb": 469, "b": 0.5, "kalite": "en hafif", "gorsel": False,
-     "mmproj": None, "min_ram": 2, "mg": "hafif"},
+     "boyut_mb": 469, "kalite": "en hafif", "gorsel": False, "mmproj": None,
+     "min_ram": 2, "mg": "hafif", "not": "En hizli; pil modu icin."},
+    {"id": "gemma-1b-q4", "ad": "Gemma-3 1B", "quant": "Q4_K_M", "b": 1.0,
+     "dosya": "gemma-3-1b-it-Q4_K_M.gguf",
+     "url": HF + "/ggml-org/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q4_K_M.gguf",
+     "boyut_mb": 769, "kalite": "hafif", "gorsel": False, "mmproj": None,
+     "min_ram": 3, "mg": "gemma1-q4", "not": "Kucuk ve hizli; 4B modellerden ucuz."},
+    {"id": "gemma-1b-q5", "ad": "Gemma-3 1B", "quant": "Q5_K_M", "b": 1.0,
+     "dosya": "gemma-3-1b-it-Q5_K_M.gguf",
+     "url": HF + "/unsloth/gemma-3-1b-it-GGUF/resolve/main/gemma-3-1b-it-Q5_K_M.gguf",
+     "boyut_mb": 934, "kalite": "hafif+", "gorsel": False, "mmproj": None,
+     "min_ram": 3, "mg": "gemma1-q5", "not": "Q4'ten kaliteli, hala hafif."},
+    {"id": "qwen-1.5b-q4", "ad": "Qwen2.5 1.5B", "quant": "Q4_K_M", "b": 1.5,
+     "dosya": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+     "url": HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+     "boyut_mb": 1067, "kalite": "hizli", "gorsel": False, "mmproj": None,
+     "min_ram": 4, "mg": "hiz", "not": "Varsayilan; olculen 3,49 tok/sn."},
+    {"id": "qwen-1.5b-q5", "ad": "Qwen2.5 1.5B", "quant": "Q5_K_M", "b": 1.5,
+     "dosya": "Qwen2.5-1.5B-Instruct-Q5_K_M.gguf",
+     "url": HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q5_k_m.gguf",
+     "boyut_mb": 1226, "kalite": "hizli+", "gorsel": False, "mmproj": None,
+     "min_ram": 4, "mg": "hiz-q5", "not": "Q4'ten kaliteli; olculen 1,96 tok/sn."},
+    {"id": "qwen-1.5b-q8", "ad": "Qwen2.5 1.5B", "quant": "Q8_0", "b": 1.5,
+     "dosya": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
+     "url": HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q8_0.gguf",
+     "boyut_mb": 1807, "kalite": "yogun", "gorsel": False, "mmproj": None,
+     "min_ram": 5, "mg": "hiz-q8", "not": "En kaliteli 1.5B; en yavas."},
+    {"id": "qwen-3b-q4", "ad": "Qwen2.5 3B", "quant": "Q4_K_M", "b": 3.0,
+     "dosya": "Qwen2.5-3b-instruct-q4_k_m.gguf",
+     "url": HF + "/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q4_k_m.gguf",
+     "boyut_mb": 2007, "kalite": "iyi", "gorsel": False, "mmproj": None,
+     "min_ram": 6, "mg": "orta", "not": "1.5B'den belirgin daha zeki."},
+    {"id": "qwen-3b-q5", "ad": "Qwen2.5 3B", "quant": "Q5_K_M", "b": 3.0,
+     "dosya": "Qwen2.5-3b-instruct-q5_k_m.gguf",
+     "url": HF + "/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/main/qwen2.5-3b-instruct-q5_k_m.gguf",
+     "boyut_mb": 2326, "kalite": "iyi+", "gorsel": False, "mmproj": None,
+     "min_ram": 7, "mg": "orta-q5", "not": "3B kalite; biraz yavas."},
+    {"id": "gemma-4b-q4", "ad": "Gemma-3 4B", "quant": "Q4_K_M", "b": 4.0,
+     "dosya": "gemma-3-4b-it-Q4_K_M.gguf",
+     "url": HF + "/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf",
+     "boyut_mb": 2374, "kalite": "iyi", "gorsel": True,
+     "mmproj": "mmproj-model-f16.gguf", "min_ram": 8, "mg": "gorsel",
+     "not": "mmproj ile yerel gorsel gorme yapar."},
+    {"id": "gemma-4b-q5", "ad": "Gemma-3 4B", "quant": "Q5_K_M", "b": 4.0,
+     "dosya": "gemma-3-4b-it-Q5_K_M.gguf",
+     "url": HF + "/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q5_K_M.gguf",
+     "boyut_mb": 2699, "kalite": "dengeli", "gorsel": True,
+     "mmproj": "mmproj-model-f16.gguf", "min_ram": 8, "mg": "dengeli",
+     "not": "4B dengeli; yerel gorsel gorme yapar."},
+    {"id": "gemma-4b-q8", "ad": "Gemma-3 4B", "quant": "Q8_0", "b": 4.0,
+     "dosya": "gemma-3-4b-it-Q8_0.gguf",
+     "url": HF + "/ggml-org/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q8_0.gguf",
+     "boyut_mb": 3939, "kalite": "en iyi", "gorsel": True,
+     "mmproj": "mmproj-model-f16.gguf", "min_ram": 10, "mg": "kalite",
+     "not": "En kaliteli; en yavas ve en buyuk."},
 ]
 
 MMPROJ_KAYIT = {
@@ -380,73 +411,105 @@ def model_indir(model_id: str,
 # =====================================================================
 # ONERI + ILK ACILIS
 # =====================================================================
-def model_onerisi(donanim: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Donanime gore en mantikli model + baglam onerisi (cihazi zorlamadan)."""
+def otomatik_secim(donanim: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Cihaza gore en mantikli model + baglam secimi.
+
+    Once diskte hazir olan model tercih edilir (indirme gerekmez);
+    yoksa en uygun model onerilir (indirilebilir).
+    """
     if donanim is None:
         donanim = donanim_tara()
     ram_gb = float(donanim.get("ram_gb", 0))
     vram_gb = float(donanim.get("vram_gb", 0))
     gpu = donanim.get("gpu", {}) or {}
-    disk_bos = float((donanim.get("disk", {}) or {}).get("bos_gb", 0))
-    nvidia = bool(gpu.get("var")) and gpu.get("tip") == "nvidia"
-
-    if nvidia and vram_gb >= 10:
-        adaylar = ["gemma-4b-q8", "gemma-4b-q4", "qwen-1.5b-q8"]
-    elif nvidia and vram_gb >= 6:
-        adaylar = ["gemma-4b-q4", "gemma-4b-q8", "qwen-1.5b-q8"]
-    elif ram_gb >= 16:
-        adaylar = ["qwen-1.5b-q8", "gemma-4b-q4", "qwen-1.5b-q4"]
-    elif ram_gb >= 8:
-        adaylar = ["qwen-1.5b-q4", "qwen-1.5b-q8"]
-    else:
-        adaylar = ["qwen-1.5b-q4"]
-
-    secim = None
-    gerekce = "Varsayilan: en hafif model."
-    for mid in adaylar:
-        k = _kayit_bul(mid)
-        if k is None:
-            continue
-        if disk_bos and disk_bos < k["boyut_mb"] / 1024.0 + 3:
-            continue
-        if ram_gb < k.get("min_ram", 4):
-            continue
-        secim = k
-        gerekce = ("GPU " + str(vram_gb) + " GB VRAM -> guclu model"
-                   if nvidia and vram_gb >= 6
-                   else str(ram_gb) + " GB RAM -> dengeli model")
-        break
-    if secim is None:
-        secim = _kayit_bul("qwen-1.5b-q4")
-        gerekce = "Kaynaklar dar -> en hafif model"
     ctx = baglam_onerisi(donanim)
-    if float(secim.get("b", 0)) >= 4.0 and ram_gb < 16:
-        ctx = 8192
+    nvidia = gpu.get("tip") == "nvidia" and vram_gb >= 6
+    if nvidia and vram_gb >= 10:
+        tercih = ["gemma-4b-q8", "gemma-4b-q5", "gemma-4b-q4", "qwen-1.5b-q4"]
+        gerekce = "GPU " + str(vram_gb) + " GB VRAM -> en kaliteli model"
+    elif nvidia:
+        tercih = ["gemma-4b-q5", "gemma-4b-q4", "qwen-1.5b-q4"]
+        gerekce = "GPU " + str(vram_gb) + " GB VRAM -> 4B model"
+    elif ram_gb >= 16:
+        tercih = ["qwen-1.5b-q5", "qwen-1.5b-q4", "qwen-3b-q4"]
+        gerekce = str(ram_gb) + " GB RAM -> kaliteli 1.5B, hiz korunur"
+    elif ram_gb >= 8:
+        tercih = ["qwen-1.5b-q4", "qwen-1.5b-q5", "gemma-1b-q4"]
+        gerekce = str(ram_gb) + " GB RAM -> en hizli model"
+    elif ram_gb >= 6:
+        tercih = ["gemma-1b-q4", "qwen-1.5b-q4", "qwen-1.5b-q5"]
+        gerekce = str(ram_gb) + " GB RAM -> hafif model"
+    else:
+        tercih = ["qwen-0.5b-q4", "gemma-1b-q4"]
+        gerekce = str(ram_gb) + " GB RAM -> en hafif model"
+
+    def uygun(k: Dict[str, Any]) -> bool:
+        if ram_gb < k.get("min_ram", 4):
+            return False
+        if nvidia and vram_gb < k.get("boyut_mb", 0) / 1024.0:
+            return False
+        return True
+
+    adaylar = [k for k in (_kayit_bul(m) for m in tercih)
+               if k is not None and uygun(k)]
+    hazir = [k for k in adaylar
+             if os.path.exists(os.path.join(MODEL_KLASORU, k["dosya"]))]
+    secim = hazir[0] if hazir else (adaylar[0] if adaylar else None)
+    if secim is None:
+        secim = _kayit_bul("qwen-0.5b-q4")
+        gerekce = "Kaynaklar cok dar -> en hafif model"
+    diskte_var = os.path.exists(os.path.join(MODEL_KLASORU, secim["dosya"]))
     mmproj = secim.get("mmproj")
-    mmproj_gerek = bool(mmproj) and not os.path.exists(os.path.join(MODEL_KLASORU, mmproj))
-    return {"model_id": secim["id"], "ad": secim["ad"], "dosya": secim["dosya"],
+    mmproj_yok = bool(mmproj) and not os.path.exists(
+        os.path.join(MODEL_KLASORU, mmproj))
+    return {"model_id": secim["id"], "ad": secim["ad"],
+            "quant": secim.get("quant", ""), "dosya": secim["dosya"],
             "url": secim["url"], "boyut_mb": secim["boyut_mb"],
-            "baglam": ctx, "gerekce": gerekce,
-            "mmproj": mmproj, "mmproj_gerekli": mmproj_gerek,
-            "mmproj_id": MMPROJ_KAYIT["id"] if mmproj_gerek else ""}
+            "min_ram": secim.get("min_ram", 4), "not": secim.get("not", ""),
+            "baglam": ctx, "gerekce": gerekce, "diskte_var": diskte_var,
+            "indirilecek_mb": 0 if diskte_var else secim["boyut_mb"],
+            "mmproj": mmproj or "", "mmproj_gerekli": mmproj_yok,
+            "mmproj_id": MMPROJ_KAYIT["id"] if mmproj_yok else "",
+            "mg": secim.get("mg", "")}
+
+
+def model_onerisi(donanim: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Uyumlu arayuz: otomatik secimin tum alanlari."""
+    return otomatik_secim(donanim)
 
 
 def baglam_onerisi(donanim: Optional[Dict[str, Any]] = None) -> int:
-    """Baglam penceresi onerisi: 16384 / 8192 / 4096."""
+    """RAM + islemciye gore baglam penceresi (3K - 16K merdiveni)."""
     if donanim is None:
         donanim = donanim_tara()
     ram_gb = float(donanim.get("ram_gb", 0))
     vram_gb = float(donanim.get("vram_gb", 0))
     gpu = donanim.get("gpu", {}) or {}
-    if gpu.get("tip") == "nvidia" and vram_gb >= 8:
-        return 16384
-    if ram_gb >= 16:
-        return 16384
-    if ram_gb >= 8:
-        return 16384
-    if ram_gb >= 4:
-        return 8192
-    return 4096
+    cpu = donanim.get("cpu", {}) or {}
+    mantik = int(cpu.get("mantik", 1) or 1)
+    if gpu.get("tip") == "nvidia" and vram_gb >= 4:
+        ram_gb += vram_gb * 0.5
+    if ram_gb >= 10:
+        idx = len(BAGLAM_MERDIVENI) - 1
+    elif ram_gb >= 8:
+        idx = 6
+    elif ram_gb >= 6:
+        idx = 5
+    elif ram_gb >= 4.5:
+        idx = 4
+    elif ram_gb >= 3.5:
+        idx = 3
+    elif ram_gb >= 2.5:
+        idx = 2
+    elif ram_gb >= 1.6:
+        idx = 1
+    else:
+        idx = 0
+    if mantik <= 2 and idx > 0:
+        idx -= 1
+    elif mantik >= 8 and idx < len(BAGLAM_MERDIVENI) - 1:
+        idx += 1
+    return BAGLAM_MERDIVENI[idx]
 
 
 def model_durumu() -> Dict[str, Any]:
