@@ -16,9 +16,9 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$src      = 'C:\Users\WantaBlack\Desktop\Jarvis'
-$dst      = 'C:\Users\WantaBlack\Desktop\Jarvis-Kaynak'
-$tokFile  = 'C:\Users\WantaBlack\Desktop\github_token.txt'
+$src      = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis'
+$dst      = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis-Kaynak'
+$tokFile  = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\github_token.txt'
 
 if (-not (Test-Path $tokFile)) { Write-Output 'HATA: github_token.txt bulunamadi'; exit 1 }
 $token = (Get-Content $tokFile -Raw).Trim()

@@ -1,6 +1,6 @@
 """ControlParser birim testi - LLM gerekmez."""
 import sys
-sys.path.insert(0, r"C:\Users\WantaBlack\Desktop\Jarvis\app")
+sys.path.insert(0, r"C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis\app")
 import server as S
 
 def run(chunks):

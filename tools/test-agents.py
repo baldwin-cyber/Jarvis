@@ -93,8 +93,8 @@ HEDEFLER = [
     ("fix the bug in main.py", "main.py"),
     ("read the file config.json", "config.json"),
     ("src/utils/helper.py dosyasini oku", "src/utils/helper.py"),
-    ("C:/Users/WantaBlack/Desktop/Jarvis/app/server.py ac",
-     "C:/Users/WantaBlack/Desktop/Jarvis/app/server.py"),
+    ("C:/Users/WantaBlack/Masaustu_Arsivi/2026-12-08/Jarvis/app/server.py ac",
+     "C:/Users/WantaBlack/Masaustu_Arsivi/2026-12-08/Jarvis/app/server.py"),
 ]
 
 DILLER = [

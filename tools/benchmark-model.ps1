@@ -1,6 +1,6 @@
 param([string]$Model = "gemma-3-4b-it-Q4_K_M.gguf", [string]$Ctx = "16384")
 $ErrorActionPreference = "Continue"
-$root = "C:\Users\WantaBlack\Desktop\Jarvis"
+$root = "C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis"
 $model = Join-Path $root ("models\" + $Model)
 if (-not (Test-Path $model)) { Write-Output ("HATA: model yok " + $model); exit 1 }
 $tag = $Model.Replace(".gguf","")

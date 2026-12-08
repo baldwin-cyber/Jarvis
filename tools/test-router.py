@@ -1,7 +1,7 @@
 import json, os, time, urllib.request
 
 BASE = "http://127.0.0.1:8000"
-WS = r"C:\Users\WantaBlack\Desktop\Jarvis\workspace"
+WS = r"C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis\workspace"
 
 def post(path, payload, timeout=300):
     data = json.dumps(payload).encode("utf-8")

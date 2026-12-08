@@ -217,6 +217,104 @@ ve sonucu alip adima devam eder.
 > Bu durumda isci otomatik olarak sıradaki modele ve anahtara geçer; toplam sure
 > 5 sn ile ~80 sn arasında değişebilir. Isler yine de tamamlanir.
 
+### Gemini gelistirme hatti (bu projeyi gelistirmek icin)
+
+`tools\gemini-dev.py`, Gemini'ye **bu projeyi gelistirmek** icin kod urettirir:
+brief verilir, Gemini `# FILE:` bloklariyla dosya onerir, betik her dosyayi
+`py_compile` / sozdizimi kontrolunden gecirir ve `--apply` ile projeye yazar.
+
+```powershell
+python tools\gemini-dev.py --brief "README'ye arama motoru bolumu ekle" --dry-run
+python tools\gemini-dev.py --brief "..." --apply
+python tools\test-gemini-dev.py    # 29 kriter (sahte Gemini yaniti, tamamen cevrimdisi)
+```
+
+Anahtarlar ayni dosyadan (`gemini.txt`) okunur; repoya girmez. Uretilen kod
+once **kontrol** edilir; derlenmeyen dosya projeye yazilmaz.
+
+---
+
+## Yerel Veri Deposu (internetsiz arastirma)
+
+Internet kesintisinde ya da Gemini kotasi bittiginde Jarvis'in **guncel veriyle**
+calismasini saglayan yerel veri deposu. Indirilen veri SQLite FTS5 indeksine
+yazilir; hem kelime hem bolum bazli arama yapilabilir ve bulunan kaynaklar
+modele baglam olarak otomatik eklenir.
+
+### Akis
+
+```
+tools\fetch-datasets.py  ->  data\datasets\<bolum>\<kaynak>\...   (43+ GB, 74 dosya)
+        |
+        v
+app\corpus.py  ->  data\corpus.db  (belgeler + FTS5 indeksi)
+        |
+        v
+/api/corpus/search  ->  arayuz "Arastirma" sekmesi  +  sohbet icinde model baglami
+```
+
+### Veri katalogu ve indirici
+
+| Kaynak | Bolum | Boyut |
+|---|---|---|
+| Wikipedia (11 dil, tam metin) | dil_bilgi | 15,4 GB |
+| OpenStreetMap kitalar (Geofabrik) | cografi | 28 GB |
+| GeoNames | cografi | 606 MB |
+| NOAA IBTrACS (tropikal siklon izleri) | hava_durumu | 457 MB |
+| Open-Meteo arsivi (30 TR sehri, 1990-2025) | hava_durumu | ~15 MB |
+| USGS deprem akisi (canli) | acil_durum | 8 MB |
+| GDACS kuresel afet akisi | acil_durum | ~2 MB |
+| WHO Global Health Observatory | saglik | ~40 MB |
+| Our World in Data | saglik | ~10 MB |
+| World Bank Turkiye gostergeleri | ekonomi | ~10 MB |
+
+```powershell
+python tools\fetch-datasets.py list                   # katalogu listele
+python tools\fetch-datasets.py status                 # indirme durumu (SQLite manifest)
+python tools\fetch-datasets.py fetch --target-gb 55   # arka planda indir
+python tools\fetch-datasets.py fetch --section hava_durumu,saglik
+python tools\build-index.py          # arama indeksini yeniden kur
+python tools\build-index.py --bolum hava_durumu
+```
+
+Indirici **kesilebilir** ve kaldigi yerden devam eder: `.part` dosyasi + HTTP
+Range, SHA-256 dogrulama, SQLite manifest (`data\dataset-manifest.db`) ve
+`data\datasets\manifest.json` ozeti. Ayni sunucuya cok hizli istek atmaz
+(1,2 sn aralik); 429 alirsa kademeli bekler.
+
+### Arama motoru
+
+`app\corpus.py` SQLite **FTS5** indeksini kullanir
+(`tokenize="unicode61 remove_diacritics 2"`). Turkce karakterler arama icin
+ASCII'ye katlanir. Metin ~3000 karakterlik parcalara bolunur; her parca bir
+belgedir ve `snippet()` ile alinti uretilir.
+
+**Turkce <-> Ingilizce es anlamli genisletme:** veri kaynaklarinin cogu
+(OGM, USGS, World Bank, WHO) Ingilizce oldugu icin Turkce bir sorgu
+("deprem", "nüfus", "sicaklik") es anlamlariyla birlikte sorgulanir:
+`deprem -> deprem, earthquake, quake, seismic`. Turkce Wikipedia dokumleri
+icin ters yon da calisir (`earthquake -> deprem`).
+
+### API
+
+| Metot | Yol | Aciklama |
+|---|---|---|
+| GET | `/api/corpus/status` | Indeks durumu: belge sayisi, bolum dagilimi, disk kullanimi |
+| GET | `/api/corpus/search?q=&section=&limit=` | Kelime + bolum bazli arama |
+| POST | `/api/corpus/index` | Indeksi yeniden kurar (arka planda) |
+
+### Arayuz
+
+**Arastirma** sekmesi: arama kutusu, bolum filtresi (hava durumu, saglik, acil
+durum, cografi, dil bilgi, ekonomi), indeks durumu ve sonuc listesi. Sonuclar
+bolum rozeti + baslik + alinti seklinde gosterilir.
+
+### Model entegrasyonu
+
+Sohbet akisinda kullanici mesaji once yerel korpusta aranir; bulunan kaynaklar
+`YEREL VERI` blogu olarak sistem istemine eklenir. Boylece model "internet
+kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
+
 ---
 
 ## API
@@ -266,6 +364,9 @@ ve sonucu alip adima devam eder.
 | POST | `/api/translate` | Metni cevirir (kod bloklari korunur) |
 | GET | `/api/translator/status` | Ceviri katmaninin durumu |
 | POST | `/api/translator/settings` | Ceviri ayarlari (aktif / saglayici / yanit dili) |
+| GET | `/api/corpus/status` | Yerel veri deposu ve arama indeksi durumu |
+| GET | `/api/corpus/search?q=&section=&limit=` | Kelime + bolum bazli yerel arama |
+| POST | `/api/corpus/index` | Yerel arama indeksini yeniden kurar (arka planda) |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
@@ -426,12 +527,14 @@ Jarvis/
     safety.py      risk siniflandirma, yol korumasi, sandbox
     agents.py      alt ajanlar (Sohbet Muhafizi + Komut Avcisi)
     translator.py  dil tespiti + ceviri katmani (TR<->EN ve 157 dil)
+    corpus.py      yerel veri korpusu (SQLite FTS5) + kelime/bolum aramasi
     langdata.py    157 dil imza tablosu + 52 yazi sistemi araligi
     static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css, phase1.css, phase2.css)
   templates/      proje sablonlari (pygame-platformer, threejs-scene, fastapi-service, cli-tool)
   assets/          logo + ikon
   config/          config.json
   data/            kanonik veritabani (jarvis.db) + backup/ + agents/ (egitim veri seti + model)
+  data/datasets/   indirilen yerel veri arsivi (43+ GB) + corpus.db (FTS5 indeksi) (git'e girmez)
   models/          *.gguf  (git'e girmez)
   runtime/         llama.cpp binary (git'e girmez)
   scripts/         start/stop, sohbet, model indirme
@@ -459,6 +562,9 @@ python tools\test-phase2.py   # Faz 2 ozellikleri (14 kabul kriteri)
 python tools\test-agents.py   # Faz 3: alt ajanlar + dil katmani + egitim (150 kriter)
 python tools\train-agents.py  # Alt ajan siniflandiricisini yeniden egitir (0.7 sn)
 python tools\verify-db.py     # veritabani butunlugu (10 kabul kriteri)
+python tools\test-corpus.py   # yerel veri korpusu + arama motoru (56 kabul kriteri)
+python tools\test-gemini-dev.py # Gemini gelistirme hatti (29 kabul kriteri, cevrimdisi)
+python tools\test-offline-translate.py # cevrimdisi ceviri gidis-donus (30 ornek, esik 70)
 ```
 
 ---

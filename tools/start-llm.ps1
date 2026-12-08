@@ -1,6 +1,6 @@
 ﻿param([string]$Model = "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf", [string]$Ctx = "16384", [string]$Threads = "4")
 $ErrorActionPreference = "Continue"
-$root = "C:\Users\WantaBlack\Desktop\Jarvis"
+$root = "C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis"
 $model = Join-Path $root ("models\" + $Model)
 if (-not (Test-Path $model)) { Write-Output ("HATA: model yok -> " + $model); exit 1 }
 Get-Process -Name "llama-server" -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }

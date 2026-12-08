@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import uuid
 from typing import Any, Dict, List, Optional
@@ -37,6 +38,10 @@ import features
 import features2
 import agents
 import translator
+try:
+    import corpus
+except Exception:
+    corpus = None
 from llm import LlamaClient
 from memory import Memory
 
@@ -326,7 +331,8 @@ def clean_prompt_text(text: str) -> str:
 
 
 def prepare_messages(user_text: str, model_text: Optional[str] = None,
-                      sohbet: bool = False) -> List[Dict[str, str]]:
+                      sohbet: bool = False,
+                      ek_baglam: str = "") -> List[Dict[str, str]]:
     """Baglami hazirlar.
 
     HIZ NOTU (onemli): llama.cpp'nin KV onbellegi, yeni promptun onceki
@@ -363,6 +369,8 @@ def prepare_messages(user_text: str, model_text: Optional[str] = None,
             stamp = time.strftime("%d.%m %H:%M", time.localtime(h["ts"]))
             lines.append("- [" + stamp + "] " + clean_prompt_text(h["content"])[:110])
         ctx.append("Gecmis notu: " + " ".join(lines))
+    if ek_baglam:
+        ctx.append(ek_baglam)
 
     total_budget = min(MAX_PROMPT_TOKENS, ACTIVE_CTX - RESERVED_TOKENS)
     ctx_text = "\n\n".join(ctx)
@@ -506,6 +514,136 @@ async def translator_settings(req: TranslatorSettingsReq) -> Dict[str, Any]:
     translator.ayarla(**ayar)
     return translator.durum()
 
+
+
+# ---------------------------------------------------------------------
+# YEREL VERI DEPOSU (internet kesintisinde guncel veri kaynagi)
+# ---------------------------------------------------------------------
+# Indirilen arsivler (hava durumu, saglik, acil durum, cografi, ekologi)
+# FTS5 ile indekslenir; sohbet sirasinda otomatik olarak aranir ve
+# bulunan kaynaklar modele baglam olarak verilir.
+_CORPUS_DURUM: Dict[str, Any] = {"ts": 0.0, "belge": 0}
+_INDEX_DURUM: Dict[str, Any] = {"calisiyor": False, "sonuc": None, "ts": 0.0}
+
+# Islem komutu kaliplari: bu kelimelerden biri varsa mesaj "gorev" sayilir
+# ve Gemini iscine gider; yerel veriyle arastirmaya yonlendirilmez.
+_ISLEM_KALIBI = re.compile(
+    r"\b(yaz|yazdir|olustur|oluştur|uret|üret|derle|calistir|çalıştır|kodla|"
+    r"implement|ekle|sil|duzelt|düzelt|kur|yukle|yükle|indir|ac|aç|"
+    r"guncelle|güncelle|optimize|refactor|ayikla|ayıkla)\b", re.I)
+
+
+def _islem_komutu(metin: str) -> bool:
+    """Mesaj acik bir yazma/derleme islemi iceriyor mu?
+
+    Arastirma sorulari ("deprem", "hava durumu nasil") islem komutu
+    sayilmaz; boylece yerel veri korpusu oncelikli devreye girer.
+    """
+    if not metin:
+        return False
+    try:
+        return bool(_ISLEM_KALIBI.search(metin))
+    except Exception:
+        return False
+
+
+def _hata_olayi_mi(olay: str) -> bool:
+    """SSE olayi hata olayi mi (yerel modele dönmek icin)?"""
+    try:
+        return bool(re.search(r'"type"\s*:\s*"error"', str(olay or "")))
+    except Exception:
+        return False
+
+
+def _yerel_arama(sorgu: str, limit: int = 4):
+    """Yerel veri deposunda arama yapar.
+
+    Doner: (baglam_metni, sonuc_listesi). Modul yoksa veya indeks bos
+    ise bos deger doner; sohbet akisi hicbir zaman bu yuzden kirilmaz.
+    """
+    if corpus is None or not sorgu or len(sorgu.strip()) < 3:
+        return "", []
+    try:
+        now = time.time()
+        if now - _CORPUS_DURUM["ts"] > 30:
+            try:
+                durum = corpus.durum() or {}
+            except Exception:
+                durum = {}
+            _CORPUS_DURUM["belge"] = int(durum.get("belge") or 0)
+            _CORPUS_DURUM["ts"] = now
+        if not _CORPUS_DURUM.get("belge"):
+            return "", []
+        bulunan = corpus.ara(sorgu, limit=limit) or []
+    except Exception:
+        return "", []
+    if not bulunan:
+        return "", []
+    satirlar = []
+    for b in bulunan:
+        alinti = str(b.get("alinti") or "").replace(chr(10), " ").strip()
+        satirlar.append("- [" + str(b.get("bolum", "")) + "] "
+                        + str(b.get("baslik", ""))[:80] + " | " + alinti[:220])
+    blok = ("YEREL VERI (indirilmis arsivden, " + str(len(bulunan))
+            + " sonuc). Sadece bu veriye dayanarak cevapla, tarihi belirt."
+            + chr(10) + chr(10).join(satirlar))
+    return blok, bulunan
+
+
+@app.get("/api/corpus/status")
+async def corpus_status() -> Dict[str, Any]:
+    """Yerel veri deposu ve arama indeksinin durumu."""
+    if corpus is None:
+        return {"ok": False, "not": "Corpus modulu yuklu degil."}
+    try:
+        durum = corpus.durum() or {}
+    except Exception as exc:
+        return {"ok": False, "not": str(exc)}
+    durum["ok"] = True
+    durum["indeksleme"] = {"calisiyor": bool(_INDEX_DURUM.get("calisiyor")),
+                           "sonuc": _INDEX_DURUM.get("sonuc"),
+                           "ts": _INDEX_DURUM.get("ts", 0)}
+    try:
+        durum["bolum_listesi"] = corpus.bolum_listesi()
+    except Exception:
+        durum["bolum_listesi"] = []
+    return durum
+
+
+@app.get("/api/corpus/search")
+async def corpus_search(q: str = "", section: str = "",
+                        limit: int = 10) -> Dict[str, Any]:
+    """Yerel veri deposunda kelime ve bolum bazli arama."""
+    if corpus is None:
+        return {"ok": False, "not": "Corpus modulu yuklu degil.", "sonuclar": []}
+    try:
+        sonuclar = corpus.ara(q, bolum=(section or None), limit=limit) or []
+        return {"ok": True, "sorgu": q, "bolum": section,
+                "adet": len(sonuclar), "sonuclar": sonuclar}
+    except Exception as exc:
+        return {"ok": False, "not": str(exc), "sonuclar": []}
+
+
+@app.post("/api/corpus/index")
+async def corpus_index(bolum: str = "") -> Dict[str, Any]:
+    """Arama indeksini yeniden kurar (arka planda calisir)."""
+    if corpus is None:
+        return {"ok": False, "not": "Corpus modulu yuklu degil."}
+    if _INDEX_DURUM.get("calisiyor"):
+        return {"ok": True, "calisiyor": True, "not": "Indeksleme zaten calisiyor."}
+
+    def _calistir():
+        try:
+            _INDEX_DURUM["sonuc"] = corpus.indeksle(bolum or None)
+        except Exception as exc:
+            _INDEX_DURUM["sonuc"] = {"hata": str(exc)}
+        finally:
+            _INDEX_DURUM["calisiyor"] = False
+            _INDEX_DURUM["ts"] = time.time()
+
+    _INDEX_DURUM["calisiyor"] = True
+    threading.Thread(target=_calistir, daemon=True).start()
+    return {"ok": True, "calisiyor": True, "not": "Indeksleme arka planda baslatildi."}
 
 @app.get("/api/state")
 async def state() -> Dict[str, Any]:
@@ -706,19 +844,49 @@ async def chat(req: ChatReq) -> StreamingResponse:
 
         # Otomatik yonlendirme: ALT AJANLAR belirler.
         mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
-        if mode == "worker" or (mode == "auto" and not sohbet_mi and ajan["yonlendirme"] == "isci"):
-            if not worker_allowed():
+
+        # --- YEREL VERI: once korpus taranir. Sonuc varsa ve mesaj acik bir
+        # islem komutu degilse, yerel veriye dayali arastirma tercih edilir;
+        # boylece internet kesintisinde de guncel veriye ulasilir.
+        arama_baglam, arama_sonuc = _yerel_arama(user_msg)
+        isci_tercih = (mode == "worker" or
+                       (mode == "auto" and not sohbet_mi
+                        and ajan["yonlendirme"] == "isci"))
+        arastirma_modu = False
+        if isci_tercih and arama_sonuc and not _islem_komutu(user_msg):
+            isci_tercih = False
+            arastirma_modu = True
+
+        if isci_tercih:
+            anahtar_var = bool(getattr(gemini, "POOL", None)
+                               and gemini.POOL.count() > 0)
+            if not anahtar_var:
+                yield sse({"type": "worker", "phase": "skip",
+                           "text": "Gemini anahtari yok; yerel model ve yerel veri kullanilacak."})
+            elif not worker_allowed():
                 yield sse({"type": "worker", "phase": "start",
                            "text": "Isci profilde bekletildi (Pil profili). Yerel modele devam ediliyor."})
             else:
                 yield sse({"type": "worker", "phase": "start",
                            "text": "Is gorevi -> Gemini isci devreye girdi."})
+                isci_hata = False
                 async for ev in _worker_stream(user_msg):
+                    if _hata_olayi_mi(ev):
+                        isci_hata = True
                     yield ev
-                return
+                if not isci_hata:
+                    return
+                yield sse({"type": "worker", "phase": "fallback",
+                           "text": "Gemini isci tamamlanamadi; yerel modele devam ediliyor."})
+
+        if arama_sonuc:
+            yield sse({"type": "research", "adet": len(arama_sonuc),
+                       "bolumler": sorted(set(x.get("bolum", "") for x in arama_sonuc)),
+                       "kaynak": "yerel_veri" if arastirma_modu else "baglam"})
 
         try:
-            msgs = prepare_messages(user_msg, model_text=model_msg, sohbet=sohbet_mi)
+            msgs = prepare_messages(user_msg, model_text=model_msg, sohbet=sohbet_mi,
+                                    ek_baglam=arama_baglam)
         except Exception as exc:
             yield sse({"type": "error", "message": f"Baglam hatasi: {exc}"})
             yield sse({"type": "state", "mode": "idle"})

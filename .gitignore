@@ -16,6 +16,10 @@ dist/
 
 # Veritabani (calisma aninda olusur)
 app/data/
+data/corpus.db
+data/dataset-manifest.db
+data/datasets/
+data/gemini-out/
 workspace/games/
 *.db
 

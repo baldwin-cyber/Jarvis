@@ -1,7 +1,7 @@
 # Jarvis - Gelistirme Raporu
 
-**Tarih:** 1 Aralik 2026 | **Surum:** v1.0 | **Hazirlayan:** MCode (MiniMax Code)
-**Kapsam:** Veritabani birlestirme (tamamlandi) + 22 yeni ozellik onerisi (planlandi)
+**Tarih:** 8 Aralik 2026 | **Surum:** v1.10 | **Hazirlayan:** MCode (MiniMax Code)
+**Kapsam:** Veritabani birlestirme (tamamlandi) + 22 yeni ozellik onerisi (planlandi) + Yerel veri deposu / arama motoru / Gemini gelistirme hatti (08.12.2026)
 
 ---
 
@@ -26,6 +26,11 @@ Bu rapor iki is yapiyor:
 | Yerel model ilk token | ~90 sn -> **4,6 sn** |
 | Gemini anahtar havuzu | **10** anahtar |
 | Onerdigi yeni ozellik | **22** |
+| Yerel veri deposu | **43,4 GB** / 10 kaynak / 74 dosya |
+| Yerel arama indeksi | SQLite **FTS5**, 5 bolum, ~22.000 belge |
+| Yerel arama gecikmesi | ortalama **92 ms** |
+| Gemini gelistirme hatti testi | **29/29** gecti |
+| Korpus + arama testi | **56/56** gecti |
 
 ---
 
@@ -907,7 +912,135 @@ gormek icin saglayici gecici olarak `local` yapildi; test bittikten sonra
 
 ---
 
-## 11. Sonraki Adim
+## 11. Yerel Veri Deposu, Arama Motoru ve Gemini Gelistirme Hatti (08.12.2026)
+
+### Talep
+
+Kullanici istegi dort parca idi:
+
+1. Masaustundeki **Gemini API anahtarlarini** proje gelistirmede kullanmak
+   ("hem senin kotan rahatlasin hem de daha hizli biter").
+2. Internet kesintisinde "guncel" veriye erisebilmek icin **30-40 GB (50 GB'ye kadar)
+   arka plan indiricisi** (saglik, acil durum, hava durumu vb.).
+3. Internet yokken **indirilen yerel veriden arastirma/cevap** uretebilmek.
+4. Kelime ve **bolum bazli**, internetsiz bir **arama motoru**.
+
+Ek talep (onceki tur): geminden gelen dosyalari kontrol edip duzenleyip
+projeye eklemek icin bir **gelistirme hatti**.
+
+### 11.1 Gemini gelistirme hatti (talep 1)
+
+`tools/gemini-dev.py`: brief alir, Gemini'ye `# FILE:` bloklariyla dosya
+onerdirir, her dosyayi `py_compile` ve sozdizimi kontrolunden gecirir ve
+`--apply` ile projeye yazar. Kontrolden gecemeyen dosya **yazilmaz**.
+
+Anahtarlar `app/gemini.py` icindeki 10 anahtarlik havuzdan okunur; repoya girmez.
+Anahtar dosyasi adaylari (tasima sonrasi yeniden duzenlendi):
+`~/Desktop/gemini.txt` -> uygulama kokundeki `gemini.txt` -> bir ust klasordeki
+(arsiv koku) `gemini.txt` -> `gemini_keys.txt`.
+
+Dogrulama: `tools/test-gemini-dev.py` **29/29 kriter gecti** (tamamen cevrimdisi,
+sahte Gemini yaniti ile). Canli cagri: `gemini-3.6-flash`, 3006 token, derleme OK.
+
+### 11.2 Arka plan veri indiricisi (talep 2)
+
+`tools/fetch-datasets.py` + `tools/datasets.json` (10 kaynak, 74 dosya).
+
+| Kaynak | Bolum | Boyut |
+|---|---|---|
+| Wikipedia (11 dil, tam metin) | dil_bilgi | 15,4 GB |
+| OpenStreetMap kitalar (Geofabrik) | cografi | 28 GB |
+| GeoNames | cografi | 606 MB |
+| NOAA IBTrACS (tropikal siklon izleri) | hava_durumu | 457 MB |
+| Open-Meteo arsivi (30 TR sehri, 1990-2025) | hava_durumu | ~15 MB |
+| USGS deprem akisi (canli) | acil_durum | 8 MB |
+| GDACS kuresel afet akisi | acil_durum | ~2 MB |
+| WHO Global Health Observatory | saglik | ~40 MB |
+| Our World in Data | saglik | ~10 MB |
+| World Bank Turkiye gostergeleri | ekonomi | ~10 MB |
+
+Ozellikler: katalog tabanli; **HTTP Range** ile kesilebilir/ devam eden indirme
+(`.part` dosyasi); SHA-256 dogrulama; SQLite manifest (`data/dataset-manifest.db`)
++ `data/datasets/manifest.json` ozeti; sunucu basina 1,2 sn hiz limiti; 429'da
+kademeli bekleme; `--target-gb / --section / --id / --limit / --dry-run` secenekleri.
+
+**Indirilen: 43,4 GB / 52 dosya tamam** (55 GB butce ile devam ediyor).
+
+### 11.3 Arama motoru (talep 3-4)
+
+`app/corpus.py`: SQLite **FTS5** indeksi (`unicode61 remove_diacritics 2`).
+Turkce karakterler arama icin ASCII'ye katlanir. Metin ~3000 karakterlik
+parcalara bolunur, her parca bir belgedir; `snippet()` ile alinti uretilir.
+
+**Turkce <-> Ingilizce es anlamli genisletme.** Veri kaynaklarinin cogu Ingilizce
+(OGM, USGS, World Bank, WHO). Kullanici Turkce yazdiginda (`"deprem"`,
+`"nüfus"`, `"sıcaklık"`) es anlamlari da sorguya eklenir:
+`deprem -> deprem, earthquake, quake, seismic`. Turkce Wikipedia dokumleri
+icin ters yon da calisir (`earthquake -> deprem`). 60 kavram grubu.
+
+**Bolum bazli filtre:** hava_durumu, saglik, acil_durum, cografi, dil_bilgi,
+ekonomi (her biri kendi katalog kaynagindan).
+
+Olcum (yerel API, 10 sorgu): **ortalama 92 ms**, en hizli 10 ms, ilk istek
+(ogrenme/veri onbellegi) 656 ms. Tum sorgular 10 sonuc dondurdu.
+
+Dogrulama: `tools/test-corpus.py` **56/56 kriter gecti**.
+
+### 11.4 Model entegrasyonu (talep 3)
+
+Sohbet akisinda kullanici mesaji once yerel korpusta aranir. Bulunan kaynaklar
+`YEREL VERI` blogu olarak sistem istemine eklenir:
+
+> YEREL VERI (indirilmis arsivden, 4 sonuc). Sadece bu veriye dayanarak cevapla,
+> tarihi belirt. - [acil_durum] ... https://earthquake.usgs.gov/earthquakes/eventpage/...
+
+Yonlendirme kurallari:
+
+1. Alt ajan mesaji "gorev" sayiyorsa isciye gider; **ama** yerel korpusta sonuc
+   varsa ve mesaj acik bir islem komutu degilse **yerel veri arastirmasi tercih
+   edilir** (`research` olayi `"kaynak": "yerel_veri"`).
+2. Gemini anahtari yoksa isci atlanir, yerel model + yerel veri kullanilir.
+3. Isci hata verirse (kota/model hatasi) sohbet yerel modele **geri duser**.
+
+Arayuzde SSE olaylari: `research` (adet + bolumler), `worker` (phase:
+start/skip/fallback), `agents`, `language`, `token`.
+
+### 11.5 Arayuz
+
+**Arastirma** sekmesi: arama kutusu (Enter ile calisir), bolum filtresi, indeks
+durumu (belge sayisi, MB, bolum dagilimi) ve sonuc listesi (bolum rozeti +
+baslik + alinti). "Indeksi yeniden kur" dugmesi arka planda indeksleme yapar.
+
+### 11.6 Bulunan ve duzeltilen gercek hatalar
+
+| # | Hata | Etkisi | Duzeltme |
+|---|---|---|---|
+| 14 | **Gemini anahtari bulunamadi**: masaustu arsivlemeyle `gemini.txt` yeni kokte tasindi, kod yalnizca `~/Desktop` ve `gemini_keys.txt` ariyordu | Gemini isci tamamen calismiyordu ("deprem" istegi hata ile bitiyordu) | Anahtar adaylarina uygulama koku ve arsiv koku eklendi; `gemini.txt` bulundu, **10 anahtar** yuklendi |
+| 15 | **Arastirme istegi isciye kacinca yerel veri kullanilmamiyordu**: "deprem" tek kelimesi alt ajan tarafindan "gorev" siniflandiriliyordu | Kullanici yerel veriden arastiramiyordu | Korpus sonucu varsa ve mesaj islem komutu degilse yerel arastirma tercih ediliyor; ayrica islem komutu kalibi (`yaz/derle/ekle/sil...`) ayirt ediliyor |
+| 16 | **Isci hatasi sohbeti bitiriyordu** (kota/model hatasi) | Kullanici hicbir cevap alamiyordu | Isci hata olayinda yerel modele geri dusuluyor (`worker.fallback`) |
+| 17 | **Katalog dosya adi kararsizdi**: `dataset-catalog.json` harici otomasyonla silinip yeniden olusuyordu, OWID slug'lari 404 veriyordu | 2 OWID dosyasi hic inmiyordu | Katalog kanonik `datasets.json` adiyla sabitlendi; okuyucu iki adi da kabul ediyor, OWID slug'lari duzeltildi (6 dosya) |
+| 18 | **Turkce sorgu Ingilizce veride bos donuyordu**: "deprem" -> 0 sonuc | En temel kullanim senaryosu calismiyordu | Es anlamli genisletme eklendi: "deprem" -> 3 sonuc, "nüfus" -> 3, "sıcaklık" -> 2 |
+
+### 11.7 Dogrulama tablosu
+
+| Katman | Yontem | Sonuc |
+|---|---|---|
+| Indirici | `fetch-datasets.py status` | 43,4 GB / 52 dosya tamam, 44.473 MB manifest |
+| Katalog | `fetch-datasets.py list` | 10 kaynak / 74 dosya |
+| Indeks | `/api/corpus/status` | 5 bolum, ~22.000 belge, 61,5 MB metin |
+| Arama (TR) | `/api/corpus/search?q=deprem` | 3 sonuc (acil_durum) |
+| Arama (EN) | `/api/corpus/search?q=earthquake` | 2 sonuc |
+| Arama (bolum) | `?q=nüfus&section=ekonomi` | 3 sonuc |
+| Arama (hiz) | 10 sorgu | ortalama 92 ms |
+| Baglam | `prepare_messages(..., ek_baglam=)` | "YEREL VERI" blogu sistem isteminde mevcut |
+| Sohbet | `POST /api/chat` "deprem" | `research` olayi (4 sonuc, acil_durum, kaynak=yerel_veri), hata yok |
+| Gemini | `/api/gemini-status` | 10 anahtar, gemini-3.6-flash |
+| Testler | `test-corpus.py` / `test-gemini-dev.py` | 56/56 ve 29/29 |
+
+---
+
+## 12. Sonraki Adim
+
 
 Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada **Faz 4 - Guclendirme** onerisi:
 Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),
@@ -923,4 +1056,4 @@ Faz 3 icin iki somut oner:
 
 ---
 
-*Jarvis v1.0 - Gelistirme Raporu - 1 Aralik 2026*
+*Jarvis v1.10 - Gelistirme Raporu - 8 Aralik 2026*

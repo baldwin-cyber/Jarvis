@@ -1,0 +1,181 @@
+{
+  "surum": 1,
+  "aciklama": "Jarvis yerel veri deposu katalogu. Yalnizca dogrulanmis (200/206 donen) adresler var. Duzenlemek icin bu dosyayi degistirmek yeterli.",
+  "kaynaklar": [
+    {
+      "id": "usgs-deprem",
+      "bolum": "acil_durum",
+      "ad": "USGS deprem akisi (canli)",
+      "lisans": "Public Domain (USGS)",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson", "dosya": "all_hour.geojson"},
+        {"url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson", "dosya": "all_day.geojson"},
+        {"url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson", "dosya": "all_week.geojson"},
+        {"url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson", "dosya": "all_month.geojson"},
+        {"url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_year.geojson", "dosya": "all_year.geojson"}
+      ]
+    },
+    {
+      "id": "gdacs",
+      "bolum": "acil_durum",
+      "ad": "GDACS kuresel afet akisi (deprem, kasirga, volkan, sel)",
+      "lisans": "CC-BY 4.0",
+      "oncelik": 1,
+      "tip": "sabit",
+      "url": "https://www.gdacs.org/xml/rss.xml",
+      "dosya": "gdacs-rss.xml"
+    },
+    {
+      "id": "ibtracs",
+      "bolum": "hava_durumu",
+      "ad": "NOAA IBTrACS tropikal siklon izleri (1850+) ",
+      "lisans": "Public Domain (NOAA)",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv", "dosya": "ibtracs-since1980.csv"},
+        {"url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.ALL.list.v04r01.csv", "dosya": "ibtracs-all.csv"}
+      ]
+    },
+    {
+      "id": "open-meteo-arsiv",
+      "bolum": "hava_durumu",
+      "ad": "Open-Meteo gunluk hava durumu arsivi (30 TR sehri, 1990-2025)",
+      "lisans": "CC-BY 4.0",
+      "oncelik": 1,
+      "tip": "api",
+      "url_sablon": "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={yil1}-01-01&end_date={yil2}-12-31&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto",
+      "kayitlar": [
+        {"ad": "istanbul", "lat": 41.0082, "lon": 28.9784, "yil1": 1990, "yil2": 2025},
+        {"ad": "ankara", "lat": 39.9334, "lon": 32.8597, "yil1": 1990, "yil2": 2025},
+        {"ad": "izmir", "lat": 38.4237, "lon": 27.1428, "yil1": 1990, "yil2": 2025},
+        {"ad": "bursa", "lat": 40.1885, "lon": 29.0610, "yil1": 1990, "yil2": 2025},
+        {"ad": "antalya", "lat": 36.8969, "lon": 30.7133, "yil1": 1990, "yil2": 2025},
+        {"ad": "adana", "lat": 37.0000, "lon": 35.3213, "yil1": 1990, "yil2": 2025},
+        {"ad": "konya", "lat": 37.8746, "lon": 32.4932, "yil1": 1990, "yil2": 2025},
+        {"ad": "gaziantep", "lat": 37.0662, "lon": 37.3833, "yil1": 1990, "yil2": 2025},
+        {"ad": "kayseri", "lat": 38.7312, "lon": 35.4787, "yil1": 1990, "yil2": 2025},
+        {"ad": "eskisehir", "lat": 39.7767, "lon": 30.5206, "yil1": 1990, "yil2": 2025},
+        {"ad": "samsun", "lat": 41.2867, "lon": 36.3300, "yil1": 1990, "yil2": 2025},
+        {"ad": "denizli", "lat": 37.7765, "lon": 29.0864, "yil1": 1990, "yil2": 2025},
+        {"ad": "diyarbakir", "lat": 37.9144, "lon": 40.2306, "yil1": 1990, "yil2": 2025},
+        {"ad": "trabzon", "lat": 41.0027, "lon": 39.7168, "yil1": 1990, "yil2": 2025},
+        {"ad": "van", "lat": 38.4891, "lon": 43.4089, "yil1": 1990, "yil2": 2025},
+        {"ad": "malatya", "lat": 38.3552, "lon": 38.3095, "yil1": 1990, "yil2": 2025},
+        {"ad": "kahramanmaras", "lat": 37.5840, "lon": 36.9370, "yil1": 1990, "yil2": 2025},
+        {"ad": "erzurum", "lat": 39.9000, "lon": 41.2700, "yil1": 1990, "yil2": 2025},
+        {"ad": "usak", "lat": 38.6823, "lon": 29.4082, "yil1": 1990, "yil2": 2025},
+        {"ad": "kutahya", "lat": 39.4242, "lon": 29.9833, "yil1": 1990, "yil2": 2025},
+        {"ad": "bolu", "lat": 40.7350, "lon": 31.6089, "yil1": 1990, "yil2": 2025},
+        {"ad": "sivas", "lat": 39.7477, "lon": 37.0179, "yil1": 1990, "yil2": 2025},
+        {"ad": "adapazari", "lat": 40.7800, "lon": 30.3500, "yil1": 1990, "yil2": 2025},
+        {"ad": "corum", "lat": 40.5506, "lon": 34.9556, "yil1": 1990, "yil2": 2025},
+        {"ad": "amasya", "lat": 40.6499, "lon": 35.8353, "yil1": 1990, "yil2": 2025},
+        {"ad": "kastamonu", "lat": 41.3887, "lon": 33.7827, "yil1": 1990, "yil2": 2025},
+        {"ad": "yalova", "lat": 40.6500, "lon": 29.2667, "yil1": 1990, "yil2": 2025},
+        {"ad": "aksaray", "lat": 38.3687, "lon": 34.0370, "yil1": 1990, "yil2": 2025},
+        {"ad": "karaman", "lat": 37.1759, "lon": 33.2287, "yil1": 1990, "yil2": 2025},
+        {"ad": "zonguldak", "lat": 41.4564, "lon": 31.7987, "yil1": 1990, "yil2": 2025}
+      ]
+    },
+    {
+      "id": "who-gho",
+      "bolum": "saglik",
+      "ad": "WHO Global Health Observatory gostergeleri",
+      "lisans": "CC-BY-NC-SA 3.0 IGO",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://ghoapi.azureedge.net/api/Indicator", "dosya": "gho-indicators.json"},
+        {"url": "https://ghoapi.azureedge.net/api/Indicator?$filter=contains(IndicatorName,%20%27mortality%27)", "dosya": "gho-mortality-indicators.json"},
+        {"url": "https://ghoapi.azureedge.net/api/Indicator?$filter=contains(IndicatorName,%20%27vaccination%27)", "dosya": "gho-vaccination-indicators.json"},
+        {"url": "https://ghoapi.azureedge.net/api/Indicator?$filter=contains(IndicatorName,%20%27health%27)", "dosya": "gho-health-indicators.json"}
+      ]
+    },
+    {
+      "id": "owid-saglik",
+      "bolum": "saglik",
+      "ad": "Our World in Data saglik gostergeleri",
+      "lisans": "CC-BY 4.0",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://ourworldindata.org/grapher/life-expectancy.csv", "dosya": "owid-life-expectancy.csv"},
+        {"url": "https://ourworldindata.org/grapher/maternal-mortality.csv", "dosya": "owid-maternal-mortality.csv"},
+        {"url": "https://ourworldindata.org/grapher/number-of-covid-cases.csv", "dosya": "owid-covid-cases.csv"},
+        {"url": "https://ourworldindata.org/grapher/share-of-deaths-from-air-pollution.csv", "dosya": "owid-air-pollution.csv"}
+      ]
+    },
+    {
+      "id": "worldbank-turkiye",
+      "bolum": "ekonomi",
+      "ad": "World Bank Turkiye gostergeleri",
+      "lisans": "CC-BY 4.0",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://api.worldbank.org/v2/country/TR/indicator/SP.POP.TOTL?format=json&per_page=1000", "dosya": "wb-nufus.json"},
+        {"url": "https://api.worldbank.org/v2/country/TR/indicator/NY.GDP.MKTP.CD?format=json&per_page=1000", "dosya": "wb-gdp.json"},
+        {"url": "https://api.worldbank.org/v2/country/TR/indicator/SH.XPD.CHEX.GD.ZS?format=json&per_page=1000", "dosya": "wb-saglik-harcamasi.json"},
+        {"url": "https://api.worldbank.org/v2/country/TR/indicator/SH.XPD.GHED.PC.CD?format=json&per_page=1000", "dosya": "wb-kisi-basina-harcama.json"},
+        {"url": "https://api.worldbank.org/v2/country/TR/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000", "dosya": "wb-isizlik.json"}
+      ]
+    },
+    {
+      "id": "geonames",
+      "bolum": "cografi",
+      "ad": "GeoNames yer adlari ve cografi verileri",
+      "lisans": "CC-BY 4.0",
+      "oncelik": 1,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://download.geonames.org/export/dump/allCountries.zip", "dosya": "allCountries.zip"},
+        {"url": "https://download.geonames.org/export/dump/TR.zip", "dosya": "TR.zip"},
+        {"url": "https://download.geonames.org/export/dump/cities15000.zip", "dosya": "cities15000.zip"},
+        {"url": "https://download.geonames.org/export/dump/countryInfo.txt", "dosya": "countryInfo.txt"},
+        {"url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt", "dosya": "admin1CodesASCII.txt"},
+        {"url": "https://download.geonames.org/export/dump/timeZones.txt", "dosya": "timeZones.txt"},
+        {"url": "https://download.geonames.org/export/dump/alternateNamesV2.zip", "dosya": "alternateNamesV2.zip"}
+      ]
+    },
+    {
+      "id": "osm-kitalar",
+      "bolum": "cografi",
+      "ad": "OpenStreetMap kita haritalari (Geofabrik)",
+      "lisans": "ODbL 1.0",
+      "oncelik": 2,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://download.geofabrik.de/europe/turkey-latest.osm.pbf", "dosya": "turkey.osm.pbf"},
+        {"url": "https://download.geofabrik.de/south-america-latest.osm.pbf", "dosya": "south-america.osm.pbf"},
+        {"url": "https://download.geofabrik.de/africa-latest.osm.pbf", "dosya": "africa.osm.pbf"},
+        {"url": "https://download.geofabrik.de/asia-latest.osm.pbf", "dosya": "asia.osm.pbf"},
+        {"url": "https://download.geofabrik.de/north-america-latest.osm.pbf", "dosya": "north-america.osm.pbf"},
+        {"url": "https://download.geofabrik.de/europe-latest.osm.pbf", "dosya": "europe.osm.pbf"}
+      ]
+    },
+    {
+      "id": "wikimedia-dump",
+      "bolum": "dil_bilgi",
+      "ad": "Wikipedia dil dump (12 dil, tam metin)",
+      "lisans": "CC BY-SA 4.0",
+      "oncelik": 2,
+      "tip": "coklu",
+      "dosyalar": [
+        {"url": "https://dumps.wikimedia.org/trwiki/latest/trwiki-latest-pages-articles.xml.bz2", "dosya": "trwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/dewiki/latest/dewiki-latest-pages-articles.xml.bz2", "dosya": "dewiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/frwiki/latest/frwiki-latest-pages-articles.xml.bz2", "dosya": "frwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/eswiki/latest/eswiki-latest-pages-articles.xml.bz2", "dosya": "eswiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/itwiki/latest/itwiki-latest-pages-articles.xml.bz2", "dosya": "itwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/ruwiki/latest/ruwiki-latest-pages-articles.xml.bz2", "dosya": "ruwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/jawiki/latest/jawiki-latest-pages-articles.xml.bz2", "dosya": "jawiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/arwiki/latest/arwiki-latest-pages-articles.xml.bz2", "dosya": "arwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/ptwiki/latest/ptwiki-latest-pages-articles.xml.bz2", "dosya": "ptwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/nlwiki/latest/nlwiki-latest-pages-articles.xml.bz2", "dosya": "nlwiki.xml.bz2"},
+        {"url": "https://dumps.wikimedia.org/enwiki/latest/enwiki-latest-pages-articles.xml.bz2", "dosya": "enwiki.xml.bz2"}
+      ]
+    }
+  ]
+}

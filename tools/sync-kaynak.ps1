@@ -1,7 +1,7 @@
 
 $ErrorActionPreference = 'Stop'
-$SRC = 'C:\Users\WantaBlack\Desktop\Jarvis'
-$DST = 'C:\Users\WantaBlack\Desktop\Jarvis-Kaynak'
+$SRC = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis'
+$DST = 'C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis-Kaynak'
 
 # 1) Uygulama kodu (data klasoru haric - veritabani kopyalanmaz)
 Copy-Item "$SRC\app\*.py" "$DST\app\" -Force

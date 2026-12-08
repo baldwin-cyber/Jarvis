@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Continue"
-$Root = "C:\Users\WantaBlack\Desktop\Jarvis"
+$Root = "C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis"
 $LogDir = Join-Path $Root "logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $LogFile = Join-Path $LogDir ("restore-" + (Get-Date -Format "yyyyMMdd-HHmmss") + ".log")

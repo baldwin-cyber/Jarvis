@@ -3,7 +3,7 @@ import json
 import sys
 import urllib.request
 
-sys.path.insert(0, r"C:\Users\WantaBlack\Desktop\Jarvis\app")
+sys.path.insert(0, r"C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis\app")
 import server as S
 
 # 1) Canli gecmisten son assistant mesajini al (HAM metin)

@@ -85,7 +85,7 @@ GameLoopService, spacedeskService, sayfa dosyasi otomatik yonetim (~650 MB).
 ## 3. Nasil kullanilir
 
 ```bat
-cd C:\Users\WantaBlack\Desktop\Jarvis\scripts
+cd C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis\scripts
 start-server.cmd
 :: 2. terminal
 python chat.py -s "Sen Jarvis'sin, Turkce konus."

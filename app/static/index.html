@@ -242,6 +242,7 @@
         <button type="button" class="tool-tab" data-tab="lint" role="tab" aria-selected="false">Denetleyici</button>
         <button type="button" class="tool-tab" data-tab="spell" role="tab" aria-selected="false">Yazim</button>
         <button type="button" class="tool-tab" data-tab="schedule" role="tab" aria-selected="false">Zamanlayici</button>
+        <button type="button" class="tool-tab" data-tab="corpus" role="tab" aria-selected="false">Arastirma</button>
       </div>
       <div class="drawer-body">
 
@@ -366,6 +367,26 @@
             <button type="button" class="ghost-btn small" id="btn-sched-refresh">Yenile</button>
           </div>
           <div class="sched-list" id="sched-list"></div>
+        </section>
+
+        <!-- Yerel veri deposu: internetsiz arastirma -->
+        <section class="tool-pane" data-pane="corpus" hidden>
+          <div class="tool-row">
+            <input type="search" id="corpus-q" class="field" placeholder="Yerel veride ara (hava durumu, saglik, deprem...)" autocomplete="off" />
+            <select id="corpus-section" class="field field-sm" title="Bolum">
+              <option value="">Tum bolumler</option>
+              <option value="hava_durumu">Hava durumu</option>
+              <option value="saglik">Saglik</option>
+              <option value="acil_durum">Acil durum</option>
+              <option value="cografi">Cografi</option>
+              <option value="dil_bilgi">Dil bilgisi</option>
+              <option value="ekonomi">Ekonomi</option>
+            </select>
+            <button type="button" class="ghost-btn small" id="btn-corpus-search">Ara</button>
+            <button type="button" class="ghost-btn small" id="btn-corpus-index">Indeksi Kur</button>
+          </div>
+          <div class="tool-note" id="corpus-note"></div>
+          <div class="corpus-list" id="corpus-list"></div>
         </section>
 
       </div>

@@ -2,7 +2,7 @@
 import sys
 import os
 
-APP = r"C:\Users\WantaBlack\Desktop\Jarvis\app"
+APP = r"C:\Users\WantaBlack\Masaustu_Arsivi\2026-12-08\Jarvis\app"
 sys.path.insert(0, APP)
 
 import safety
@@ -36,7 +36,7 @@ print(f"  Sonuc: {passed}/{len(CASES)} dogru")
 print("=== Yol korumasi testi ===")
 ws = safety.WORKSPACE
 inside = safety.path_allowed(os.path.join(ws, "games", "main.py"))
-outside = safety.path_allowed(r"C:\\Users\\WantaBlack\\Desktop\\Windows\system.ini")
+outside = safety.path_allowed(r"C:\\Users\\WantaBlack\\Masaustu_Arsivi\\2026-12-08\\Windows\system.ini")
 sysdir = safety.path_allowed(r"C:\\Windows\\System32\\drivers\\etc\\hosts")
 print(f"  workspace ici izin   : {inside} (beklenen True)")
 print(f"  workspace disi izin  : {outside} (beklenen False)")

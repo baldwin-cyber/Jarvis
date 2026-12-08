@@ -1291,6 +1291,17 @@
     $('btn-spell-check').addEventListener('click', runSpell);
     $('btn-sched-add').addEventListener('click', addSchedule);
     $('btn-sched-refresh').addEventListener('click', loadSchedule);
+    if ($('btn-corpus-search')) $('btn-corpus-search').addEventListener('click', corpusSearch);
+    if ($('btn-corpus-index')) $('btn-corpus-index').addEventListener('click', function () {
+      corpusNote('Indeksleme baslatildi...');
+      apiPost('/api/corpus/index', {}).then(function (d) {
+        corpusNote((d && d.not) || 'Indeksleme baslatildi.');
+        setTimeout(loadCorpusStatus, 3000);
+      }).catch(function (e) { corpusNote('Indeksleme hatasi: ' + e.message); });
+    });
+    if ($('corpus-q')) $('corpus-q').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); corpusSearch(); }
+    });
     if ($('btn-profile')) $('btn-profile').addEventListener('click', cycleProfile);
     if (el.btnTranslator) {
       el.btnTranslator.addEventListener('click', function () {
@@ -1411,6 +1422,53 @@
     else if (name === 'lint') runLint();
     else if (name === 'spell') runSpell();
     else if (name === 'schedule') loadSchedule();
+    else if (name === 'corpus') loadCorpusStatus();
+  }
+
+  // --- Yerel veri deposu (internetsiz arastirma) ---
+  function corpusNote(metin) {
+    var n = $('corpus-note');
+    if (n) n.textContent = metin || '';
+  }
+
+  function loadCorpusStatus() {
+    return apiGet('/api/corpus/status').then(function (d) {
+      if (!d) return null;
+      if (!d.ok) { corpusNote(d.not || 'Corpus kullanilamiyor.'); return d; }
+      var bol = d.bolumler || {};
+      var parcalar = [];
+      for (var k in bol) { parcalar.push(k + ': ' + bol[k]); }
+      var mb = d.bayt ? Math.round(d.bayt / 1048576) : 0;
+      corpusNote('Indeks: ' + (d.belge || 0) + ' belge | ' + mb + ' MB metin' +
+        (parcalar.length ? ' | ' + parcalar.join(', ') : ''));
+      return d;
+    }).catch(function () { corpusNote('Corpus modulune erisilemedi.'); return null; });
+  }
+
+  function corpusSearch() {
+    var q = (($('corpus-q') || {}).value || '').trim();
+    var sec = (($('corpus-section') || {}).value || '');
+    var list = $('corpus-list');
+    if (!list) return Promise.resolve();
+    if (q.length < 2) { corpusNote('En az 2 karakter yaz.'); list.innerHTML = ''; return Promise.resolve(); }
+    corpusNote('Araniyor...');
+    return apiGet('/api/corpus/search?q=' + encodeURIComponent(q) +
+      '&section=' + encodeURIComponent(sec) + '&limit=15').then(function (d) {
+        if (!d || !d.ok) { corpusNote((d && d.not) || 'Arama basarisiz.'); list.innerHTML = ''; return d; }
+        var sonuc = d.sonuclar || [];
+        corpusNote(sonuc.length + ' sonuc bulundu.');
+        var html = '';
+        for (var i = 0; i < sonuc.length; i++) {
+          var s = sonuc[i];
+          html += '<div class="corpus-item"><div class="corpus-head">' +
+            '<span class="corpus-bolum">' + escapeHtml(s.bolum || '') + '</span>' +
+            '<span class="corpus-baslik">' + escapeHtml(s.baslik || '') + '</span></div>' +
+            '<div class="corpus-alinti">' + escapeHtml(s.alinti || '') + '</div></div>';
+        }
+        if (!html) html = '<div class="corpus-item"><div class="corpus-alinti">Sonuc yok.</div></div>';
+        list.innerHTML = html;
+        return d;
+      }).catch(function (e) { corpusNote('Arama hatasi: ' + e.message); return null; });
   }
 
   // --- Konu seridi (ozellik 1) ---

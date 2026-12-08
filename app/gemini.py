@@ -37,9 +37,17 @@ MODEL_CHAIN = [
 
 REQUEST_TIMEOUT = 45   # asili model 45 sn sonra birakilir (2 dk beklemek yok)
 
+# Anahtar dosyasi adaylari (sira onemli). Proje klasoru tasindiginda
+# (orn. masaustu arsivlemesi) anahtar dosyasi yeni kokte kalir; bu yuzden
+# uygulama klasoru, bir ust klasor (arsiv koku) ve masaustu denenir.
+_UYGULAMA_KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_UST_KOK = os.path.dirname(_UYGULAMA_KOK)
 DEFAULT_KEY_FILES = [
     os.path.join(os.path.expanduser("~"), "Desktop", "gemini.txt"),
-    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gemini_keys.txt"),
+    os.path.join(_UYGULAMA_KOK, "gemini.txt"),
+    os.path.join(_UST_KOK, "gemini.txt"),
+    os.path.join(_UYGULAMA_KOK, "gemini_keys.txt"),
+    os.path.join(_UST_KOK, "gemini_keys.txt"),
 ]
 
 SAFETY_SETTINGS = [
