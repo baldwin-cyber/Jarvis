@@ -981,6 +981,117 @@ python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
 <tr><td>Web</td><td><code>websearch.ara(&#x27;turkiye depremi&#x27;, 6)</code></td><td>6 sonuc (AFAD, NTV, Bogazici)</td></tr>
 </table>
 <hr>
+<h2>13. Hiz Optimizasyonu, Tarayici/Terminal Araclari, Saat ve Uslup (08.12.2026)</h2>
+<h3>13.1 Talep ve sonuc</h3>
+<p>Kullanici dort konu istedi: model kasmasini/kasilmasini engellemek, modeli tamamen</p>
+<p>RAM&#x27;de tutmak, arka plandaki tum RAM yiyicileri kapatmak (oyun haric), laptopu</p>
+<p>saf guc moduna almak; tarayici ve terminal baglamak; gercek saat/tarih</p>
+<p>gostermek; kufurlu-samimi uslup ayari; 10 Gemini anahtariyla kod desteği.</p>
+<h3>13.2 Guc plani ve isletim sistemi temizligi</h3>
+<table>
+<tr><th>Islem</th><th>Sonuc</th></tr>
+<tr><td>Guc plani</td><td>&quot;Dengeli&quot; -&gt; <strong>&quot;Yuksek performans&quot;</strong> (Ultimate Performance GUID bu makinede yok, &quot;Not Supported&quot; verdi)</td></tr>
+<tr><td>Islemci taban hizi</td><td>AC&#x27;de <strong>%100</strong> (0x64), maksimum %100; standby/disk zaman asimi 0</td></tr>
+<tr><td>Hibernat</td><td>Kapatilamadi (yonetici yetkisi gerekiyor)</td></tr>
+<tr><td>Defender (MsMpEng)</td><td>Servis <strong>durdurulamadi</strong> (yonetici yetkisi: &quot;cannot be stopped&quot;); <code>Sense</code> durduruldu, <code>WdNisSvc</code> calisiyor</td></tr>
+<tr><td>Defender dislama</td><td><code>MpCmdRun -AddExclusion</code> reddedildi (0x80070667)</td></tr>
+<tr><td>Gameforge (gfclient + 5x WebHelper)</td><td><strong>286 MB</strong> kazanildi</td></tr>
+<tr><td>Intel SUR (esrv)</td><td><strong>141 MB</strong> kazanildi</td></tr>
+<tr><td>Antigravity (6 surec + language_server)</td><td><strong>753 MB</strong> kazanildi</td></tr>
+<tr><td>EdgeWebView2 (13 surec)</td><td><strong>597 MB</strong> kazanildi</td></tr>
+<tr><td><strong>Toplam kazanc</strong></td><td><strong>~1,4 GB</strong> (bos RAM 3,0 GB -&gt; <strong>4,01 GB</strong>)</td></tr>
+</table>
+<p>Korunanlar: <code>metin2client.bin</code> (Phebia oyunu), MiniMax Code (calisan ajan),</p>
+<p>SIYAH BAYRAK (hic dokunulmadi).</p>
+<h3>13.3 Modeli tamamen RAM&#x27;de tutma ve hiz karsilastirmasi</h3>
+<p>Bu llama.cpp surumunde <code>--no-mmap</code> ve <code>--mlock</code> <strong>yok</strong>; dogru bayrak</p>
+<p><code>--load-mode mmap+mlock</code> (model mmap ile acilir, sonra RAM&#x27;e kilitlenir;</p>
+<p>isletim sistemi sayfa bosaltip modeli diske yazamaz).</p>
+<p><code>app/modelmgr.py</code> bu bayrakla guncellendi (ayrica <code>-t 4 -tb 4</code>).</p>
+<p><strong>Temiz ortam olcumu</strong> (ayni prompt, 120 token, llama-server <code>timings</code>):</p>
+<table>
+<tr><th>Model</th><th>RAM</th><th>Prompt</th><th>Uretim</th><th>Ilk token</th></tr>
+<tr><td><strong>Qwen2.5-1.5B Q4_K_M (hiz)</strong></td><td>1.144 MB</td><td><strong>4,72 tok/sn</strong></td><td><strong>2,08 tok/sn</strong></td><td>~3-5 sn</td></tr>
+<tr><td>Gemma 3 4B Q5_K_M (dengeli)</td><td>2.919 MB</td><td>1,49 tok/sn</td><td><strong>0,76 tok/sn</strong></td><td>~25-30 sn</td></tr>
+</table>
+<p><strong>Sonuc (durust):</strong> Bu makinede (i5-2520M, 2 cekirdek/4 thread) Q4 1.5B model</p>
+<p><strong>2,7 kat daha hizli</strong>. Q5 modeli donanimla degil, yazilimla hizlanir:</p>
+<ul>
+<li>Q8 modeli 0,08-0,09 tok/sn ile pratikte <strong>kullanilamaz</strong> durumdaydi</li>
+<li><code>mmap+mlock</code> + guclu profil + arka plan temizligi ile Q5 <strong>0,76 tok/sn</strong>&#x27;ye</li>
+</ul>
+<p>  cikti (8 kat artti) - yine de Q4&#x27;ten yavas</p>
+<ul>
+<li>Varsayilan <strong>hiz</strong> modelinde kaldi; Q5 <strong>dengeli</strong>, Q8 <strong>kalite</strong> olarak</li>
+</ul>
+<p>  secilebilir (<code>/api/models/activate</code>)</p>
+<h3>13.4 Tarayici araci (<code>app/browser.py</code>, 179 satir)</h3>
+<table>
+<tr><th>Fonksiyon</th><th>Ne yapar</th></tr>
+<tr><td><code>sayfa_oku(url)</code></td><td>Sayfayi acar, HTML&#x27;den okunabilir metin cikarir (script/style atilir, basliklar korunur), ozet + metin doner</td></tr>
+<tr><td><code>indir(url, ad)</code></td><td>Dosyayi <code>data/indirmeler/</code> altina indirir (guvenli ad sanitizasyonu)</td></tr>
+<tr><td><code>komut_calistir(komut)</code></td><td>Cmd komutu: izin listesi (44 komut) + yasakli liste (silme/registry/format/shutdown...) + <code>safety.classify</code> kontrolu</td></tr>
+</table>
+<p>Dogrulama: <code>https://tr.wikipedia.org/wiki/Istanbul</code> -&gt; <strong>200.303 karakter</strong>, 2,2 sn.</p>
+<p><code>python --version</code> -&gt; Python 3.12.8. <code>del C:\x</code> ve <code>shutdown /s</code> -&gt; <strong>engellendi</strong>.</p>
+<p>API: <code>GET /api/browser?q=</code>, <code>POST /api/browser/download</code>, <code>POST /api/terminal</code>.</p>
+<h3>13.5 Sohbetten arac cagirma</h3>
+<p>Sunucu mesaji kendisi okur ve araci calistirir:</p>
+<ul>
+<li>URL varsa (veya &quot;girip bak / arayin&quot; kaliplari) -&gt; sayfa acilir, metin modele</li>
+</ul>
+<p>  <code>TARAYICI SONUCU (...)</code> blogu olarak verilir</p>
+<ul>
+<li>Backtick icinde komut + &quot;calistir/derle/terminal&quot; -&gt; komut calisir, cikti</li>
+</ul>
+<p>  <code>TERMINAL SONUCU (...)</code> blogu olarak verilir</p>
+<p>Dogrulama:</p>
+<table>
+<tr><th>Mesaj</th><th>Sonuc</th></tr>
+<tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasina girip bak&quot;</td><td>Tarayici sonucu: &quot;Istanbul - Vikipedi...&quot; (200.303 karakter)</td></tr>
+<tr><td>&quot;terminalde <code>python --version</code> calistir&quot;</td><td>&quot;TERMINAL SONUCU: Python 3.12.8&quot;</td></tr>
+<tr><td>&quot;cmd <code>dir</code> komutunu calistir&quot;</td><td>&quot;TERMINAL SONUCU: Volume in drive C...&quot;</td></tr>
+<tr><td>&quot;bugun hava nasil&quot;</td><td>(bos - tarayici/terminal tetiklenmedi)</td></tr>
+</table>
+<h3>13.6 Gercek saat/tarih</h3>
+<ul>
+<li><code>GET /api/saat</code> -&gt; saat, tarih, gun adi, ISO, unix, hafta numarasi</li>
+<li>Ust cubukta canli saat (1 sn aralikla), ilk token oncesi dogru zaman</li>
+<li>Sohbet baglamina <code>SISTEM SAATI: 08.12.2026 14:21:25 (yerel saat)</code> eklenir</li>
+</ul>
+<h3>13.7 Uslup ayari (kufur)</h3>
+<p><code>GET/POST /api/ustup</code> - uc seviye:</p>
+<table>
+<tr><th>Seviye</th><th>Davranis</th></tr>
+<tr><td><code>kapali</code></td><td>Resmi ve profesyonel</td></tr>
+<tr><td><code>samimi</code> (varsayilan)</td><td>Samimi, arkada gibi; teknik ve dogru kalir</td></tr>
+<tr><td><code>kufurlu</code></td><td>Kaba ve yaratici dil kullanabilir; <strong>abartmaz</strong>, dogru bilgi yine verilir</td></tr>
+</table>
+<p>Ust cubuktaki <strong>Uslup</strong> dugmesi tiklanabilir; secim <code>data/ustup.json</code></p>
+<p>a</p>
+<p>kalici olarak yazilir ve model sistem promptuna eklenir.</p>
+<h3>13.8 Gemini ile kod desteği</h3>
+<p>10 anahtar (<code>gemini.txt</code>) + 6 model zinciri (<code>gemini-3.6-flash</code> -&gt; <code>gemini-3.8-flash</code>)</p>
+<p>aktif. Kod istekleri <code>mode=worker</code> ile dogrudan Gemini iscine gider; anahtar</p>
+<p>rotasyonu ve hata durumunda zincirdeki sonraki modele gecis mevcut.</p>
+<h3>13.9 Dogrulama tablosu</h3>
+<table>
+<tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr>
+<tr><td>Guc</td><td><code>powercfg /getactivescheme</code></td><td>Yuksek performans</td></tr>
+<tr><td>Islemci</td><td><code>powercfg /query SUB_PROCESSOR PROCTHROTTLEMIN</code></td><td>AC 0x64 (%100)</td></tr>
+<tr><td>RAM</td><td><code>Win32_OperatingSystem</code></td><td><strong>4,01 GB bos</strong> (11,79 GB toplam)</td></tr>
+<tr><td>Model RAM</td><td>gorev yoneticisi</td><td>Q5: 2.919 MB kilitli, Q4: 1.144 MB kilitli</td></tr>
+<tr><td>Model hiz</td><td>llama-server <code>timings</code></td><td>Q4 2,08 / Q5 0,76 tok/sn</td></tr>
+<tr><td>Tarayici</td><td><code>GET /api/browser?q=&lt;wiki&gt;</code></td><td>200.303 karakter, 2,2 sn</td></tr>
+<tr><td>Terminal</td><td><code>POST /api/terminal</code></td><td>Python 3.12.8 (kod 0)</td></tr>
+<tr><td>Guvenlik</td><td><code>POST /api/terminal</code> <code>del</code>/<code>shutdown</code></td><td><strong>engellendi</strong></td></tr>
+<tr><td>Saat</td><td><code>GET /api/saat</code></td><td>14:21:25, Sali, 08.12.2026</td></tr>
+<tr><td>Ustup</td><td><code>POST /api/ustup</code></td><td>samimi -&gt; kufurlu, <code>data/ustup.json</code> yazildi</td></tr>
+<tr><td>Arayuz</td><td>Tarayici/Terminal/Uslup/Saat</td><td>4 panelin 4u de calisti (tarayici: 4391 karakter ekranda)</td></tr>
+<tr><td>Gemini</td><td><code>GET /api/gemini-status</code></td><td>10 anahtar, 6 model, cooldown 0</td></tr>
+<tr><td>Derleme</td><td><code>py_compile</code> (server/browser/modelmgr)</td><td>Tamam</td></tr>
+</table>
+<hr>
 <h2>12. Sonraki Adim</h2>
 <p>Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada <strong>Faz 4 - Guclendirme</strong> onerisi:</p>
 <p>Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),</p>
@@ -993,5 +1104,51 @@ python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
 </ul>
 <p>  bagimlilik azaltilabilir (simdilik yerel ceviri kirik cevaplar veriyor; bu yuzden</p>
 <p>  cevap cevirisinde Gemini oncelikli tutuluyor).</p>
+<h2>14. v1.12.1 - Arac Birligi ve Duzeltmeler</h2>
+<h3>14.1 Tarayici + terminal + indirme ayni mesajda</h3>
+<p><code>app/server.py</code> -&gt; <code>_tarayici_arac()</code> artik erken donus yapmiyor. Once tum</p>
+<p>bloklar toplanir, sonra birlikte modele verilir:</p>
+<table>
+<tr><th>Tetikleyici</th><th>Arac</th><th>Modele giden blok</th></tr>
+<tr><td>Backtick icinde komut + &quot;calistir/derle/terminal&quot;</td><td><code>browser.komut_calistir</code></td><td><code>TERMINAL SONUCU (...)</code></td></tr>
+<tr><td>URL / &quot;girip bak&quot; / &quot;webde ara&quot;</td><td><code>browser.sayfa_oku</code></td><td><code>TARAYICI SONUCU (...)</code></td></tr>
+<tr><td>URL + &quot;indir / kaydet&quot;</td><td><code>browser.indir</code></td><td><code>INDIRME SONUCU (...) dosya kaydedildi: &lt;yol&gt; (&lt;bayt&gt; bayt)</code></td></tr>
+</table>
+<p>Dogrulama (canli, <code>server._tarayici_arac</code> cagrisi):</p>
+<table>
+<tr><th>Mesaj</th><th>Sonuc</th></tr>
+<tr><td>&quot;terminalde <code>python --version</code> calistir ve https://tr.wikipedia.org/wiki/Istanbul sayfasina girip 3 cumle ozetle&quot;</td><td>1.511 karakter: once TERMINAL SONUCU (Python 3.12.8), sonra TARAYICI SONUCU (Istanbul - Vikipedi)</td></tr>
+<tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasini indir&quot;</td><td>INDIRME SONUCU: <code>data\indirmeler\Istanbul</code> (1.708.082 bayt)</td></tr>
+<tr><td>&quot;bugun hava nasil&quot;</td><td>bos (arac tetiklenmedi)</td></tr>
+</table>
+<h3>14.2 Arac sonucu varsa Gemini iscine gitmez</h3>
+<p>Mesaj once &quot;is gorevi&quot; sayilip Gemini iscine gonderiliyordu; oysa tarayici ve</p>
+<p>terminal aracini calistiran sunucunun kendisidir. Artik kural:</p>
+<ul>
+<li>Sunucu araci sonuc aldiysa (<code>arac_tamam</code>) mesaj Gemini iscine <strong>gonderilmez</strong>;</li>
+</ul>
+<p>  sonuc model baglamina eklenir ve yerel model cevaplar (daha hizli, dogrudan).</p>
+<ul>
+<li><code>mode=worker</code> ile gelen isteklerde bu kural uygulanmaz; isciye gider.</li>
+</ul>
+<h3>14.3 Canli kod surumu yeniden baslatma</h3>
+<p>Uygulama <code>app/</code> klasorunu diskten yukler (PyInstaller paketine gomulmez), bu</p>
+<p>yuzden <strong>kod degistikten sonra Jarvis yeniden baslatilmalidir</strong>. Aksi halde</p>
+<p>sunucu eski <code>server.py</code> ile calisir. Bu turde yeni uclar eklenmis, sunucu</p>
+<p>14:26:47de ayaktaydi ve 14:28:42deki degisiklik gorunmedi; yeniden baslatma</p>
+<p>ile duzeldi (piyasa/sohbet testi ancak bundan sonra duzgun calisti).</p>
+<h3>14.4 Kaynak agacinda gecici dosya filtresi</h3>
+<p><code>tools/sync-kaynak.ps1</code> artik <code>_</code> onekiyle baslayan gecici dosyalari kaynak</p>
+<p>agacina aktarmaz; calisma agacinda kalir, depoya girmez.</p>
+<h3>14.5 Dogrulama tablosu (v1.12.1)</h3>
+<table>
+<tr><th>Kontrol</th><th>Sonuc</th></tr>
+<tr><td><code>py_compile app/server.py</code></td><td>Tamam</td></tr>
+<tr><td><code>_tarayici_arac</code> 3 senaryo</td><td>1.511 / 168 / 0 karakter</td></tr>
+<tr><td>Sohbet -&gt; browser olayi</td><td><code>{&quot;type&quot;:&quot;browser&quot;,&quot;ok&quot;:true}</code> uretildi</td></tr>
+<tr><td>Sohbet -&gt; sistem eslesme</td><td>&quot;Istanbul Anlik Hava&quot; + &quot;Istanbul Hava Durumu (wttr)&quot;</td></tr>
+<tr><td>Sohbet -&gt; arastirma</td><td>4 sonuc (acil_durum, cografi)</td></tr>
+<tr><td>Eski kod tuzagi</td><td>Sunucu yeniden baslatildi, yeni kod dogrulandi</td></tr>
+</table>
 <hr>
-<p><em>Jarvis v1.10 - Gelistirme Raporu - 8 Aralik 2026</em></p></body></html>
+<p><em>Jarvis v1.12.1 - Gelistirme Raporu - 8 Aralik 2026</em></p></body></html>

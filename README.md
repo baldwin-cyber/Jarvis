@@ -26,8 +26,8 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Gemini eskalasyonu** | Yerel model emin degilse veya kisa/bos cevap verirse ayni soru Gemini'ye sorulur; ekrandaki baloncuk **guncellenir** (cift cevap olmaz). |
 | **Anlik ceviri + duzenleme** | Cevap ekrana ciktiktan sonra cümle cümle Türkçeye cevrilir; baloncuk tiklanip duzenlenebilir (`/api/history/edit`). |
 | **Yerel veri deposu** | SQLite FTS5 indeksi: deprem, hava durumu, saglik, cografi, ekonomi, dil bilgisi. Turkce es anlamli destegi. |
-| **Tarayici araci** | Sayfayi acar, okunabilir metne cevirir, indirir. Sohbet icinden "girip bak" deyince sunucu kendisi acar. |
-| **Terminal araci** | Cmd komutlari (derleme, arama, indirme). 44 komutlu izin listesi; silme/registry/shutdown engelli. |
+| **Tarayici araci** | Sayfayi acar, okunabilir metne cevirir, indirir. Sohbet icinden "girip bak" deyince sunucu kendisi acar. Terminal + tarayici + indirme **ayni mesajda** birlikte calisir. |
+| **Terminal araci** | Cmd komutlari (derleme, arama, indirme). 44 komutlu izin listesi; silme/registry/shutdown engelli. Arac sonucu alindiginda mesaj Gemini iscine gitmez; yerel model sonucu kullanarak cevaplar. |
 | **Canli saat** | Ust cubukta gercek sistem saati; modele "SISTEM SAATI" baglami girer. |
 | **Uslup ayari** | Kapali / Samimi / Kafali. Tiklanabilir, kalici; kafali modda yaratici kufur kullanilir ama abartilmaz. |
 | **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
@@ -411,6 +411,9 @@ kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
 | GET/POST | `/api/ustup` | Konusma ustupu: kapali / samimi / kafali |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
+
+> **Kod degistirdikten sonra:** Uygulama `app/` klasorunu diskten yukler. Yeni eklenen
+> uc veya arac gorunmezse Jarvis'i **yeniden baslat** - eski `server.py` bellekte kalir.
 
 ---
 

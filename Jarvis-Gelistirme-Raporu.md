@@ -1377,6 +1377,61 @@ Faz 3 icin iki somut oner:
   cevap cevirisinde Gemini oncelikli tutuluyor).
 
 
+
+## 14. v1.12.1 - Arac Birligi ve Duzeltmeler
+
+### 14.1 Tarayici + terminal + indirme ayni mesajda
+
+`app/server.py` -> `_tarayici_arac()` artik erken donus yapmiyor. Once tum
+bloklar toplanir, sonra birlikte modele verilir:
+
+| Tetikleyici | Arac | Modele giden blok |
+|---|---|---|
+| Backtick icinde komut + "calistir/derle/terminal" | `browser.komut_calistir` | `TERMINAL SONUCU (...)` |
+| URL / "girip bak" / "webde ara" | `browser.sayfa_oku` | `TARAYICI SONUCU (...)` |
+| URL + "indir / kaydet" | `browser.indir` | `INDIRME SONUCU (...) dosya kaydedildi: <yol> (<bayt> bayt)` |
+
+Dogrulama (canli, `server._tarayici_arac` cagrisi):
+
+| Mesaj | Sonuc |
+|---|---|
+| "terminalde `python --version` calistir ve https://tr.wikipedia.org/wiki/Istanbul sayfasina girip 3 cumle ozetle" | 1.511 karakter: once TERMINAL SONUCU (Python 3.12.8), sonra TARAYICI SONUCU (Istanbul - Vikipedi) |
+| "https://tr.wikipedia.org/wiki/Istanbul sayfasini indir" | INDIRME SONUCU: `data\indirmeler\Istanbul` (1.708.082 bayt) |
+| "bugun hava nasil" | bos (arac tetiklenmedi) |
+
+### 14.2 Arac sonucu varsa Gemini iscine gitmez
+
+Mesaj once "is gorevi" sayilip Gemini iscine gonderiliyordu; oysa tarayici ve
+terminal aracini calistiran sunucunun kendisidir. Artik kural:
+
+- Sunucu araci sonuc aldiysa (`arac_tamam`) mesaj Gemini iscine **gonderilmez**;
+  sonuc model baglamina eklenir ve yerel model cevaplar (daha hizli, dogrudan).
+- `mode=worker` ile gelen isteklerde bu kural uygulanmaz; isciye gider.
+
+### 14.3 Canli kod surumu yeniden baslatma
+
+Uygulama `app/` klasorunu diskten yukler (PyInstaller paketine gomulmez), bu
+yuzden **kod degistikten sonra Jarvis yeniden baslatilmalidir**. Aksi halde
+sunucu eski `server.py` ile calisir. Bu turde yeni uclar eklenmis, sunucu
+14:26:47de ayaktaydi ve 14:28:42deki degisiklik gorunmedi; yeniden baslatma
+ile duzeldi (piyasa/sohbet testi ancak bundan sonra duzgun calisti).
+
+### 14.4 Kaynak agacinda gecici dosya filtresi
+
+`tools/sync-kaynak.ps1` artik `_` onekiyle baslayan gecici dosyalari kaynak
+agacina aktarmaz; calisma agacinda kalir, depoya girmez.
+
+### 14.5 Dogrulama tablosu (v1.12.1)
+
+| Kontrol | Sonuc |
+|---|---|
+| `py_compile app/server.py` | Tamam |
+| `_tarayici_arac` 3 senaryo | 1.511 / 168 / 0 karakter |
+| Sohbet -> browser olayi | `{"type":"browser","ok":true}` uretildi |
+| Sohbet -> sistem eslesme | "Istanbul Anlik Hava" + "Istanbul Hava Durumu (wttr)" |
+| Sohbet -> arastirma | 4 sonuc (acil_durum, cografi) |
+| Eski kod tuzagi | Sunucu yeniden baslatildi, yeni kod dogrulandi |
+
 ---
 
-*Jarvis v1.10 - Gelistirme Raporu - 8 Aralik 2026*
+*Jarvis v1.12.1 - Gelistirme Raporu - 8 Aralik 2026*

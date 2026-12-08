@@ -889,14 +889,16 @@ _ustup_yukle()
 
 
 def _tarayici_arac(mesaj: str) -> str:
-    """Mesajdan tarayici/terminal ihtiyacini sez ve araci calistir.
+    """Mesajdan tarayici/terminal ihtiyacini sez ve araclari calistir.
 
     Kullanici "girip bak", "indir", "derle", "terminal" gibi seylerken
-    model bu araclari cagirabilsin. Donen metin modele baglam olarak gider.
+    model bu araclari cagirabilsin. Terminal ve tarayici ayni mesajda
+    istenirse ikisi birlikte calisir; sonuc metin modele baglam olur.
     """
     if browsermod is None:
         return ""
     m = (mesaj or "").lower()
+    bloklar = []
     # --- Terminal: komut verilmisse ---
     komut = ""
     for kalip in (r"(?:cmd|terminal|komut)\s*[:\-]?\s*`([^`]{2,120})`",
@@ -905,20 +907,19 @@ def _tarayici_arac(mesaj: str) -> str:
         if m2:
             komut = (m2.group(1) or m2.group(2) or "").strip()
             break
-    if komut and any(k in m for k in ("calistir", "calistir", "cmd", "terminal",
+    if komut and any(k in m for k in ("calistir", "çalıştır", "cmd", "terminal",
                                      "komut", "derle", "build", "kompile")):
         sonuc = _sistem_calistir_browser("terminal", komut)
         cikti = str(sonuc.get("cikti") or sonuc.get("hata") or "")
         cikti = re.sub(r"\n{3,}", chr(10) + chr(10), cikti).strip()
-        return ("TERMINAL SONUCU (`" + komut + "`):\n" + cikti[:900])
-    # --- Tarayici: URL veya arama sorgusu ---
+        bloklar.append("TERMINAL SONUCU (`" + komut + "`):" + chr(10) + cikti[:900])
+    # --- Tarayici / indirme: URL veya arama sorgusu ---
     url = ""
     m3 = re.search(r"https?://[^\s`'\"<>]+", mesaj or "")
     if m3:
         url = m3.group(0).rstrip(".,)")
     elif any(k in m for k in ("girip bak", "incele", "ac ve oku", "sayfayi ac",
                               "tarayicida ara", "webde ara", "internette ara")):
-        m4 = re.search(r"(?:ara|arama|arayin|ac|gor)", mesaj or "", re.I)
         sorgu = (mesaj or "").strip()
         for kalip in (r"(?:ara|arayin|ac)\s+(?:[\"'])?([^\"'?.!]{3,80})",
                      r"(?:internet|web)",):
@@ -928,14 +929,27 @@ def _tarayici_arac(mesaj: str) -> str:
                 break
         if sorgu:
             url = "https://duckduckgo.com/html/?q=" + urllib.parse.quote(sorgu)
-    if not url:
+    if url:
+        if any(k in m for k in ("indir", "download", "kaydet")):
+            ind = _sistem_calistir_browser("indir", url)
+            if ind.get("ok"):
+                bloklar.append("INDIRME SONUCU (" + url + "): dosya kaydedildi: "
+                               + str(ind.get("dosya") or "") + " ("
+                               + str(ind.get("bayt") or 0) + " bayt)")
+            else:
+                bloklar.append("INDIRME SONUCU (" + url + "): HATA - "
+                               + str(ind.get("hata") or "bilinmiyor")[:200])
+        else:
+            sonuc = _sistem_calistir_browser("sayfa", url)
+            if not sonuc.get("ok"):
+                bloklar.append("TARAYICI SONUCU (" + url + "): HATA - "
+                               + str(sonuc.get("hata") or sonuc.get("not") or "bilinmiyor")[:200])
+            else:
+                bloklar.append("TARAYICI SONUCU (" + url + "):" + chr(10)
+                               + str(sonuc.get("metin") or "")[:1400])
+    if not bloklar:
         return ""
-    sonuc = _sistem_calistir_browser("sayfa", url)
-    if not sonuc.get("ok"):
-        return ("TARAYICI SONUCU (" + url + "): HATA - "
-                + str(sonuc.get("hata") or sonuc.get("not") or "bilinmiyor")[:200])
-    return ("TARAYICI SONUCU (" + url + "):\n"
-            + str(sonuc.get("metin") or "")[:1400])
+    return (chr(10) + chr(10)).join(bloklar)
 
 
 def _sistem_calistir_browser(tur: str, deger: str) -> Dict[str, Any]:
@@ -1486,6 +1500,10 @@ async def chat(req: ChatReq) -> StreamingResponse:
         if tarayici_blok:
             yield sse({"type": "browser", "ok": True,
                        "adet": len(tarayici_blok)})
+        # Arac sonucu alindiyse mesaji Gemini iscine gonderme: sonucu
+        # modele baglam olarak verip yerel modelde cevaplatmak daha hizli
+        # ve dogrudur (isci tarayici aracini bilmez).
+        arac_tamam = bool(tarayici_blok)
 
         ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok,
                                tarayici_blok, _saat_blok) if b]
@@ -1494,6 +1512,8 @@ async def chat(req: ChatReq) -> StreamingResponse:
         isci_tercih = (mode == "worker" or
                        (mode == "auto" and not sohbet_mi
                         and ajan["yonlendirme"] == "isci"))
+        if isci_tercih and arac_tamam and mode != "worker":
+            isci_tercih = False
         arastirma_modu = False
         if isci_tercih and (arama_sonuc or hava_veri or web_veri) \
                 and not _islem_komutu(user_msg):
