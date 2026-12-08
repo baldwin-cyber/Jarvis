@@ -87,8 +87,17 @@ MMPROJ_KAYIT = {
 # =====================================================================
 # DONANIM TARAMASI
 # =====================================================================
+_PS_ONBELLEK: Dict[str, Any] = {"ts": 0.0, "veri": {}}
+
+
 def _ps_cpu_ram() -> Dict[str, Any]:
-    """PowerShell ile CPU/RAM bilgisi (psutil olmayan ortamlar icin)."""
+    """PowerShell ile CPU/RAM bilgisi (psutil olmayan ortamlar icin).
+
+    Sonuc 60 sn onbelleklenir: her istekte PowerShell yeniden baslatmak
+    agir yukte 30 sn'yi asabiliyordu.
+    """
+    if (time.time() - _PS_ONBELLEK["ts"]) < 60 and _PS_ONBELLEK["veri"]:
+        return _PS_ONBELLEK["veri"]
     out: Dict[str, Any] = {"cpu_ad": "", "fiziksel": 0, "mantik": 0,
                            "ram_toplam_mb": 0, "ram_bos_mb": 0}
     try:
@@ -111,6 +120,8 @@ def _ps_cpu_ram() -> Dict[str, Any]:
         out["ram_bos_mb"] = int(parca[4]) if len(parca) > 4 else 0
     except Exception:
         pass
+    _PS_ONBELLEK["ts"] = time.time()
+    _PS_ONBELLEK["veri"] = out
     return out
 
 
@@ -172,8 +183,13 @@ def ram_bilgi() -> Dict[str, Any]:
     return out
 
 
+_GPU_ONBELLEK: Dict[str, Any] = {"ts": 0.0, "veri": {}}
+
+
 def gpu_bilgi() -> Dict[str, Any]:
     """GPU + VRAM. Once nvidia-smi, sonra WMI genel video denetleyici."""
+    if (time.time() - _GPU_ONBELLEK["ts"]) < 60 and _GPU_ONBELLEK["veri"]:
+        return dict(_GPU_ONBELLEK["veri"])
     out = {"var": False, "ad": "", "vram_mb": 0, "vram_bos_mb": 0,
            "surucu": "", "tip": "", "cuda": ""}
     exe = shutil.which("nvidia-smi")
@@ -198,6 +214,8 @@ def gpu_bilgi() -> Dict[str, Any]:
                 out["vram_bos_mb"] = int(float(parca[2]))
                 out["surucu"] = parca[3] if len(parca) > 3 else ""
                 out["tip"] = "nvidia"
+                _GPU_ONBELLEK["ts"] = time.time()
+                _GPU_ONBELLEK["veri"] = dict(out)
                 return out
         except Exception:
             pass
@@ -224,6 +242,8 @@ def gpu_bilgi() -> Dict[str, Any]:
     except Exception:
         pass
     out["tip"] = "genel"
+    _GPU_ONBELLEK["ts"] = time.time()
+    _GPU_ONBELLEK["veri"] = dict(out)
     return out
 
 

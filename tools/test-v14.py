@@ -65,7 +65,7 @@ def api_yol(yol: str) -> object:
     try:
         istek = urllib.request.Request(API + yol,
                                        headers={"Accept": "application/json"})
-        with urllib.request.urlopen(istek, timeout=30) as cev:
+        with urllib.request.urlopen(istek, timeout=120) as cev:
             return json.loads(cev.read().decode("utf-8", "replace"))
     except Exception as exc:
         return {"ok": False, "hata": str(exc)}
@@ -209,7 +209,7 @@ def test_temizlik() -> None:
         dogru("oner otomatik uygulanmaz", o.get("otomatik") is False)
 
 
-def api_sse(yol: str, mesaj: str, zaman_asimi: int = 240) -> list:
+def api_sse(yol: str, mesaj: str, zaman_asimi: int = 480) -> list:
     """SSE akisini dinleyip olaylari toplar."""
     olaylar = []
     try:

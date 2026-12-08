@@ -1617,6 +1617,17 @@ async def chat(req: ChatReq) -> StreamingResponse:
                    "eylem": ajan["komut"]["eylem"],
                    "hedef": ajan["komut"]["hedef"],
                    "gerekce": ajan["sohbet"]["gerekce"]})
+        # --- KONUSMA ANI MOTORU (v1.14): niyet hesabi ceviri ONCESI yapilir;
+        # boylece rozet ve ilerleme aninda gorunur (ceviri beklemez).
+        # --- KONUSMA ANI MOTORU (v1.13): mesaj once okunur; niyet,
+        # varliklar ve onceki turden devralma hesaplanir.
+        ork = _niyet_hazirla(user_msg)
+        yield sse({"type": "niyet", "ana": ork["ana"], "guven": ork["guven"],
+                   "etiketler": ork["etiketler"], "varliklar": ork["varliklar"],
+                   "devral": ork["devral"],
+                   "sistemler": [x["id"] for x in ork.get("sistemler", [])]})
+        yield sse({"type": "ilerleme", "adim": "niyet", "durum": "tamam",
+                   "metin": (ork["etiketler"][0] if ork["etiketler"] else "sohbet")})
 
         # --- GERCEK SAAT/TARIH: "saat kac" sorularinda sistem saati
         # verilir; kullanici her zaman dogru zamani gorur.
@@ -1655,15 +1666,6 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # Otomatik yonlendirme: ALT AJANLAR belirler.
         mode = (getattr(req, "mode", "auto") or "auto").strip().lower()
 
-        # --- KONUSMA ANI MOTORU (v1.13): mesaj once okunur; niyet,
-        # varliklar ve onceki turden devralma hesaplanir.
-        ork = _niyet_hazirla(user_msg)
-        yield sse({"type": "niyet", "ana": ork["ana"], "guven": ork["guven"],
-                   "etiketler": ork["etiketler"], "varliklar": ork["varliklar"],
-                   "devral": ork["devral"],
-                   "sistemler": [x["id"] for x in ork.get("sistemler", [])]})
-        yield sse({"type": "ilerleme", "adim": "niyet", "durum": "tamam",
-                   "metin": (ork["etiketler"][0] if ork["etiketler"] else "sohbet")})
 
         # --- YEREL VERI: once korpus taranir. Sonuc varsa ve mesaj acik bir
         # islem komutu degilse, yerel veriye dayali arastirma tercih edilir;

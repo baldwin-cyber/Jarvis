@@ -148,8 +148,10 @@ NIYET_SOZLUK: Dict[str, Dict[str, Any]] = {
     },
     "gorsel": {
         "ad": "Gorsel / ekran",
-        "kelimeler": ["gorsel", "resim", "foto", "fotograf", "ekran", "ekrani gor",
-                      "ne goruyorsun", "gorseli", "resmine bak", "gorsel analiz"],
+        "kelimeler": ["gorsel", "resim", "resmi", "resmi incele", "foto",
+                      "fotograf", "fotografi", "ekran", "ekrani gor",
+                      "ne goruyorsun", "ne gorunuyor", "gorseli", "resmine bak",
+                      "gorsel analiz", "ekran goruntusu"],
     },
     "kontrol": {
         "ad": "Masaustu kontrolu",

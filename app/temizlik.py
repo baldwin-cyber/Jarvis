@@ -114,8 +114,16 @@ def _klasor_boyutu(yol: str, dosya_siniri: int = 6000) -> int:
     return toplam
 
 
+_TARA_ONBELLEK: Dict[str, Any] = {"ts": 0.0, "veri": {}}
+
+
 def tara() -> Dict[str, Any]:
-    """Guvenli hedeflerin boyut raporu (silme yapmaz)."""
+    """Guvenli hedeflerin boyut raporu (silme yapmaz).
+
+    Agir tarama (binlerce dosya) 120 sn onbelleklenir.
+    """
+    if (time.time() - _TARA_ONBELLEK["ts"]) < 120 and _TARA_ONBELLEK["veri"]:
+        return dict(_TARA_ONBELLEK["veri"])
     satirlar = []
     toplam = 0
     for h in hedefler():
@@ -129,9 +137,12 @@ def tara() -> Dict[str, Any]:
         if var:
             toplam += boyut
         satirlar.append(satir)
-    return {"hedefler": satirlar, "toplam_mb": round(toplam / 1048576.0, 1),
-            "toplam_gb": round(toplam / 1073741824.0, 2),
-            "korunan": KORUNAN, "ts": int(time.time())}
+    sonuc = {"hedefler": satirlar, "toplam_mb": round(toplam / 1048576.0, 1),
+             "toplam_gb": round(toplam / 1073741824.0, 2),
+             "korunan": KORUNAN, "ts": int(time.time())}
+    _TARA_ONBELLEK["ts"] = time.time()
+    _TARA_ONBELLEK["veri"] = dict(sonuc)
+    return sonuc
 
 
 # =====================================================================
