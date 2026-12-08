@@ -22,6 +22,35 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional
 
+# =====================================================================
+# KONSOL PENCERESI KAPATMA
+# ---------------------------------------------------------------------
+# Alt yordamlar (PowerShell, cmd, taskkill, nvidia-smi) cagrildiginda
+# masaustunde siyah pencere acilip kapaniyordu. Tum alt yordam cagrilari
+# CREATE_NO_WINDOW ile baslatilir: arka planda calisir, pencere gorunmez.
+# =====================================================================
+import subprocess as _subprocess  # noqa: E402
+
+_NO_WINDOW = getattr(_subprocess, "CREATE_NO_WINDOW", 0x08000000)
+
+if os.name == "nt" and not getattr(_subprocess, "_jarvis_no_window", False):
+    _g_run = _subprocess.run
+    _g_popen = _subprocess.Popen
+
+    def _run_gizli(*args, **kwargs):
+        if kwargs.get("creationflags") is None:
+            kwargs["creationflags"] = _NO_WINDOW
+        return _g_run(*args, **kwargs)
+
+    def _popen_gizli(*args, **kwargs):
+        if kwargs.get("creationflags") is None:
+            kwargs["creationflags"] = _NO_WINDOW
+        return _g_popen(*args, **kwargs)
+
+    _subprocess.run = _run_gizli
+    _subprocess.Popen = _popen_gizli
+    _subprocess._jarvis_no_window = True
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 

@@ -580,7 +580,12 @@ python tools\verify-db.py</code></pre>
 <ul><li>Kontrol paneli: canli ekran, eylem gunlugu, yaz/enter butonlari, acil durdurma.</li><li>Ilk acilis: tam ekran sistem taramasi overlay&#x27;i.</li></ul>
 <h3>16.13 Dogrulama (v1.14.0)</h3>
 <table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>tools/test-v14.py</code> (cevrimdisi)</td><td>44 gecti, 0 kaldi</td></tr><tr><td><code>tools/test-v14.py --canli</code></td><td>canli API + sohbet dogrulandi</td></tr><tr><td>Yeni uclar (24 adet)</td><td>tamami HTTP 200 dondu</td></tr><tr><td>Donanim taramasi (exe icinde)</td><td>CPU i5-2520M, RAM 11,8 GB, GPU Intel HD 3000</td></tr><tr><td>Baglam</td><td>ACTIVE_CTX 16384, llama-server n_ctx 16384</td></tr><tr><td>Q4 vs Q8 olcumu</td><td>3,49 vs 1,96 tok/sn (Q4 secildi)</td></tr><tr><td>Tarayici canli onizleme</td><td>Edge penceresi acildi, sekme listesi doldu</td></tr><tr><td>Kontrol guvenlik anahtari</td><td>kapaliyken yazma reddedildi</td></tr><tr><td>Temizlik onayi</td><td>onaysiz temizlik reddedildi</td></tr></tbody></table>
-<h3>16.14 Tasinabilir paket ve GitHub</h3>
+<h3>16.14 Konsol penceresi sorunu (kullanici bildirimi)</h3>
+<p><strong>Sikayet:</strong> Sistem &quot;surekli PowerShell/cmd acilip kapaniyor&quot; -&gt; masaustunde siyah pencere titremesi.</p>
+<p><strong>Kok neden:</strong> Alt yordam cagrilari (PowerShell donanim taramasi, wmic, nvidia-smi, taskkill, cmd /c terminal komutlari) CREATE_NO_WINDOW bayragi olmadan cagriliyordu; her cagri konsol penceresi acar ve kapanirdi.</p>
+<p><strong>Cozum:</strong> app/server.py basinda tek noktali yama - subprocess.run ve subprocess.Popen sarmalanir, creationflags verilmediyse CREATE_NO_WINDOW (0x08000000) eklenir. Boylece <strong>tum</strong> alt yordamlar (12 cagri noktasi: donanim, temizlik, tarayici kopru, model yoneticisi, guvenlik, terminal) tek yerden sessize alinir; acikca pencere istenen cagrilar (model yoneticisinin llama-server baslatmasi) korunur.</p>
+<p>Dogrulama: /api/donanim, /api/hizlilik, /api/terminal sorunsuz calisti.</p>
+<h3>16.15 Tasinabilir paket ve GitHub</h3>
 <ul><li><code>tools/paket-portable.ps1</code> -&gt; <code>Jarvis-Tasinar</code> klasoru (exe + app + runtime +</li></ul>
 <p>model + ILK-ACILIS.txt + BASLAT.cmd). Arkadas modeli kendi cihazinda otomatik indirir.</p>
 <ul><li>Depoya <strong>Jarvis.exe</strong> ve <strong>runtime/</strong> (llama-server + dll) eklendi; modeller</li></ul>

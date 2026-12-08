@@ -1745,7 +1745,25 @@ Yeni SSE olaylari: `browser_open`, `gorsel`, `kontrol`, `bakim`.
 | Kontrol guvenlik anahtari | kapaliyken yazma reddedildi |
 | Temizlik onayi | onaysiz temizlik reddedildi |
 
-### 16.14 Tasinabilir paket ve GitHub
+### 16.14 Konsol penceresi sorunu (kullanici bildirimi)
+
+**Sikayet:** Sistem "surekli PowerShell/cmd acilip kapaniyor" -> masaustunde
+siyah pencere titremesi.
+
+**Kok neden:** Alt yordam cagrilari (PowerShell donanim taramasi, wmic,
+nvidia-smi, taskkill, cmd /c terminal komutlari) CREATE_NO_WINDOW bayragi
+olmadan cagriliyordu; her cagri konsol penceresi acar ve kapanirdi.
+
+**Cozum:** app/server.py basinda tek noktali yama - subprocess.run ve
+subprocess.Popen sarmalanir, creationflags verilmediyse CREATE_NO_WINDOW
+(0x08000000) eklenir. Boylece **tum** alt yordamlar (12 cagri noktasi:
+donanim, temizlik, tarayici kopru, model yoneticisi, guvenlik, terminal) tek
+yerden sessize alinir; acikca pencere istenen cagrilar (model yoneticisinin
+llama-server baslatmasi) korunur.
+
+Dogrulama: /api/donanim, /api/hizlilik, /api/terminal sorunsuz calisti.
+
+### 16.15 Tasinabilir paket ve GitHub
 
 - `tools/paket-portable.ps1` -> `Jarvis-Tasinar` klasoru (exe + app + runtime +
   model + ILK-ACILIS.txt + BASLAT.cmd). Arkadas modeli kendi cihazinda
