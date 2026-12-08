@@ -1,56 +1,43 @@
-<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Jarvis - Gelistirme Raporu</title><style>
-:root { color-scheme: dark; }
-body { background:#0d1117; color:#c9d1d9; font-family:'Segoe UI',system-ui,sans-serif;
-       max-width:1100px; margin:0 auto; padding:32px 24px; line-height:1.65; }
-h1 { border-bottom:2px solid #238636; padding-bottom:10px; }
-h2 { border-bottom:1px solid #30363d; padding-bottom:6px; margin-top:34px; color:#58a6ff; }
-h3 { color:#7ee787; margin-top:26px; }
-code { background:#161b22; padding:2px 6px; border-radius:4px; font-size:13px;
-       font-family:Consolas,monospace; color:#ffa657; }
-pre { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:14px;
-      overflow-x:auto; }
-pre code { background:none; padding:0; color:#c9d1d9; }
-table { border-collapse:collapse; margin:16px 0; width:100%; font-size:14px; }
-th, td { border:1px solid #30363d; padding:8px 10px; text-align:left; }
-th { background:#161b22; color:#58a6ff; }
-tr:nth-child(even) td { background:#11161d; }
-blockquote { border-left:4px solid #30363d; margin:12px 0; padding:4px 14px;
-             color:#8b949e; }
-hr { border:none; border-top:1px solid #30363d; margin:28px 0; }
-a { color:#58a6ff; }
-ul, ol { padding-left:26px; }
-em { color:#8b949e; }
-</style></head><body><h1>Jarvis - Gelistirme Raporu</h1>
-<p><strong>Tarih:</strong> 8 Aralik 2026 | <strong>Surum:</strong> v1.10 | <strong>Hazirlayan:</strong> MCode (MiniMax Code)</p>
-<p><strong>Kapsam:</strong> Veritabani birlestirme (tamamlandi) + 22 yeni ozellik onerisi (planlandi) + Yerel veri deposu / arama motoru / Gemini gelistirme hatti (08.12.2026)</p>
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jarvis - Gelistirme Raporu</title><style>
+*{box-sizing:border-box}
+body{margin:0;padding:40px 24px;background:#0f1115;color:#e6e8ee;
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif;}
+wrap{max-width:980px;margin:0 auto;}
+h1{font-size:30px;border-bottom:2px solid #2b3040;padding-bottom:14px;margin-top:0}
+h2{font-size:22px;margin-top:40px;border-bottom:1px solid #2b3040;padding-bottom:8px;color:#8ab4f8}
+h3{font-size:17px;margin-top:28px;color:#7dd3fc}
+h4{font-size:15px;color:#c3c9d6}
+p{margin:10px 0}
+ul,ol{margin:10px 0 10px 22px;padding:0}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid #2b3040;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#171a21;color:#c3c9d6;font-weight:600}
+tbody tr:nth-child(even){background:#12151b}
+code{background:#1b1f28;color:#ffd479;padding:2px 6px;border-radius:5px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px}
+pre{background:#12151b;border:1px solid #2b3040;border-radius:9px;padding:14px;
+  overflow-x:auto}
+pre code{background:none;color:#d7dbe6;padding:0;font-size:12.5px;line-height:1.55}
+blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid #8ab4f8;
+  background:#141821;color:#b9c0cf;border-radius:0 7px 7px 0}
+hr{border:0;border-top:1px solid #2b3040;margin:32px 0}
+a{color:#8ab4f8}
+strong{color:#fff}
+.meta{color:#7a8496;font-size:13px;margin-bottom:26px}
+</style></head><body><div class="wrap"><h1>Jarvis - Gelistirme Raporu</h1>
+<p><strong>Tarih:</strong> 8 Aralik 2026 | <strong>Surum:</strong> v1.10 | <strong>Hazirlayan:</strong> MCode (MiniMax Code) <strong>Kapsam:</strong> Veritabani birlestirme (tamamlandi) + 22 yeni ozellik onerisi (planlandi) + Yerel veri deposu / arama motoru / Gemini gelistirme hatti (08.12.2026)</p>
 <hr>
 <h2>1. Yonetici Ozeti</h2>
 <p>Bu rapor iki is yapiyor:</p>
 <p><strong>A) Yapilan is (tamamlandi):</strong> Jarvis&#x27;in iki ayri veritabani vardi - masaustundeki <code>Jarvis\data\jarvis.db</code> (exe) ve <code>Jarvis\app\data\jarvis.db</code> (gelistirme). Kok neden <code>memory.py</code> icindeki <code>_data_dir()</code> fonksiyonunun frozen ve kaynak modlarinda farkli klasor dondurmesiydi. Iki veritabani da tek kanonik dosyada birlestirildi, kod duzeltildi ve 10 kabul kriterinin tamami gecti.</p>
 <p><strong>B) Planlanan is (bu raporun oneri):</strong> 22 yeni ozellik. Hepsi <strong>tamamen yerel</strong> - harici API anahtari, bulut modeli veya ucretli servis gerektirmez; ya yerel HTTP uzerinden ya da bu laptopta dogrudan calisir. Ozellikler bu makinenin sinirlarina gore tasarlandi (i5-2520M, 2 cekirdek, AVX2 yok): <strong>kasma/donma olusturmayacak</strong> sekilde, kaynak tuketimi her ozelligin altinda acikca yazildi.</p>
 <h3>Sayilarla ozet</h3>
-<table>
-<tr><th>Olcutu</th><th>Deger</th></tr>
-<tr><td>Birlestirilen veritabani</td><td>2 -&gt; <strong>1</strong></td></tr>
-<tr><td>Toplam mesaj</td><td>39 + 70 = <strong>109</strong></td></tr>
-<tr><td>Toplam komut kaydi</td><td>10 + 22 = <strong>32</strong></td></tr>
-<tr><td>Veri kaybi (cakisma)</td><td><strong>0</strong></td></tr>
-<tr><td>Kabul kriteri</td><td><strong>10/10 gecti</strong></td></tr>
-<tr><td>Prompt boyutu (once/sonra)</td><td>519 -&gt; <strong>164</strong> token</td></tr>
-<tr><td>Yerel model ilk token</td><td>~90 sn -&gt; <strong>4,6 sn</strong></td></tr>
-<tr><td>Gemini anahtar havuzu</td><td><strong>10</strong> anahtar</td></tr>
-<tr><td>Onerdigi yeni ozellik</td><td><strong>22</strong></td></tr>
-<tr><td>Yerel veri deposu</td><td><strong>43,4 GB</strong> / 10 kaynak / 74 dosya</td></tr>
-<tr><td>Yerel arama indeksi</td><td>SQLite <strong>FTS5</strong>, 5 bolum, ~22.000 belge</td></tr>
-<tr><td>Yerel arama gecikmesi</td><td>ortalama <strong>92 ms</strong></td></tr>
-<tr><td>Gemini gelistirme hatti testi</td><td><strong>29/29</strong> gecti</td></tr>
-<tr><td>Korpus + arama testi</td><td><strong>56/56</strong> gecti</td></tr>
-</table>
+<table><thead><tr><th>Olcutu</th><th>Deger</th></tr></thead><tbody><tr><td>Birlestirilen veritabani</td><td>2 -&gt; <strong>1</strong></td></tr><tr><td>Toplam mesaj</td><td>39 + 70 = <strong>109</strong></td></tr><tr><td>Toplam komut kaydi</td><td>10 + 22 = <strong>32</strong></td></tr><tr><td>Veri kaybi (cakisma)</td><td><strong>0</strong></td></tr><tr><td>Kabul kriteri</td><td><strong>10/10 gecti</strong></td></tr><tr><td>Prompt boyutu (once/sonra)</td><td>519 -&gt; <strong>164</strong> token</td></tr><tr><td>Yerel model ilk token</td><td>~90 sn -&gt; <strong>4,6 sn</strong></td></tr><tr><td>Gemini anahtar havuzu</td><td><strong>10</strong> anahtar</td></tr><tr><td>Onerdigi yeni ozellik</td><td><strong>22</strong></td></tr><tr><td>Yerel veri deposu</td><td><strong>43,4 GB</strong> / 10 kaynak / 74 dosya</td></tr><tr><td>Yerel arama indeksi</td><td>SQLite <strong>FTS5</strong>, 5 bolum, ~22.000 belge</td></tr><tr><td>Yerel arama gecikmesi</td><td>ortalama <strong>92 ms</strong></td></tr><tr><td>Gemini gelistirme hatti testi</td><td><strong>29/29</strong> gecti</td></tr><tr><td>Korpus + arama testi</td><td><strong>56/56</strong> gecti</td></tr></tbody></table>
 <hr>
 <h2>2. Mevcut Sistem Durumu</h2>
 <h3>2.1 Mimari</h3>
-<pre><code>
-Kullanici (arayuz / mic)
+<pre><code>Kullanici (arayuz / mic)
         |
         v
   +-------------------------------+
@@ -71,133 +58,43 @@ Kullanici (arayuz / mic)
   +-------------------------------+
         |
         v
-   Jarvis\data\jarvis.db  (TEK kanonik veritabani)
-</code></pre>
+   Jarvis\data\jarvis.db  (TEK kanonik veritabani)</code></pre>
 <h3>2.2 Bileşenler ve durum</h3>
-<table>
-<tr><th>Bilesen</th><th>Durum</th><th>Not</th></tr>
-<tr><td>Yerel model</td><td>Qwen2.5-1.5B-Instruct Q4_K_M (940 MB)</td><td>Aktif; 4B ve 0,5B diskte yedek</td></tr>
-<tr><td>Motor</td><td>llama.cpp b12856 (CPU, AVX)</td><td><code>--cont-batching</code> acik, KV onbellegi</td></tr>
-<tr><td>Gemini isci</td><td>10 anahtar, 6 model zinciri</td><td>429 -&gt; anahtar rotasyonu, 503 -&gt; model rotasyonu</td></tr>
-<tr><td>Isci araclari</td><td>5 adet</td><td>list/read otomatik, write/edit/run onayli</td></tr>
-<tr><td>Veritabani</td><td>Tek DB, 109 mesaj, 32 komut</td><td>FTS5 arama saglam</td></tr>
-<tr><td>Arayuz</td><td>3B/2D cekirdek (varsayilan kapali)</td><td>Mod dugesi: Otomatik / Yerel / Isci</td></tr>
-<tr><td>Guvenlik</td><td>13/13 test gecti</td><td>blocked asla calismaz</td></tr>
-<tr><td>Parser</td><td>9/9 + 8/8 test gecti</td><td>Satir ici komut + ic ice kod blogu destegi</td></tr>
-<tr><td>Masaustu exe</td><td>22,7 MB</td><td>Tek tikla acilan yerel pencere</td></tr>
-</table>
+<table><thead><tr><th>Bilesen</th><th>Durum</th><th>Not</th></tr></thead><tbody><tr><td>Yerel model</td><td>Qwen2.5-1.5B-Instruct Q4_K_M (940 MB)</td><td>Aktif; 4B ve 0,5B diskte yedek</td></tr><tr><td>Motor</td><td>llama.cpp b12856 (CPU, AVX)</td><td><code>--cont-batching</code> acik, KV onbellegi</td></tr><tr><td>Gemini isci</td><td>10 anahtar, 6 model zinciri</td><td>429 -&gt; anahtar rotasyonu, 503 -&gt; model rotasyonu</td></tr><tr><td>Isci araclari</td><td>5 adet</td><td>list/read otomatik, write/edit/run onayli</td></tr><tr><td>Veritabani</td><td>Tek DB, 109 mesaj, 32 komut</td><td>FTS5 arama saglam</td></tr><tr><td>Arayuz</td><td>3B/2D cekirdek (varsayilan kapali)</td><td>Mod dugesi: Otomatik / Yerel / Isci</td></tr><tr><td>Guvenlik</td><td>13/13 test gecti</td><td>blocked asla calismaz</td></tr><tr><td>Parser</td><td>9/9 + 8/8 test gecti</td><td>Satir ici komut + ic ice kod blogu destegi</td></tr><tr><td>Masaustu exe</td><td>22,7 MB</td><td>Tek tikla acilan yerel pencere</td></tr></tbody></table>
 <h3>2.3 API yuzeyi</h3>
-<table>
-<tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr>
-<tr><td>POST</td><td><code>/api/chat</code></td><td>SSE akis (token + komut/onay olaylari)</td></tr>
-<tr><td>POST</td><td><code>/api/worker</code></td><td>SSE akis - dogrudan Gemini iscine gorev</td></tr>
-<tr><td>POST</td><td><code>/api/approve</code></td><td>Komut / dosya yazma / duzenleme onayi</td></tr>
-<tr><td>GET</td><td><code>/api/pending</code></td><td>Bekleyen onaylar</td></tr>
-<tr><td>GET</td><td><code>/api/history</code></td><td>Konusma gecmisi</td></tr>
-<tr><td>GET</td><td><code>/api/memory?q=</code></td><td>FTS5 ile hafiza arama</td></tr>
-<tr><td>POST</td><td><code>/api/memory/clear</code></td><td>Hafizayi temizle</td></tr>
-<tr><td>GET</td><td><code>/api/state</code></td><td>Model, baglam, durum, DB sayaclari</td></tr>
-<tr><td>GET</td><td><code>/api/metrics</code></td><td>Anlik TPS / surec</td></tr>
-<tr><td>GET</td><td><code>/api/command-log</code></td><td>Komut gecmisi</td></tr>
-<tr><td>GET</td><td><code>/api/gemini-status</code></td><td>Anahtar havuzu durumu, model zinciri</td></tr>
-<tr><td>GET</td><td><code>/api/fs/roots</code></td><td>Dosya paneli hizli erisim</td></tr>
-<tr><td>GET</td><td><code>/api/fs/list?path=</code></td><td>Klasor listesi (salt okunur)</td></tr>
-<tr><td>GET</td><td><code>/api/fs/read?path=</code></td><td>Dosya onizleme</td></tr>
-<tr><td>POST</td><td><code>/api/fs/open</code></td><td>Varsayilan programda ac</td></tr>
-</table>
+<table><thead><tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr></thead><tbody><tr><td>POST</td><td><code>/api/chat</code></td><td>SSE akis (token + komut/onay olaylari)</td></tr><tr><td>POST</td><td><code>/api/worker</code></td><td>SSE akis - dogrudan Gemini iscine gorev</td></tr><tr><td>POST</td><td><code>/api/approve</code></td><td>Komut / dosya yazma / duzenleme onayi</td></tr><tr><td>GET</td><td><code>/api/pending</code></td><td>Bekleyen onaylar</td></tr><tr><td>GET</td><td><code>/api/history</code></td><td>Konusma gecmisi</td></tr><tr><td>GET</td><td><code>/api/memory?q=</code></td><td>FTS5 ile hafiza arama</td></tr><tr><td>POST</td><td><code>/api/memory/clear</code></td><td>Hafizayi temizle</td></tr><tr><td>GET</td><td><code>/api/state</code></td><td>Model, baglam, durum, DB sayaclari</td></tr><tr><td>GET</td><td><code>/api/metrics</code></td><td>Anlik TPS / surec</td></tr><tr><td>GET</td><td><code>/api/command-log</code></td><td>Komut gecmisi</td></tr><tr><td>GET</td><td><code>/api/gemini-status</code></td><td>Anahtar havuzu durumu, model zinciri</td></tr><tr><td>GET</td><td><code>/api/fs/roots</code></td><td>Dosya paneli hizli erisim</td></tr><tr><td>GET</td><td><code>/api/fs/list?path=</code></td><td>Klasor listesi (salt okunur)</td></tr><tr><td>GET</td><td><code>/api/fs/read?path=</code></td><td>Dosya onizleme</td></tr><tr><td>POST</td><td><code>/api/fs/open</code></td><td>Varsayilan programda ac</td></tr></tbody></table>
 <h3>2.4 Olculen performans</h3>
-<table>
-<tr><th>Olcutu</th><th>Deger</th></tr>
-<tr><td>Yerel model ilk token</td><td>4,6 sn (sizgun cache ile 3,0 sn)</td></tr>
-<tr><td>Yerel model uretim</td><td>~7 tok/sn</td></tr>
-<tr><td>Prompt degerlendirme</td><td>~20 tok/sn (donanim siniri)</td></tr>
-<tr><td>Gemini isci tam gorev</td><td>5-80 sn (Google yukune bagli)</td></tr>
-<tr><td>Toplam prompt</td><td>164 token (bellek notlari kirpildi)</td></tr>
-</table>
+<table><thead><tr><th>Olcutu</th><th>Deger</th></tr></thead><tbody><tr><td>Yerel model ilk token</td><td>4,6 sn (sizgun cache ile 3,0 sn)</td></tr><tr><td>Yerel model uretim</td><td>~7 tok/sn</td></tr><tr><td>Prompt degerlendirme</td><td>~20 tok/sn (donanim siniri)</td></tr><tr><td>Gemini isci tam gorev</td><td>5-80 sn (Google yukune bagli)</td></tr><tr><td>Toplam prompt</td><td>164 token (bellek notlari kirpildi)</td></tr></tbody></table>
 <blockquote><strong>Donanim siniri:</strong> i5-2520M (2011, 2 cekirdek, AVX var / AVX2 <strong>yok</strong>). Prompt degerlendirme AVX yolunda ~40 GFLOP/s tavanla sinirli - bu kod ile asilamaz, model boyutuyla cozulur. Bu yuzden asagidaki 22 ozelligin tamami CPU-dostu tasarlandi.</blockquote>
 <hr>
 <h2>3. Veritabani Birlestirme Raporu</h2>
 <h3>3.1 Sorun</h3>
 <p>Jarvis iki farkli veritabani kullaniyordu:</p>
-<table>
-<tr><th></th><th>EXE DB</th><th>DEV DB</th></tr>
-<tr><td>Yol</td><td><code>Jarvis\data\jarvis.db</code></td><td><code>Jarvis\app\data\jarvis.db</code></td></tr>
-<tr><td>Boyut</td><td>53.248 B</td><td>73.728 B</td></tr>
-<tr><td>sessions</td><td>1</td><td>1</td></tr>
-<tr><td>messages</td><td>39</td><td>70</td></tr>
-<tr><td>commands</td><td>10</td><td>22</td></tr>
-<tr><td>ts araligi</td><td>30.11 18:31 -&gt; 01.12 03:52</td><td>30.11 13:11 -&gt; 01.12 03:40</td></tr>
-</table>
+<table><thead><tr><th></th><th>EXE DB</th><th>DEV DB</th></tr></thead><tbody><tr><td>Yol</td><td><code>Jarvis\data\jarvis.db</code></td><td><code>Jarvis\app\data\jarvis.db</code></td></tr><tr><td>Boyut</td><td>53.248 B</td><td>73.728 B</td></tr><tr><td>sessions</td><td>1</td><td>1</td></tr><tr><td>messages</td><td>39</td><td>70</td></tr><tr><td>commands</td><td>10</td><td>22</td></tr><tr><td>ts araligi</td><td>30.11 18:31 -&gt; 01.12 03:52</td><td>30.11 13:11 -&gt; 01.12 03:40</td></tr></tbody></table>
 <p><code>Jarvis.exe</code> calisirken bir DB, <code>uvicorn</code> ile calisirken digeri kullaniliyordu. Yani <strong>hangi yoldan acarsan ac, gecmisin yarisi kayboluyordu.</strong></p>
 <h3>3.2 Kok neden</h3>
 <p><code>app/memory.py</code>:</p>
-<pre><code>
-def _data_dir() -&gt; str:
+<pre><code class="lang-python">def _data_dir() -&gt; str:
     if getattr(sys, &quot;frozen&quot;, False):
         return os.path.join(os.path.dirname(sys.executable), &quot;data&quot;)   # Jarvis\data
-    return os.path.join(BASE_DIR, &quot;data&quot;)                              # Jarvis\app\data  &lt;- farkli!
-</code></pre>
+    return os.path.join(BASE_DIR, &quot;data&quot;)                              # Jarvis\app\data  &lt;- farkli!</code></pre>
 <p><strong>Duzeltme:</strong> frozen olmayan durumda da Jarvis kokundeki <code>data</code> klasoru kullanilir:</p>
-<pre><code>
-    return os.path.join(os.path.dirname(BASE_DIR), &quot;data&quot;)   # Jarvis\data
-</code></pre>
+<pre><code class="lang-python">    return os.path.join(os.path.dirname(BASE_DIR), &quot;data&quot;)   # Jarvis\data</code></pre>
 <h3>3.3 Cakisma analizi (birleştirme oncesi, salt-okunur inceleme)</h3>
-<table>
-<tr><th>Kontrol</th><th>Sonuc</th></tr>
-<tr><td>Ayni mesaj (ts + role + content)</td><td><strong>0</strong></td></tr>
-<tr><td>Ayni timestamp</td><td><strong>0</strong></td></tr>
-<tr><td>Cakisan <code>commands.id</code></td><td><strong>0</strong></td></tr>
-<tr><td>Sema / FTS yapisi farki</td><td><strong>yok</strong></td></tr>
-</table>
+<table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td>Ayni mesaj (ts + role + content)</td><td><strong>0</strong></td></tr><tr><td>Ayni timestamp</td><td><strong>0</strong></td></tr><tr><td>Cakisan <code>commands.id</code></td><td><strong>0</strong></td></tr><tr><td>Sema / FTS yapisi farki</td><td><strong>yok</strong></td></tr></tbody></table>
 <p><strong>Sonuc:</strong> hicbir veri cakismasi yok - birlesik geçmis kayipsiz olusturulabilir.</p>
 <h3>3.4 Uygulanan algoritma</h3>
-<ol>
-<li><strong>Durdur:</strong> DB kilidi birakmamak icin Jarvis surecleri kapatildi (yalnizca 8000 portundaki surec - scriptin kendisi python.exe oldugu icin <code>taskkill python.exe</code> yapilmadi).</li>
-<li><strong>Yedekle:</strong> iki DB de <code>data\backup\</code> altina zaman damgali kopyalandi.</li>
-<li><strong>Salt-okunur oku:</strong> her iki DB <code>file:...?mode=ro</code> ile acildi.</li>
-<li><strong>Birlestir:</strong></li>
-</ul>
-<ul>
-<li><code>sessions</code>: iki kayit tek oturuma indirgendi (<code>created=min</code>, <code>updated=max</code>).</li>
-<li><code>messages</code>: 109 satir <strong>kronolojik siralandi ve 1..109 olarak yeniden numaralandirildi</strong>.</li>
-<li><code>commands</code>: 32 satir id cakismasi olmadigi icin oldugu gibi eklendi.</li>
-<li><code>settings</code>: hedef degerler korundu.</li>
-</ul>
-<ol>
-<li><strong>Yeni dosyaya yaz:</strong> <code>jarvis.db.merged</code> -&gt; sema -&gt; satirlar -&gt; FTS <code>rebuild</code> -&gt; <code>integrity_check</code> -&gt; <code>VACUUM</code>.</li>
-<li><strong>Dogrula:</strong> sayilar, bütünlük, FTS tutarliligi kontrol edilir; <strong>gecmezse hedef DB hic degismez</strong>.</li>
-<li><strong>Atomik degistir:</strong> <code>os.replace()</code> - Windows&#x27;ta atomik degistirme.</li>
-<li><strong>Arsivle:</strong> kaynak DB <code>data\backup\</code> altina tasindi, test artigi silindi.</li>
-</ul>
+<ol><li><strong>Durdur:</strong> DB kilidi birakmamak icin Jarvis surecleri kapatildi (yalnizca 8000 portundaki surec - scriptin kendisi python.exe oldugu icin <code>taskkill python.exe</code> yapilmadi).</li><li><strong>Yedekle:</strong> iki DB de <code>data\backup\</code> altina zaman damgali kopyalandi.</li><li><strong>Salt-okunur oku:</strong> her iki DB <code>file:...?mode=ro</code> ile acildi.</li><li><strong>Birlestir:</strong></li></ol>
+<ul><li><code>sessions</code>: iki kayit tek oturuma indirgendi (<code>created=min</code>, <code>updated=max</code>).</li><li><code>messages</code>: 109 satir <strong>kronolojik siralandi ve 1..109 olarak yeniden numaralandirildi</strong>.</li><li><code>commands</code>: 32 satir id cakismasi olmadigi icin oldugu gibi eklendi.</li><li><code>settings</code>: hedef degerler korundu.</li></ul>
+<ol><li><strong>Yeni dosyaya yaz:</strong> <code>jarvis.db.merged</code> -&gt; sema -&gt; satirlar -&gt; FTS <code>rebuild</code> -&gt; <code>integrity_check</code> -&gt; <code>VACUUM</code>.</li><li><strong>Dogrula:</strong> sayilar, bütünlük, FTS tutarliligi kontrol edilir; <strong>gecmezse hedef DB hic degismez</strong>.</li><li><strong>Atomik degistir:</strong> <code>os.replace()</code> - Windows&#x27;ta atomik degistirme.</li><li><strong>Arsivle:</strong> kaynak DB <code>data\backup\</code> altina tasindi, test artigi silindi.</li></ol>
 <p><strong>Mesaj id&#x27;leri neden yeniden numaralandirildi?</strong> Cunkuydu uygulama id sirasini &quot;zaman sirasi&quot; olarak kullanir: <code>recent_messages</code> -&gt; <code>ORDER BY id DESC</code>, <code>delete_oldest</code> -&gt; <code>ORDER BY id ASC</code>. Kronolojik numaralandirma bu varsayimi bozmaz, tersine guclendirir (eski mesaj dusurulurken hep en eskisi silinir).</p>
 <p><strong>FTS neden <code>rebuild</code> istiyor?</strong> <code>messages_fts</code> bir &quot;external content&quot; FTS5 tablosu; <code>rowid</code> degeri <code>messages.id</code> ile birebir ayni. Mesaj id&#x27;leri degistigi icin indeks eski rowid&#x27;leri gosterirdi - <code>search()</code> bozulurdu.</p>
 <h3>3.5 Sonuc</h3>
-<table>
-<tr><th>Kontrol</th><th>Deger</th></tr>
-<tr><td>sessions</td><td><strong>1</strong></td></tr>
-<tr><td>messages</td><td><strong>109</strong></td></tr>
-<tr><td>commands</td><td><strong>32</strong></td></tr>
-<tr><td>messages_fts</td><td><strong>109</strong> (tutarli)</td></tr>
-<tr><td><code>PRAGMA integrity_check</code></td><td><strong>ok</strong></td></tr>
-<tr><td><code>PRAGMA foreign_key_check</code></td><td><strong>0 hata</strong></td></tr>
-<tr><td>DB boyutu</td><td>84 KB (VACUUM sonrasi)</td></tr>
-</table>
+<table><thead><tr><th>Kontrol</th><th>Deger</th></tr></thead><tbody><tr><td>sessions</td><td><strong>1</strong></td></tr><tr><td>messages</td><td><strong>109</strong></td></tr><tr><td>commands</td><td><strong>32</strong></td></tr><tr><td>messages_fts</td><td><strong>109</strong> (tutarli)</td></tr><tr><td><code>PRAGMA integrity_check</code></td><td><strong>ok</strong></td></tr><tr><td><code>PRAGMA foreign_key_check</code></td><td><strong>0 hata</strong></td></tr><tr><td>DB boyutu</td><td>84 KB (VACUUM sonrasi)</td></tr></tbody></table>
 <p><strong>Yedekler:</strong> <code>data\backup\jarvis.db.bak-20261201-055339</code> ve <code>data\backup\jarvis.app-data.bak-20261201-055339</code></p>
 <p><strong>Geri alma (gerekirse):</strong> <code>data\jarvis.db</code> yerine <code>data\backup\jarvis.db.bak-&lt;tarih&gt;</code> kopyalanir, uygulama yeniden baslatilir.</p>
 <h3>3.6 Dogrulama (10/10 kriter gecti)</h3>
-<table>
-<tr><th>#</th><th>Kriter</th><th>Sonuc</th></tr>
-<tr><td>1</td><td>sessions=1, messages=109, commands=32</td><td>GECTI</td></tr>
-<tr><td>2</td><td>id araligi 1..109 ve id sirasi = ts sirasi</td><td>GECTI</td></tr>
-<tr><td>3</td><td>messages_fts = messages sayisi</td><td>GECTI</td></tr>
-<tr><td>4</td><td>integrity_check=ok, foreign_key_check bos</td><td>GECTI</td></tr>
-<tr><td>5</td><td>recent_messages(10) kronolojik ve en yeni</td><td>GECTI</td></tr>
-<tr><td>6</td><td>search() eski DB mesajini buluyor (FTS saglam)</td><td>GECTI</td></tr>
-<tr><td>7</td><td>command_log(50) tum komutlar, ts azalan</td><td>GECTI</td></tr>
-<tr><td>8</td><td>en dusuk id = en eski mesaj</td><td>GECTI</td></tr>
-<tr><td>9</td><td><code>/api/state</code> db.messages=109, db.commands=32</td><td>GECTI</td></tr>
-<tr><td>10</td><td>canli DB yolu kanonik (<code>Jarvis\data</code>)</td><td>GECTI</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Kriter</th><th>Sonuc</th></tr></thead><tbody><tr><td>1</td><td>sessions=1, messages=109, commands=32</td><td>GECTI</td></tr><tr><td>2</td><td>id araligi 1..109 ve id sirasi = ts sirasi</td><td>GECTI</td></tr><tr><td>3</td><td>messages_fts = messages sayisi</td><td>GECTI</td></tr><tr><td>4</td><td>integrity_check=ok, foreign_key_check bos</td><td>GECTI</td></tr><tr><td>5</td><td>recent_messages(10) kronolojik ve en yeni</td><td>GECTI</td></tr><tr><td>6</td><td>search() eski DB mesajini buluyor (FTS saglam)</td><td>GECTI</td></tr><tr><td>7</td><td>command_log(50) tum komutlar, ts azalan</td><td>GECTI</td></tr><tr><td>8</td><td>en dusuk id = en eski mesaj</td><td>GECTI</td></tr><tr><td>9</td><td><code>/api/state</code> db.messages=109, db.commands=32</td><td>GECTI</td></tr><tr><td>10</td><td>canli DB yolu kanonik (<code>Jarvis\data</code>)</td><td>GECTI</td></tr></tbody></table>
 <hr>
 <h2>4. 22 Yeni Ozellik</h2>
 <blockquote><strong>Ortak kisitlar (her ozellik icin gecerli):</strong> hicbir API anahtari / token / sifre icermez. Her ozellik ya yerel HTTP uzerinden ya da bu laptopta dogrudan calisir. 2 cekirdekli makinede kasma/donma olusturmaz - arka plan isleri varsayilan olarak kapatik, GPU is yuku yok. Sistem dosyalarina dokunmaz; yazma islemleri mevcut onay kapisindan gecer.</blockquote>
@@ -283,12 +180,7 @@ def _data_dir() -&gt; str:
 <p><strong>Ne ise yarar:</strong> &quot;Pil / Dengeli / Maksimum Performans&quot; profilleri. Profil degistikce: 3B cekirdek kapanir, arka plan isleri durur, model baglami kucultulur, isik animasyonlari kapatilir.</p>
 <p><strong>Neden kullanilmali:</strong> Bu makine 2011 modeli bir dizustu bilgisayar. Onceki calismada 3B cekirdek tek basina 2,5 cekirdek tuketip modeli felak ediyordu; sekiz saniyelik donma yasadik. Profil sistemi &quot;ne zaman ne kadar guc&quot; kararini tek dugmeye indirir ve bu hatayi tekrarlamaz.</p>
 <p><strong>Nasil calisir:</strong> <code>settings</code> tablosunda <code>profile</code> anahtari. Profiller:</p>
-<table>
-<tr><th>Profil</th><th>Cekirdek</th><th>Arka plan</th><th>Baglam</th></tr>
-<tr><td>Pil</td><td>2D kapali</td><td>isci bekletilir</td><td>4096</td></tr>
-<tr><td>Dengeli (varsayilan)</td><td>2D kapali</td><td>isci aktif</td><td>16384</td></tr>
-<tr><td>Maksimum</td><td>3B/2D secilebilir</td><td>isci aktif + hizli</td><td>16384</td></tr>
-</table>
+<table><thead><tr><th>Profil</th><th>Cekirdek</th><th>Arka plan</th><th>Baglam</th></tr></thead><tbody><tr><td>Pil</td><td>2D kapali</td><td>isci bekletilir</td><td>4096</td></tr><tr><td>Dengeli (varsayilan)</td><td>2D kapali</td><td>isci aktif</td><td>16384</td></tr><tr><td>Maksimum</td><td>3B/2D secilebilir</td><td>isci aktif + hizli</td><td>16384</td></tr></tbody></table>
 <p>Profil degisimi arayuze bir olay yayar, indirme seridi aninda guncellenir. Zaten var olan <code>tools/optimize-system.ps1</code> ile uyumlu kalinir.</p>
 <p><strong>Kaynak tuketimi:</strong> Profil basina 0-15% CPU farki. Pil profilinde belirgin kazanc.</p>
 <p><strong>Bagimliliklar:</strong> Yok (mevcut <code>jarvis.orb</code> ayari ve <code>JARVIS_CTX</code> ortam degiskeni kullanilir).</p>
@@ -364,920 +256,332 @@ def _data_dir() -&gt; str:
 <p><strong>Bagimliliklar:</strong> Mevcut <code>safety.py</code> komut onay akisi; Ozellik 5 ve 13 ile birlikte anlamli hale gelir.</p>
 <hr>
 <h2>5. Fazlama Yol Haritasi</h2>
-<blockquote><strong>DURUM (01.12.2026):</strong> Faz 1 ve Faz 2 tamamlandi.</blockquote>
-<blockquote>Faz 1: 8 ozellik -&gt; <code>python tools\test-phase1.py</code> -&gt; <strong>10/10 kriter gecti</strong>.</blockquote>
-<blockquote>Faz 2: 8 ozellik -&gt; <code>python tools\test-phase2.py</code> -&gt; <strong>14/14 kriter gecti</strong>.</blockquote>
-<blockquote>Yeni dosyalar: <code>app/features.py</code>, <code>app/features2.py</code>; arayuz: ust cubuktaki</blockquote>
-<blockquote><strong>Araclar</strong> paneli (6 -&gt; 11 sekme).</blockquote>
+<blockquote><strong>DURUM (01.12.2026):</strong> Faz 1 ve Faz 2 tamamlandi. Faz 1: 8 ozellik -&gt; <code>python tools\test-phase1.py</code> -&gt; <strong>10/10 kriter gecti</strong>. Faz 2: 8 ozellik -&gt; <code>python tools\test-phase2.py</code> -&gt; <strong>14/14 kriter gecti</strong>. Yeni dosyalar: <code>app/features.py</code>, <code>app/features2.py</code>; arayuz: ust cubuktaki <strong>Araclar</strong> paneli (6 -&gt; 11 sekme).</blockquote>
 <h3>Faz 1 - Hizli kazanc (dusuk risk, 1-2 gun)</h3>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Neden once</th></tr>
-<tr><td>1</td><td>Birlesik Gecmis + Konu Seridi</td><td>DB birlestirmesi tamamlandi; arayuz hemen deger uretir</td></tr>
-<tr><td>2</td><td>Yerel Kod Arama Motoru</td><td>Gunluk kullanimda en cok ihtiyac duyulan sey</td></tr>
-<tr><td>3</td><td>Konu Bazli Oturum Yonetimi</td><td>Mevcut sema ile neredeyse bedava</td></tr>
-<tr><td>6</td><td>Renkli Diff Goruntuleyici</td><td>Ozellik 4&#x27;un dogal tamamlayicisi</td></tr>
-<tr><td>10</td><td>Windows Bildirimleri</td><td>Kucuk kod, anlik fayda</td></tr>
-<tr><td>11</td><td>Canli Performans Izleyici</td><td>Enerji profilleri kararini olcumle destekler</td></tr>
-<tr><td>13</td><td>Gunluk Analizi ve Hata Ozeti</td><td>Bakim yukunu azaltir</td></tr>
-<tr><td>21</td><td>Rapor Disa Aktarma</td><td>Dogrudan kullaniciya deger katar</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Neden once</th></tr></thead><tbody><tr><td>1</td><td>Birlesik Gecmis + Konu Seridi</td><td>DB birlestirmesi tamamlandi; arayuz hemen deger uretir</td></tr><tr><td>2</td><td>Yerel Kod Arama Motoru</td><td>Gunluk kullanimda en cok ihtiyac duyulan sey</td></tr><tr><td>3</td><td>Konu Bazli Oturum Yonetimi</td><td>Mevcut sema ile neredeyse bedava</td></tr><tr><td>6</td><td>Renkli Diff Goruntuleyici</td><td>Ozellik 4&#x27;un dogal tamamlayicisi</td></tr><tr><td>10</td><td>Windows Bildirimleri</td><td>Kucuk kod, anlik fayda</td></tr><tr><td>11</td><td>Canli Performans Izleyici</td><td>Enerji profilleri kararini olcumle destekler</td></tr><tr><td>13</td><td>Gunluk Analizi ve Hata Ozeti</td><td>Bakim yukunu azaltir</td></tr><tr><td>21</td><td>Rapor Disa Aktarma</td><td>Dogrudan kullaniciya deger katar</td></tr></tbody></table>
 <h3>Faz 2 - Uretkenlik (1-2 hafta)</h3>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Not</th></tr>
-<tr><td>4</td><td>Dosya Surum Gecmisi + Geri Alma</td><td>Isci kayiplarini onler</td></tr>
-<tr><td>5</td><td>Otomatik Workspace Yedekleme</td><td>Surum gecmisiyle birlikte tam sigorta</td></tr>
-<tr><td>12</td><td>Enerji Tasarrufu Profilleri</td><td>Pil/performance yonetimi</td></tr>
-<tr><td>14</td><td>Proje Sablonlari</td><td>Baslangic hizini artirir</td></tr>
-<tr><td>15</td><td>Yerel Test Kosucusu</td><td>Kod kalitesi dongusu</td></tr>
-<tr><td>16</td><td>Bagimlilik/Import Denetleyici</td><td>AST ile, sifir bagimlilik</td></tr>
-<tr><td>18</td><td>Turkce Yazim Denetimi</td><td>Metin kalitesi</td></tr>
-<tr><td>22</td><td>Hafif Gorev Zamanlayici</td><td>5 ve 13&#x27;u otomatiklestirir</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Not</th></tr></thead><tbody><tr><td>4</td><td>Dosya Surum Gecmisi + Geri Alma</td><td>Isci kayiplarini onler</td></tr><tr><td>5</td><td>Otomatik Workspace Yedekleme</td><td>Surum gecmisiyle birlikte tam sigorta</td></tr><tr><td>12</td><td>Enerji Tasarrufu Profilleri</td><td>Pil/performance yonetimi</td></tr><tr><td>14</td><td>Proje Sablonlari</td><td>Baslangic hizini artirir</td></tr><tr><td>15</td><td>Yerel Test Kosucusu</td><td>Kod kalitesi dongusu</td></tr><tr><td>16</td><td>Bagimlilik/Import Denetleyici</td><td>AST ile, sifir bagimlilik</td></tr><tr><td>18</td><td>Turkce Yazim Denetimi</td><td>Metin kalitesi</td></tr><tr><td>22</td><td>Hafif Gorev Zamanlayici</td><td>5 ve 13&#x27;u otomatiklestirir</td></tr></tbody></table>
 <h3>Faz 3 - Derinlestirme (1 hafta+)</h3>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Not</th></tr>
-<tr><td>7</td><td>Yerel HTTP API Konsolu</td><td>Guvenlik siniri ile (localhost)</td></tr>
-<tr><td>8</td><td>Hizli Notlar + Pano</td><td>Sureklilik gerektirir</td></tr>
-<tr><td>9</td><td>Sistem Tray + Global Kisayol</td><td>Yeni paket bagimliliklari</td></tr>
-<tr><td>17</td><td>Docstring / Yorum Uretici</td><td>Yerel model kalitesine bagli</td></tr>
-<tr><td>19</td><td>Disk / SSD Saglik Rozeti</td><td>Surucu destekligine bagli</td></tr>
-<tr><td>20</td><td>Klavye Makro Kaydedici</td><td>En riskli ozellik - onay zorunlu</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Not</th></tr></thead><tbody><tr><td>7</td><td>Yerel HTTP API Konsolu</td><td>Guvenlik siniri ile (localhost)</td></tr><tr><td>8</td><td>Hizli Notlar + Pano</td><td>Sureklilik gerektirir</td></tr><tr><td>9</td><td>Sistem Tray + Global Kisayol</td><td>Yeni paket bagimliliklari</td></tr><tr><td>17</td><td>Docstring / Yorum Uretici</td><td>Yerel model kalitesine bagli</td></tr><tr><td>19</td><td>Disk / SSD Saglik Rozeti</td><td>Surucu destekligine bagli</td></tr><tr><td>20</td><td>Klavye Makro Kaydedici</td><td>En riskli ozellik - onay zorunlu</td></tr></tbody></table>
 <hr>
 <h2>6. Riskler ve Sinirlar</h2>
 <h3>6.1 Donanim siniri (en onemli kisit)</h3>
 <p>Bu makine <strong>i5-2520M (2011)</strong>, 2 cekirdek / 4 is parcacigi, <strong>AVX var / AVX2 yok</strong>. llama.cpp AVX yolunda calistigindan:</p>
-<ul>
-<li>Prompt degerlendirme: ~20 tok/sn (teorik AVX FP32 tavanina ~%60 yakin)</li>
-<li>Uretim: ~7 tok/sn (bellek bant genisligi sinirli)</li>
-<li>4B model bu makinede <strong>~90 sn</strong> ilk token veriyor - kullanilabilir degil</li>
-</ul>
+<ul><li>Prompt degerlendirme: ~20 tok/sn (teorik AVX FP32 tavanina ~%60 yakin)</li><li>Uretim: ~7 tok/sn (bellek bant genisligi sinirli)</li><li>4B model bu makinede <strong>~90 sn</strong> ilk token veriyor - kullanilabilir degil</li></ul>
 <p><strong>Bu yuzden:</strong> 22 ozelligin hicbiri arka planda surekli CPU tuketmez. Periyodik olanlar (11, 13, 19) 1 dk ya da gunde 1 kez calisir; surekli calisanlar (8, 9) &lt;%0.5 CPU harcar. Bu yuzden ozellikler eklenirken LLM tarafi <strong>degistirilmemis</strong> kalir.</p>
 <h3>6.2 Guvenlik sinirlari (korunuyor)</h3>
-<ul>
-<li><code>C:\Windows</code>, Program Files, System32, kayit defteri: <strong>dokunulmaz</strong></li>
-<li>Silme/yok etme komutlari: kalici engelli</li>
-<li><strong>blocked</strong> risk seviyesi: onaylansa bile calismaz</li>
-<li>Her yazma / duzenleme / derleme: kullanici onayindan gecer</li>
-<li>Ozellik 7 (API konsolu): yalnizca localhost - dis ag erisimi yok</li>
-<li>Ozellik 20 (makro): yalnizca workspace icinde, her calistirmada onay</li>
-<li>Ozellik 4 ve 5: yalnizca workspace icinde yazma</li>
-</ul>
+<ul><li><code>C:\Windows</code>, Program Files, System32, kayit defteri: <strong>dokunulmaz</strong></li><li>Silme/yok etme komutlari: kalici engelli</li><li><strong>blocked</strong> risk seviyesi: onaylansa bile calismaz</li><li>Her yazma / duzenleme / derleme: kullanici onayindan gecer</li><li>Ozellik 7 (API konsolu): yalnizca localhost - dis ag erisimi yok</li><li>Ozellik 20 (makro): yalnizca workspace icinde, her calistirmada onay</li><li>Ozellik 4 ve 5: yalnizca workspace icinde yazma</li></ul>
 <h3>6.3 Gemini kotasi</h3>
 <p>10 anahtar kullanilir durumda ama ucretsiz planin kotasi sinirli. Yogun saatlerde 429 (kota) ve 503 (kapasite) donuyor. Sistem otomatik olarak sıradaki anahtara/modele geciyor; is yine tamamlaniyor ama toplam sure 5 sn -&gt; 80 sn araliginda degisebiliyor. <strong>Yeni ozelliklerin hicbiri API&#x27;ye bagli olmadigi icin bu durum onlarin calismasini etkilemiyor.</strong></p>
 <h3>6.4 Bilinen acik sorunlar (bu calismada tespit edildi)</h3>
-<table>
-<tr><th>#</th><th>Sorun</th><th>Durum</th></tr>
-<tr><td>1</td><td><code>test-core.py</code> test DB&#x27;si silinemiyordu (Windows dosya kilidi)</td><td><strong>Duzeltildi</strong> - once <code>conn.close()</code> cagriliyor</td></tr>
-<tr><td>2</td><td>Exe penceresi kapaninca uygulama tamamen kapaniyor (&quot;Pencere kapandi, uygulama sonlaniyor&quot;)</td><td><strong>Tasarim geregi</strong> - penceri kapaninca FastAPI de kapanir. Otomatik testler icin <code>run-jarvis.cmd</code> (uvicorn modu) kullanilmali</td></tr>
-<tr><td>3</td><td>Uvicorn modunda ve exe modunda DB yolu farkliydi</td><td><strong>Duzeltildi</strong> - <code>_data_dir()</code> tek kanonik yola baglandi</td></tr>
-<tr><td>4</td><td>Test sekmesi acildiginda onay istemi olusturuyordu (sekme, test kosucusunu tetikliyordu)</td><td><strong>Duzeltildi</strong> - sekme artik yalnizca son kosulan isin sonucunu gosterir; calistirma icin <code>Testleri Calistir</code> dugmesi ve onay gerekir</td></tr>
-<tr><td>5</td><td>Denetleyici &quot;eksik import&quot; tespitinde 13 yanlis pozitif uretiyordu (fonksiyon parametreleri, dongu degiskenleri, <code>with</code>/<code>except</code> hedefleri taninmiyordu)</td><td><strong>Duzeltildi</strong> - <code>_collect_bindings()</code> ile tum baglama bicimleri toplanir; 15 bulgu -&gt; 2 gercek bulgu, satir numaralari duzeltildi</td></tr>
-<tr><td>6</td><td><code>test-phase2.py</code> ikinci calistirmada sablon kriteri dusuyordu (klasor dolu kalinca yazmiyor)</td><td><strong>Duzeltildi</strong> - test onceki klasorleri temizler; arka arkaya calistirilabilir</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Sorun</th><th>Durum</th></tr></thead><tbody><tr><td>1</td><td><code>test-core.py</code> test DB&#x27;si silinemiyordu (Windows dosya kilidi)</td><td><strong>Duzeltildi</strong> - once <code>conn.close()</code> cagriliyor</td></tr><tr><td>2</td><td>Exe penceresi kapaninca uygulama tamamen kapaniyor (&quot;Pencere kapandi, uygulama sonlaniyor&quot;)</td><td><strong>Tasarim geregi</strong> - penceri kapaninca FastAPI de kapanir. Otomatik testler icin <code>run-jarvis.cmd</code> (uvicorn modu) kullanilmali</td></tr><tr><td>3</td><td>Uvicorn modunda ve exe modunda DB yolu farkliydi</td><td><strong>Duzeltildi</strong> - <code>_data_dir()</code> tek kanonik yola baglandi</td></tr><tr><td>4</td><td>Test sekmesi acildiginda onay istemi olusturuyordu (sekme, test kosucusunu tetikliyordu)</td><td><strong>Duzeltildi</strong> - sekme artik yalnizca son kosulan isin sonucunu gosterir; calistirma icin <code>Testleri Calistir</code> dugmesi ve onay gerekir</td></tr><tr><td>5</td><td>Denetleyici &quot;eksik import&quot; tespitinde 13 yanlis pozitif uretiyordu (fonksiyon parametreleri, dongu degiskenleri, <code>with</code>/<code>except</code> hedefleri taninmiyordu)</td><td><strong>Duzeltildi</strong> - <code>_collect_bindings()</code> ile tum baglama bicimleri toplanir; 15 bulgu -&gt; 2 gercek bulgu, satir numaralari duzeltildi</td></tr><tr><td>6</td><td><code>test-phase2.py</code> ikinci calistirmada sablon kriteri dusuyordu (klasor dolu kalinca yazmiyor)</td><td><strong>Duzeltildi</strong> - test onceki klasorleri temizler; arka arkaya calistirilabilir</td></tr></tbody></table>
 <hr>
 <h2>7. Kabul Kriterleri ve Test Komutlari</h2>
 <h3>Veritabani birlestirme (tamamlandi - 10/10)</h3>
-<pre><code>
-python tools\verify-db.py
-# Beklenen: SONUC: 10/10 kriter gecti
-</code></pre>
+<pre><code class="lang-powershell">python tools\verify-db.py
+# Beklenen: SONUC: 10/10 kriter gecti</code></pre>
 <h3>Birlestirme aracini tekrar calistirmak gerekirse</h3>
-<pre><code>
-python tools\merge-db.py --dry-run    # sadece rapor, hicbir sey degismez
-python tools\merge-db.py --apply      # yedekle, birlestir, dogrula, degistir
-</code></pre>
+<pre><code class="lang-powershell">python tools\merge-db.py --dry-run    # sadece rapor, hicbir sey degismez
+python tools\merge-db.py --apply      # yedekle, birlestir, dogrula, degistir</code></pre>
 <h3>Regresyon testleri</h3>
-<pre><code>
-python tools\test-core.py      # 13/13 guvenlik kurali
+<pre><code class="lang-powershell">python tools\test-core.py      # 13/13 guvenlik kurali
 python tools\test-parser.py    # 9/9 etiket ayristirma
 python tools\test-parser2.py   # 8/8 genisletilmis ayristirma
 python tools\test-e2e.py       # komut -&gt; onay -&gt; calistirma + blocked engelleme
 python tools\test-worker.py    # Gemini isci: yazma/derleme + onay akisi
-python tools\test-router.py    # auto/local/worker yonlendirme (5/5)
-</code></pre>
+python tools\test-router.py    # auto/local/worker yonlendirme (5/5)</code></pre>
 <h3>Saglik kontrolu</h3>
-<pre><code>
-curl http://127.0.0.1:8000/api/state
+<pre><code class="lang-powershell">curl http://127.0.0.1:8000/api/state
 curl http://127.0.0.1:8000/api/gemini-status
-python tools\verify-db.py
-</code></pre>
+python tools\verify-db.py</code></pre>
 <hr>
 <h2>8. Faz 2 Uygulama Notlari (01.12.2026)</h2>
-<p>Faz 2&#x27;deki 8 ozelligin tamami kodlandi ve dogrulandi.</p>
-<p>Test: <code>python tools\test-phase2.py</code> -&gt; <strong>14/14 kriter gecti</strong>.</p>
+<p>Faz 2&#x27;deki 8 ozelligin tamami kodlandi ve dogrulandi. Test: <code>python tools\test-phase2.py</code> -&gt; <strong>14/14 kriter gecti</strong>.</p>
 <h3>Yeni ve degisen dosyalar</h3>
-<table>
-<tr><th>Dosya</th><th>Icerik</th></tr>
-<tr><td><code>app/features2.py</code></td><td>8 ozelligin motoru (33 fonksiyon, 33 KB)</td></tr>
-<tr><td><code>app/safety.py</code></td><td><code>VERSIONS_ROOT</code> + <code>_snapshot()</code> -&gt; yazmadan once otomatik surum</td></tr>
-<tr><td><code>app/server.py</code></td><td>14 yeni uc, <code>ACTIVE_PROFILE</code> / <code>ACTIVE_CTX</code>, <code>_scheduler_loop</code> (30 sn)</td></tr>
-<tr><td><code>templates/</code></td><td>4 sablon: pygame-platformer, threejs-scene, fastapi-service, cli-tool</td></tr>
-<tr><td><code>app/static/phase2.css</code></td><td>Faz 2 panel stilleri</td></tr>
-<tr><td><code>tools/test-phase2.py</code></td><td>14 kabul kriteri</td></tr>
-</table>
+<table><thead><tr><th>Dosya</th><th>Icerik</th></tr></thead><tbody><tr><td><code>app/features2.py</code></td><td>8 ozelligin motoru (33 fonksiyon, 33 KB)</td></tr><tr><td><code>app/safety.py</code></td><td><code>VERSIONS_ROOT</code> + <code>_snapshot()</code> -&gt; yazmadan once otomatik surum</td></tr><tr><td><code>app/server.py</code></td><td>14 yeni uc, <code>ACTIVE_PROFILE</code> / <code>ACTIVE_CTX</code>, <code>_scheduler_loop</code> (30 sn)</td></tr><tr><td><code>templates/</code></td><td>4 sablon: pygame-platformer, threejs-scene, fastapi-service, cli-tool</td></tr><tr><td><code>app/static/phase2.css</code></td><td>Faz 2 panel stilleri</td></tr><tr><td><code>tools/test-phase2.py</code></td><td>14 kabul kriteri</td></tr></tbody></table>
 <h3>Ozellik ozeti ve uygulama notlari</h3>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Uygulama notu</th></tr>
-<tr><td>4</td><td>Surum gecmisi + geri alma</td><td><code>workspace/.versions/&lt;rel&gt;/&lt;zaman&gt;</code>, en fazla 20 surum; geri alma onay kapisindan gecer; geri alinacak dosya once yine surumlenir (geri alma, geri alinabilir)</td></tr>
-<tr><td>5</td><td>Workspace yedekleme</td><td><code>data/backups/workspace-&lt;ts&gt;.zip</code>, en fazla 14 yedek</td></tr>
-<tr><td>12</td><td>Enerji profilleri</td><td>pil (ctx 4096, orb kapali, isci bekletilir) / balanced (16384, 2D, isci aktif) / max (16384, 3D, isci aktif)</td></tr>
-<tr><td>14</td><td>Proje sablonlari</td><td><code>{{proje_adi}}</code> ve <code>{{proje_slug}}</code> yer tutuculari; iskelet workspace icine yazilir</td></tr>
-<tr><td>15</td><td>Yerel test kosucusu</td><td>pytest yoksa unittest; <code>kind=&quot;test&quot;</code> onay akisi; sonuc <code>/api/tests/result</code> uzerinden</td></tr>
-<tr><td>16</td><td>Bagimlilik/import denetleyici</td><td>AST: unused_import, missing_import, circular_import, duplicate_import, syntax_error</td></tr>
-<tr><td>18</td><td>Turkce yazim denetimi</td><td>COMMON_ERRORS + sozluk + Levenshtein mesafe 1; belirsiz kelimeler sessizce gecer (yanlis pozitif yok)</td></tr>
-<tr><td>22</td><td>Hafif gorev zamanlayici</td><td>4 guvenli aksiyon (yedekleme, gunluk rapor, disk logu, surum temizleme); ayarlar tablosunda <code>schedule.&lt;id&gt;</code> JSON</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Uygulama notu</th></tr></thead><tbody><tr><td>4</td><td>Surum gecmisi + geri alma</td><td><code>workspace/.versions/&lt;rel&gt;/&lt;zaman&gt;</code>, en fazla 20 surum; geri alma onay kapisindan gecer; geri alinacak dosya once yine surumlenir (geri alma, geri alinabilir)</td></tr><tr><td>5</td><td>Workspace yedekleme</td><td><code>data/backups/workspace-&lt;ts&gt;.zip</code>, en fazla 14 yedek</td></tr><tr><td>12</td><td>Enerji profilleri</td><td>pil (ctx 4096, orb kapali, isci bekletilir) / balanced (16384, 2D, isci aktif) / max (16384, 3D, isci aktif)</td></tr><tr><td>14</td><td>Proje sablonlari</td><td><code>{{proje_adi}}</code> ve <code>{{proje_slug}}</code> yer tutuculari; iskelet workspace icine yazilir</td></tr><tr><td>15</td><td>Yerel test kosucusu</td><td>pytest yoksa unittest; <code>kind=&quot;test&quot;</code> onay akisi; sonuc <code>/api/tests/result</code> uzerinden</td></tr><tr><td>16</td><td>Bagimlilik/import denetleyici</td><td>AST: unused_import, missing_import, circular_import, duplicate_import, syntax_error</td></tr><tr><td>18</td><td>Turkce yazim denetimi</td><td>COMMON_ERRORS + sozluk + Levenshtein mesafe 1; belirsiz kelimeler sessizce gecer (yanlis pozitif yok)</td></tr><tr><td>22</td><td>Hafif gorev zamanlayici</td><td>4 guvenli aksiyon (yedekleme, gunluk rapor, disk logu, surum temizleme); ayarlar tablosunda <code>schedule.&lt;id&gt;</code> JSON</td></tr></tbody></table>
 <h3>Arayuz degisikligi</h3>
-<p>Araclar paneli 6 sekmeden 11&#x27;e cikti: Konu Seridi, Oturumlar, Kod Arama, Diff, Gunluk,</p>
-<p>Disa Aktar, Sablonlar, Test, Denetleyici, Yazim, Zamanlayici. Ust cubuga **profil</p>
-<p>rozeti** (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gorunur.</p>
+<p>Araclar paneli 6 sekmeden 11&#x27;e cikti: Konu Seridi, Oturumlar, Kod Arama, Diff, Gunluk, Disa Aktar, Sablonlar, Test, Denetleyici, Yazim, Zamanlayici. Ust cubuga <strong>profil rozeti</strong> (pil / balanced / max) eklendi; dosya panelinde surum gecmisi blogu gorunur.</p>
 <h3>Dogrulama</h3>
-<table>
-<tr><th>Kontrol</th><th>Sonuc</th></tr>
-<tr><td><code>tools\test-phase2.py</code></td><td>14/14 kriter gecti</td></tr>
-<tr><td>Yazmadan once otomatik surum</td><td>dogrulandi</td></tr>
-<tr><td>Geri alma onay akisi</td><td><code>res_...</code> onayi ile icerik eski haline dondu</td></tr>
-<tr><td>Test kosucusu onay akisi</td><td>onay -&gt; calistirma -&gt; sonuc</td></tr>
-<tr><td>Profil <code>/api/state</code> icinde</td><td>dogrulandi</td></tr>
-<tr><td><code>../kacis</code> yolu reddi</td><td>dogrulandi</td></tr>
-<tr><td><code>app/features2.py</code> derleme</td><td><code>py_compile</code> temiz</td></tr>
-<tr><td>Tarayicida arayuz dogrulamasi</td><td>11 sekme acildi; Sablonlar (4 sablon), Test, Denetleyici, Yazim ve Zamanlayici sekmeleri calisti</td></tr>
-<tr><td>Profil dugmesi</td><td>pil / dengeli / maksimum arasinda donuyor; <code>/api/state</code> ile dogrulandi</td></tr>
-<tr><td>Onay kuyrugu</td><td>Test sekmesi acilinca kuyruk bos kalir (0 bekleyen onay)</td></tr>
-</table>
+<table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>tools\test-phase2.py</code></td><td>14/14 kriter gecti</td></tr><tr><td>Yazmadan once otomatik surum</td><td>dogrulandi</td></tr><tr><td>Geri alma onay akisi</td><td><code>res_...</code> onayi ile icerik eski haline dondu</td></tr><tr><td>Test kosucusu onay akisi</td><td>onay -&gt; calistirma -&gt; sonuc</td></tr><tr><td>Profil <code>/api/state</code> icinde</td><td>dogrulandi</td></tr><tr><td><code>../kacis</code> yolu reddi</td><td>dogrulandi</td></tr><tr><td><code>app/features2.py</code> derleme</td><td><code>py_compile</code> temiz</td></tr><tr><td>Tarayicida arayuz dogrulamasi</td><td>11 sekme acildi; Sablonlar (4 sablon), Test, Denetleyici, Yazim ve Zamanlayici sekmeleri calisti</td></tr><tr><td>Profil dugmesi</td><td>pil / dengeli / maksimum arasinda donuyor; <code>/api/state</code> ile dogrulandi</td></tr><tr><td>Onay kuyrugu</td><td>Test sekmesi acilinca kuyruk bos kalir (0 bekleyen onay)</td></tr></tbody></table>
 <hr>
 <h2>9. Faz 3 Uygulama Notlari (01.12.2026)</h2>
-<p>Faz 3&#x27;te iki dert ayni anda cozuldu: <strong>sohbet metinleri komut gibi algilaniyordu</strong></p>
-<p>ve <strong>model bozuk / Ingilizce cevap veriyordu</strong>. Iki alt ajan, bir ceviri katmani ve</p>
-<p>egitilmis bir siniflandirici eklendi.</p>
-<p>Test: <code>python tools\test-agents.py</code> -&gt; <strong>150/150 kriter gecti</strong>.</p>
+<p>Faz 3&#x27;te iki dert ayni anda cozuldu: <strong>sohbet metinleri komut gibi algilaniyordu</strong> ve <strong>model bozuk / Ingilizce cevap veriyordu</strong>. Iki alt ajan, bir ceviri katmani ve egitilmis bir siniflandirici eklendi. Test: <code>python tools\test-agents.py</code> -&gt; <strong>150/150 kriter gecti</strong>.</p>
 <h3>Kok neden analizi</h3>
-<table>
-<tr><th>Semptom</th><th>Kok neden</th><th>Cozum</th></tr>
-<tr><td>&quot;bana bir siir yaz&quot; komuta donusuyor</td><td><code>worker.py::is_work_task()</code> regex&#x27;i &quot;yaz / oku / listele&quot; gibi genel kelimeleri eslestiriyordu</td><td>Sohbet Muhafizi once karar verir (kural + model)</td></tr>
-<tr><td>Cevaplar bozuk / Ingilizce</td><td>1.5B modelin Turkcesi zayif <strong>ve</strong> ceviri katmaninda iki ayri hata vardi</td><td>Model her zaman Ingilizce konusur, cevap ceviri katmanindan gecer</td></tr>
-<tr><td>Kod bloklari ceviride kayboluyordu</td><td>Maske isareti <code>chr(1)</code> kontrol karakteriydi; yerel model bunlari sessizce sildi</td><td>ASCII isaret + kayip kontrolu + parca parca yedek</td></tr>
-</table>
+<table><thead><tr><th>Semptom</th><th>Kok neden</th><th>Cozum</th></tr></thead><tbody><tr><td>&quot;bana bir siir yaz&quot; komuta donusuyor</td><td><code>worker.py::is_work_task()</code> regex&#x27;i &quot;yaz / oku / listele&quot; gibi genel kelimeleri eslestiriyordu</td><td>Sohbet Muhafizi once karar verir (kural + model)</td></tr><tr><td>Cevaplar bozuk / Ingilizce</td><td>1.5B modelin Turkcesi zayif <strong>ve</strong> ceviri katmaninda iki ayri hata vardi</td><td>Model her zaman Ingilizce konusur, cevap ceviri katmanindan gecer</td></tr><tr><td>Kod bloklari ceviride kayboluyordu</td><td>Maske isareti <code>chr(1)</code> kontrol karakteriydi; yerel model bunlari sessizce sildi</td><td>ASCII isaret + kayip kontrolu + parca parca yedek</td></tr></tbody></table>
 <h3>Yeni ve degisen dosyalar</h3>
-<table>
-<tr><th>Dosya</th><th>Icerik</th></tr>
-<tr><td><code>app/agents.py</code></td><td>Alt ajan 1 (Sohbet Muhafizi) + Alt ajan 2 (Komut Avcisi)</td></tr>
-<tr><td><code>app/translator.py</code></td><td>Dil tespiti + ceviri katmani + kod koruma + onbellek</td></tr>
-<tr><td><code>app/langdata.py</code></td><td>157 dil imza tablosu + 52 yazi sistemi araligi</td></tr>
-<tr><td><code>app/server.py</code></td><td>6 yeni uc + SSE olaylari (<code>agents</code>, <code>language</code>, <code>translation</code>)</td></tr>
-<tr><td><code>app/worker.py</code></td><td><code>is_work_task()</code> artik once alt ajana soruyor</td></tr>
-<tr><td><code>app/static/index.html</code>, <code>app/static/app.js</code></td><td>DIL / TUR gostergeleri + &quot;Dil: TR→EN&quot; anahtari</td></tr>
-<tr><td><code>tools/train-agents.py</code></td><td>Saf Python lojistik regresyon egitimi</td></tr>
-<tr><td><code>tools/test-agents.py</code></td><td>148 kabul kriteri</td></tr>
-<tr><td><code>data/agents/seed_dataset.jsonl</code></td><td>260 elle etiketli ornek</td></tr>
-<tr><td><code>data/agents/model.json</code></td><td>Egitilmis model (4096 kova, 80.8 KB)</td></tr>
-</table>
+<table><thead><tr><th>Dosya</th><th>Icerik</th></tr></thead><tbody><tr><td><code>app/agents.py</code></td><td>Alt ajan 1 (Sohbet Muhafizi) + Alt ajan 2 (Komut Avcisi)</td></tr><tr><td><code>app/translator.py</code></td><td>Dil tespiti + ceviri katmani + kod koruma + onbellek</td></tr><tr><td><code>app/langdata.py</code></td><td>157 dil imza tablosu + 52 yazi sistemi araligi</td></tr><tr><td><code>app/server.py</code></td><td>6 yeni uc + SSE olaylari (<code>agents</code>, <code>language</code>, <code>translation</code>)</td></tr><tr><td><code>app/worker.py</code></td><td><code>is_work_task()</code> artik once alt ajana soruyor</td></tr><tr><td><code>app/static/index.html</code>, <code>app/static/app.js</code></td><td>DIL / TUR gostergeleri + &quot;Dil: TR→EN&quot; anahtari</td></tr><tr><td><code>tools/train-agents.py</code></td><td>Saf Python lojistik regresyon egitimi</td></tr><tr><td><code>tools/test-agents.py</code></td><td>148 kabul kriteri</td></tr><tr><td><code>data/agents/seed_dataset.jsonl</code></td><td>260 elle etiketli ornek</td></tr><tr><td><code>data/agents/model.json</code></td><td>Egitilmis model (4096 kova, 80.8 KB)</td></tr></tbody></table>
 <h3>Alt ajanlar</h3>
-<table>
-<tr><th>Ajan</th><th>Karar</th><th>Yontem</th></tr>
-<tr><td><strong>Sohbet Muhafizi</strong></td><td>sohbet / gorev</td><td>Kural motoru (eylem + kod hedefi + yaratici + soru sinyalleri) ve belirsiz durumda egitilmis model (esik 0.55)</td></tr>
-<tr><td><strong>Komut Avcisi</strong></td><td>eylem + hedef</td><td>Eylem listesi (write / edit / run / read / list / build / fix / create / search) + dosya/yol ayristirma</td></tr>
-</table>
-<p>Sohbet yolunda modelin urettigi <code>&lt;CMD&gt;</code> / <code>&lt;WRITE&gt;</code> etiketleri bastirilir</p>
-<p>(guvenlik agi) ve kullaniciya bilgi notu gonderilir. Gorev yolunda mesaj Gemini</p>
-<p>iscisine gider.</p>
+<table><thead><tr><th>Ajan</th><th>Karar</th><th>Yontem</th></tr></thead><tbody><tr><td><strong>Sohbet Muhafizi</strong></td><td>sohbet / gorev</td><td>Kural motoru (eylem + kod hedefi + yaratici + soru sinyalleri) ve belirsiz durumda egitilmis model (esik 0.55)</td></tr><tr><td><strong>Komut Avcisi</strong></td><td>eylem + hedef</td><td>Eylem listesi (write / edit / run / read / list / build / fix / create / search) + dosya/yol ayristirma</td></tr></tbody></table>
+<p>Sohbet yolunda modelin urettigi <code>&lt;CMD&gt;</code> / <code>&lt;WRITE&gt;</code> etiketleri bastirilir (guvenlik agi) ve kullaniciya bilgi notu gonderilir. Gorev yolunda mesaj Gemini iscisine gider.</p>
 <h3>Dil katmani (157 dil)</h3>
-<table>
-<tr><th>Adim</th><th>Mekanizma</th><th>Oncelik</th></tr>
-<tr><td>1</td><td>Dil tespiti: IDF agirlikli kelime imzasi + onek/ek eslesmesi + 52 yazi sistemi araligi</td><td>-</td></tr>
-<tr><td>2</td><td>Istem Ingilizceye cevrilir</td><td>&quot;hiz&quot; (yerel model, 1-3 sn)</td></tr>
-<tr><td>3</td><td>Model Ingilizce cevap verir</td><td>-</td></tr>
-<tr><td>4</td><td>Cevap kullanici diline geri cevrilir</td><td>&quot;kalite&quot; (Gemini, 25 sn zaman asimi, yerel yedek)</td></tr>
-</table>
-<p>Kod bloklari maskelenir (<code>&lt;&lt;KOD0&gt;&gt;</code>); ceviri motoru isareti bozarsa kod parcalarina</p>
-<p><strong>dokunulmadan</strong> yalnizca metin parcalari cevrilip birlestirilir. Onbellek 300 kayit.</p>
+<table><thead><tr><th>Adim</th><th>Mekanizma</th><th>Oncelik</th></tr></thead><tbody><tr><td>1</td><td>Dil tespiti: IDF agirlikli kelime imzasi + onek/ek eslesmesi + 52 yazi sistemi araligi</td><td>-</td></tr><tr><td>2</td><td>Istem Ingilizceye cevrilir</td><td>&quot;hiz&quot; (yerel model, 1-3 sn)</td></tr><tr><td>3</td><td>Model Ingilizce cevap verir</td><td>-</td></tr><tr><td>4</td><td>Cevap kullanici diline geri cevrilir</td><td>&quot;kalite&quot; (Gemini, 25 sn zaman asimi, yerel yedek)</td></tr></tbody></table>
+<p>Kod bloklari maskelenir (<code>&lt;&lt;KOD0&gt;&gt;</code>); ceviri motoru isareti bozarsa kod parcalarina <strong>dokunulmadan</strong> yalnizca metin parcalari cevrilip birlestirilir. Onbellek 300 kayit.</p>
 <h3>Egitim</h3>
-<p><code>tools\train-agents.py</code> saf Python lojistik regresyon kullanir: karakter n-gram</p>
-<p>(3/4/5) ozellikleri md5 ile 4096 kovaya hashlenir, 40 epoch SGD ile agirliklar guncellenir.</p>
-<p>LLM agirlik guncellemesi <strong>degil</strong> — 2 cekirdekli bu makinede pratikte degil.</p>
-<table>
-<tr><th>Metrik</th><th>Deger</th></tr>
-<tr><td>Egitim suresi</td><td><strong>0.69 sn</strong></td></tr>
-<tr><td>Ornek sayisi</td><td>300 (260 seed + 40 otomatik etiketli gecmis)</td></tr>
-<tr><td>Egitim dogrulugu</td><td>%100</td></tr>
-<tr><td>Test dogrulugu</td><td>%96.7 (58/60)</td></tr>
-<tr><td>Model dosyasi</td><td>80.8 KB</td></tr>
-</table>
+<p><code>tools\train-agents.py</code> saf Python lojistik regresyon kullanir: karakter n-gram (3/4/5) ozellikleri md5 ile 4096 kovaya hashlenir, 40 epoch SGD ile agirliklar guncellenir. LLM agirlik guncellemesi <strong>degil</strong> — 2 cekirdekli bu makinede pratikte degil.</p>
+<table><thead><tr><th>Metrik</th><th>Deger</th></tr></thead><tbody><tr><td>Egitim suresi</td><td><strong>0.69 sn</strong></td></tr><tr><td>Ornek sayisi</td><td>300 (260 seed + 40 otomatik etiketli gecmis)</td></tr><tr><td>Egitim dogrulugu</td><td>%100</td></tr><tr><td>Test dogrulugu</td><td>%96.7 (58/60)</td></tr><tr><td>Model dosyasi</td><td>80.8 KB</td></tr></tbody></table>
 <h3>Bulunan ve duzeltilen gercek hatalar</h3>
-<table>
-<tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr>
-<tr><td>1</td><td><code>_gemini_ceviri()</code> imzasinda <code>zaman_asimi</code> parametresi yoktu ama govde icinde kullaniliyordu</td><td>NameError -&gt; <strong>Gemini cevirisi hicbir zaman calismiyordu</strong></td><td>parametre eklendi (<code>zaman_asimi: int = 25</code>)</td></tr>
-<tr><td>2</td><td><code>cevir()</code> 3 argumanla cagriyordu</td><td>TypeError -&gt; HTTP 500; cevap cevirisi sessizce yutuluyordu</td><td>imza ile cagri hizalandi</td></tr>
-<tr><td>3</td><td><code>/api/translate</code> async elemanin icinde engelleyici cagri yapiyordu</td><td>Yerel saglayici aninda basarisiz (event loop icinde <code>run_until_complete</code>)</td><td><code>asyncio.to_thread(...)</code> ile ayri is parcacigina alindi</td></tr>
-<tr><td>4</td><td>Kod maskesi <code>chr(1)</code> kontrol karakteriydi</td><td>Yerel model isareti siliyordu -&gt; <strong>kod modele hic ulasamiyordu</strong></td><td>ASCII isaret + kayip kontrolu + parca parca yedek</td></tr>
-<tr><td>5</td><td><code>_DOSYA_UZANTI</code> regex&#x27;inde &quot;js&quot; alternatifi &quot;json&quot;dan once geliyordu</td><td>&quot;config.json&quot; -&gt; &quot;config.js&quot; olarak kesiliyordu</td><td>uzantilar en uzundan kisaya siralandi</td></tr>
-<tr><td>6</td><td><code>_YOL_IPATU</code> goreli yollari kesiyordu</td><td>&quot;app/server.py&quot; -&gt; &quot;/server.py&quot;</td><td>goreli yol + surucu harfi destegi</td></tr>
-<tr><td>7</td><td>Farsca ve Arapca tam esit puan aliyordu</td><td>Farsca metni &quot;ar&quot; olarak tespit ediliyordu</td><td>ayirt edici harfler (Farsi y/k, Arapca ي) + esitlik bozucu</td></tr>
-<tr><td>8</td><td>Turkce kelime listesi yetersizdi; belirsiz tespitte hep &quot;en&quot; donduruluyordu</td><td>&quot;bana kahve tarifi ver&quot; -&gt; Ingilizce (guven 0.15) -&gt; cevap Turkceye cevrilmiyordu</td><td>Turkce listesi ~230 kelimeye genisletildi; belirsiz durumda en guclu aday donduruluyor; esikler 0.3 -&gt; 0.12</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr></thead><tbody><tr><td>1</td><td><code>_gemini_ceviri()</code> imzasinda <code>zaman_asimi</code> parametresi yoktu ama govde icinde kullaniliyordu</td><td>NameError -&gt; <strong>Gemini cevirisi hicbir zaman calismiyordu</strong></td><td>parametre eklendi (<code>zaman_asimi: int = 25</code>)</td></tr><tr><td>2</td><td><code>cevir()</code> 3 argumanla cagriyordu</td><td>TypeError -&gt; HTTP 500; cevap cevirisi sessizce yutuluyordu</td><td>imza ile cagri hizalandi</td></tr><tr><td>3</td><td><code>/api/translate</code> async elemanin icinde engelleyici cagri yapiyordu</td><td>Yerel saglayici aninda basarisiz (event loop icinde <code>run_until_complete</code>)</td><td><code>asyncio.to_thread(...)</code> ile ayri is parcacigina alindi</td></tr><tr><td>4</td><td>Kod maskesi <code>chr(1)</code> kontrol karakteriydi</td><td>Yerel model isareti siliyordu -&gt; <strong>kod modele hic ulasamiyordu</strong></td><td>ASCII isaret + kayip kontrolu + parca parca yedek</td></tr><tr><td>5</td><td><code>_DOSYA_UZANTI</code> regex&#x27;inde &quot;js&quot; alternatifi &quot;json&quot;dan once geliyordu</td><td>&quot;config.json&quot; -&gt; &quot;config.js&quot; olarak kesiliyordu</td><td>uzantilar en uzundan kisaya siralandi</td></tr><tr><td>6</td><td><code>_YOL_IPATU</code> goreli yollari kesiyordu</td><td>&quot;app/server.py&quot; -&gt; &quot;/server.py&quot;</td><td>goreli yol + surucu harfi destegi</td></tr><tr><td>7</td><td>Farsca ve Arapca tam esit puan aliyordu</td><td>Farsca metni &quot;ar&quot; olarak tespit ediliyordu</td><td>ayirt edici harfler (Farsi y/k, Arapca ي) + esitlik bozucu</td></tr><tr><td>8</td><td>Turkce kelime listesi yetersizdi; belirsiz tespitte hep &quot;en&quot; donduruluyordu</td><td>&quot;bana kahve tarifi ver&quot; -&gt; Ingilizce (guven 0.15) -&gt; cevap Turkceye cevrilmiyordu</td><td>Turkce listesi ~230 kelimeye genisletildi; belirsiz durumda en guclu aday donduruluyor; esikler 0.3 -&gt; 0.12</td></tr></tbody></table>
 <h3>Dogrulama</h3>
-<table>
-<tr><th>Kontrol</th><th>Sonuc</th></tr>
-<tr><td><code>tools\test-agents.py</code></td><td><strong>150/150</strong> kriter gecti</td></tr>
-<tr><td><code>tools\test-phase1.py</code></td><td>10/10 (regresyon)</td></tr>
-<tr><td><code>tools\test-phase2.py</code></td><td>14/14 (regresyon)</td></tr>
-<tr><td>Dil tespiti</td><td>26/26 dil (Latin, Kiril, Yunan, Arap, Farsi, Urdu, Ibran, Devanagari, Bengal, Tay, Han, Hangul, Kana)</td></tr>
-<tr><td>Gunluk Turkce cumleler</td><td>21/21 dogru tespit (once 7/19 belirsiz kaliyordu)</td></tr>
-<tr><td>Capraz dil yanlis pozitif</td><td>10/10 dogru (es/it/pt/nl/de/fr/en)</td></tr>
-<tr><td>Alt ajan dogrulugu</td><td>24/24 ornek (12 sohbet + 12 gorev)</td></tr>
-<tr><td>Model dogrulugu</td><td>egitim %100, test %96.7, seed uzerinde %99.2</td></tr>
-<tr><td>Tarayicida uctan uca</td><td>Turkce mesaj -&gt; DIL=Turkce, TUR=Sohbet, <strong>cevap Turkce ve bozulmadan</strong> dondu</td></tr>
-<tr><td>Onay kuyrugu</td><td>Sohbet mesajinda hicbir komut / onay uretilmedi</td></tr>
-<tr><td>Kod korumasi</td><td>Isaret bozan saglayiciya karsi yedek yol dogrulandi (kod kaybolmadi)</td></tr>
-</table>
+<table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>tools\test-agents.py</code></td><td><strong>150/150</strong> kriter gecti</td></tr><tr><td><code>tools\test-phase1.py</code></td><td>10/10 (regresyon)</td></tr><tr><td><code>tools\test-phase2.py</code></td><td>14/14 (regresyon)</td></tr><tr><td>Dil tespiti</td><td>26/26 dil (Latin, Kiril, Yunan, Arap, Farsi, Urdu, Ibran, Devanagari, Bengal, Tay, Han, Hangul, Kana)</td></tr><tr><td>Gunluk Turkce cumleler</td><td>21/21 dogru tespit (once 7/19 belirsiz kaliyordu)</td></tr><tr><td>Capraz dil yanlis pozitif</td><td>10/10 dogru (es/it/pt/nl/de/fr/en)</td></tr><tr><td>Alt ajan dogrulugu</td><td>24/24 ornek (12 sohbet + 12 gorev)</td></tr><tr><td>Model dogrulugu</td><td>egitim %100, test %96.7, seed uzerinde %99.2</td></tr><tr><td>Tarayicida uctan uca</td><td>Turkce mesaj -&gt; DIL=Turkce, TUR=Sohbet, <strong>cevap Turkce ve bozulmadan</strong> dondu</td></tr><tr><td>Onay kuyrugu</td><td>Sohbet mesajinda hicbir komut / onay uretilmedi</td></tr><tr><td>Kod korumasi</td><td>Isaret bozan saglayiciya karsi yedek yol dogrulandi (kod kaybolmadi)</td></tr></tbody></table>
 <h3>Performans olcumleri</h3>
-<table>
-<tr><th>Olcutu</th><th>Deger</th><th>Not</th></tr>
-<tr><td>Alt ajan analizi</td><td><strong>1.54 ms</strong> / mesaj</td><td>LLM cagrisi yok, saf Python</td></tr>
-<tr><td>Dil tespiti</td><td><strong>0.62 ms</strong> / metin</td><td>157 dil, sifir bagimlilik</td></tr>
-<tr><td>Egitim suresi</td><td><strong>0.69 sn</strong></td><td>300 ornek, 40 epoch</td></tr>
-<tr><td>Istem cevirisi (yerel, sicak)</td><td>~1.3 sn</td><td>&quot;hiz&quot; onceligi</td></tr>
-<tr><td>Cevap cevirisi (Gemini)</td><td>2-21 sn</td><td>kota yogunluk degisken</td></tr>
-<tr><td>Cevap cevirisi (yerel)</td><td>5-8 sn</td><td>yedek yol</td></tr>
-<tr><td>RAM</td><td>11.79 GB toplam / 6.92 GB kullanilir (%59)</td><td>4.87 GB bos</td></tr>
-<tr><td>llama-server</td><td>1290 MB</td><td><code>--cache-type-k/v q8_0</code>, <code>-c 16384</code></td></tr>
-<tr><td>Jarvis API (uvicorn)</td><td>61 MB</td><td>-</td></tr>
-<tr><td>Model disk kullanimi</td><td>469 MB (0.5B) / 940 MB (1.5B) / 2374 MB (Gemma 3 4B)</td><td>-</td></tr>
-</table>
+<table><thead><tr><th>Olcutu</th><th>Deger</th><th>Not</th></tr></thead><tbody><tr><td>Alt ajan analizi</td><td><strong>1.54 ms</strong> / mesaj</td><td>LLM cagrisi yok, saf Python</td></tr><tr><td>Dil tespiti</td><td><strong>0.62 ms</strong> / metin</td><td>157 dil, sifir bagimlilik</td></tr><tr><td>Egitim suresi</td><td><strong>0.69 sn</strong></td><td>300 ornek, 40 epoch</td></tr><tr><td>Istem cevirisi (yerel, sicak)</td><td>~1.3 sn</td><td>&quot;hiz&quot; onceligi</td></tr><tr><td>Cevap cevirisi (Gemini)</td><td>2-21 sn</td><td>kota yogunluk degisken</td></tr><tr><td>Cevap cevirisi (yerel)</td><td>5-8 sn</td><td>yedek yol</td></tr><tr><td>RAM</td><td>11.79 GB toplam / 6.92 GB kullanilir (%59)</td><td>4.87 GB bos</td></tr><tr><td>llama-server</td><td>1290 MB</td><td><code>--cache-type-k/v q8_0</code>, <code>-c 16384</code></td></tr><tr><td>Jarvis API (uvicorn)</td><td>61 MB</td><td>-</td></tr><tr><td>Model disk kullanimi</td><td>469 MB (0.5B) / 940 MB (1.5B) / 2374 MB (Gemma 3 4B)</td><td>-</td></tr></tbody></table>
 <h3>Thread ayari karari (olcumle)</h3>
-<p><code>-t 2</code> ve <code>-t 4</code> karsilastirmasi yapildi: <code>-t 4</code> -&gt; 5.94 tok/sn,</p>
-<p><code>-t 2</code> -&gt; 5.48 tok/sn. <strong>-t 4 daha hizli</strong> (HT bellek gecikmesini gizliyor);</p>
-<p>mevcut ayar <strong>korundu</strong>. Bilerek degistirilmedi — oynanmayan bir &quot;optimizasyon&quot;</p>
-<p>degil, olcume dayali karar.</p>
+<p><code>-t 2</code> ve <code>-t 4</code> karsilastirmasi yapildi: <code>-t 4</code> -&gt; 5.94 tok/sn, <code>-t 2</code> -&gt; 5.48 tok/sn. <strong>-t 4 daha hizli</strong> (HT bellek gecikmesini gizliyor); mevcut ayar <strong>korundu</strong>. Bilerek degistirilmedi — oynanmayan bir &quot;optimizasyon&quot; degil, olcume dayali karar.</p>
 <hr>
 <h2>10. Cevrimdisi Ceviri Kalitesi (01.12.2026)</h2>
-<p>Gemini kotasi doldugunda ceviri katmani yerel modele dustugu icin **yerel kalite</p>
-<p>kritik hale gelir**. 10 dilde (tr, de, fr, es, it, pt, nl, pl, ru, ja) gidis-donus</p>
-<p>testi yazildi: ornek -&gt; Ingilizce -&gt; ayni dil, benzerlik 0-100.</p>
-<pre><code>
-python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100
-</code></pre>
+<p>Gemini kotasi doldugunda ceviri katmani yerel modele dustugu icin <strong>yerel kalite kritik hale gelir</strong>. 10 dilde (tr, de, fr, es, it, pt, nl, pl, ru, ja) gidis-donus testi yazildi: ornek -&gt; Ingilizce -&gt; ayni dil, benzerlik 0-100.</p>
+<pre><code class="lang-powershell">python tools\test-offline-translate.py   # 30 ornek, kabul siniri 70/100</code></pre>
 <h3>Olcum tablosu (A/B)</h3>
-<table>
-<tr><th>Asama</th><th>Ortalama</th><th>Ne yapildi</th></tr>
-<tr><td>Baz (eski istem, sicaklik 0.1)</td><td><strong>58.8</strong></td><td>-</td></tr>
-<tr><td>Yeni tek dilli istem</td><td>70.7</td><td>+14.0</td></tr>
-<tr><td>Metrik duzeltmesi (diakritik katlama)</td><td>75.6</td><td>+4.9</td></tr>
-<tr><td>Sicaklik 0 (deterministik)</td><td>79.2</td><td>+5.3</td></tr>
-<tr><td>Kaynak dili isteme + echo tespiti + liste denge duzeltmesi</td><td>83.4</td><td>+4.2</td></tr>
-<tr><td>&quot;word for word&quot; istemi + reddetme korumasi</td><td><strong>83.7</strong></td><td>+0.3 (niteliksel hata giderildi: reddetme ornegi 23 -&gt; 65)</td></tr>
-</table>
+<table><thead><tr><th>Asama</th><th>Ortalama</th><th>Ne yapildi</th></tr></thead><tbody><tr><td>Baz (eski istem, sicaklik 0.1)</td><td><strong>58.8</strong></td><td>-</td></tr><tr><td>Yeni tek dilli istem</td><td>70.7</td><td>+14.0</td></tr><tr><td>Metrik duzeltmesi (diakritik katlama)</td><td>75.6</td><td>+4.9</td></tr><tr><td>Sicaklik 0 (deterministik)</td><td>79.2</td><td>+5.3</td></tr><tr><td>Kaynak dili isteme + echo tespiti + liste denge duzeltmesi</td><td>83.4</td><td>+4.2</td></tr><tr><td>&quot;word for word&quot; istemi + reddetme korumasi</td><td><strong>83.7</strong></td><td>+0.3 (niteliksel hata giderildi: reddetme ornegi 23 -&gt; 65)</td></tr></tbody></table>
 <p><strong>Net: 58.8 -&gt; 83.7 (+24.9 puan)</strong>, 30/30 ornek basarili, 0 hata, sure 575 sn -&gt; 363 sn.</p>
 <p>Dile gore son puanlar:</p>
-<table>
-<tr><th>tr</th><th>de</th><th>fr</th><th>es</th><th>it</th><th>pt</th><th>nl</th><th>pl</th><th>ru</th><th>ja</th></tr>
-<tr><td>73.1</td><td>79.6</td><td>91.5</td><td>87.2</td><td>92.9</td><td>98.8</td><td>85.1</td><td>83.3</td><td>94.5</td><td>51.1</td></tr>
-</table>
+<table><thead><tr><th>tr</th><th>de</th><th>fr</th><th>es</th><th>it</th><th>pt</th><th>nl</th><th>pl</th><th>ru</th><th>ja</th></tr></thead><tbody><tr><td>73.1</td><td>79.6</td><td>91.5</td><td>87.2</td><td>92.9</td><td>98.8</td><td>85.1</td><td>83.3</td><td>94.5</td><td>51.1</td></tr></tbody></table>
 <h3>Bulunan hata modelleri ve duzeltmeleri</h3>
-<table>
-<tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr>
-<tr><td>9</td><td>Model bazi girdilerde ceviriyi yapmayip metni <strong>aynen geri veriyordu</strong> (echo)</td><td>Kullanici cevrilmemis cevap goruyordu, sessiz hata</td><td>Kaynak dili isteme eklendi + echo tespiti (benzerlik &gt; 0.95) + tekrar deneme; echo gecerliyse ceviri &quot;basarisiz&quot; sayilir</td></tr>
-<tr><td>10</td><td>Model bazen ceviri yerine <strong>reddetme/oneri metni</strong> uretiyordu (&quot;Uzgunum, ama... ozetlemem uygun degilim&quot;)</td><td>Kullaniciya cevabi degil reddi goruyordu</td><td>Istemde &quot;reproduce the meaning&quot; yerine &quot;word for word&quot; vurgusu + <code>_reddetme_mi()</code> tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme</td></tr>
-<tr><td>11</td><td><strong>Tekrar dongusu</strong>: &quot;Oto plik, ktory pisal: &#x27;Oto plik, ktory pisal: ...&quot;</td><td>Bozuk ceviri</td><td><code>repeat_penalty=1.15</code> + <code>frequency_penalty=0.1</code> + dongu tespiti (ayni parca 3 kez) + sert cezayla tekrar</td></tr>
-<tr><td>12</td><td>Kelime listeleri <strong>dengesizdi</strong>: Turkce 230 kelime, digerleri 16-34</td><td>Turkce her seyi kazaniyordu (&quot;Non mi piace...&quot; -&gt; tr)</td><td><strong>19 dil</strong>in kelime listesi 64-169 kelimeye cikarildi (de/fr/es/it/pt/nl/pl + da/sv/no/cs/hu/ro/fi/uk/bg/sr/mk/be)</td></tr>
-<tr><td>13</td><td>Sicaklik 0.1 deterministik degildi</td><td>Ayni metin farkli ceviriler uretiyordu</td><td>Sicaklik 0</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr></thead><tbody><tr><td>9</td><td>Model bazi girdilerde ceviriyi yapmayip metni <strong>aynen geri veriyordu</strong> (echo)</td><td>Kullanici cevrilmemis cevap goruyordu, sessiz hata</td><td>Kaynak dili isteme eklendi + echo tespiti (benzerlik &gt; 0.95) + tekrar deneme; echo gecerliyse ceviri &quot;basarisiz&quot; sayilir</td></tr><tr><td>10</td><td>Model bazen ceviri yerine <strong>reddetme/oneri metni</strong> uretiyordu (&quot;Uzgunum, ama... ozetlemem uygun degilim&quot;)</td><td>Kullaniciya cevabi degil reddi goruyordu</td><td>Istemde &quot;reproduce the meaning&quot; yerine &quot;word for word&quot; vurgusu + <code>_reddetme_mi()</code> tespiti (girdide ayni ifade yoksa gecerli) + yeniden deneme</td></tr><tr><td>11</td><td><strong>Tekrar dongusu</strong>: &quot;Oto plik, ktory pisal: &#x27;Oto plik, ktory pisal: ...&quot;</td><td>Bozuk ceviri</td><td><code>repeat_penalty=1.15</code> + <code>frequency_penalty=0.1</code> + dongu tespiti (ayni parca 3 kez) + sert cezayla tekrar</td></tr><tr><td>12</td><td>Kelime listeleri <strong>dengesizdi</strong>: Turkce 230 kelime, digerleri 16-34</td><td>Turkce her seyi kazaniyordu (&quot;Non mi piace...&quot; -&gt; tr)</td><td><strong>19 dil</strong>in kelime listesi 64-169 kelimeye cikarildi (de/fr/es/it/pt/nl/pl + da/sv/no/cs/hu/ro/fi/uk/bg/sr/mk/be)</td></tr><tr><td>13</td><td>Sicaklik 0.1 deterministik degildi</td><td>Ayni metin farkli ceviriler uretiyordu</td><td>Sicaklik 0</td></tr></tbody></table>
 <h3>Kalan sinir (olcerek dogrulanmis)</h3>
-<ol>
-<li><strong>Gramer/biçim hatalari</strong>: hedef dilin eklerini 1.5B model bozuyor</li>
-</ul>
-<p>   (&quot;diesen Datei&quot;, &quot;opisz&quot;, &quot;spiegali&quot;). Anlam korunuyor, dilbilgisi degil.</p>
-<ol>
-<li><strong>Sozel karsiliklar</strong>: &quot;wstawać&quot; / &quot;budzić się&quot; gibi es anlamli ama farkli</li>
-</ul>
-<p>   kelimeler seciliyor. Bu, gidis-donus olcumunun dogal siniridir.</p>
-<ol>
-<li><strong>Ceviri oncesi kaynak dili hatasi</strong>: kaynak dil yanlis tespit edilirse</li>
-</ul>
-<p>   ceviri yanlis hedefe gider. Listeler genisletilerek 10 dilde tespit</p>
-<p>   dogrulandi (26/26 + gunluk turkce 21/21 + capraz dil 10/10).</p>
-<ol>
-<li><strong>Japonca en zayif dil (51.1)</strong>: model anlamli Japonca uretiyor ama nüans</li>
-</ul>
-<p>   (&quot;sevmiyorum&quot; -&gt; &quot;uyanamiyorum&quot;) kayboluyor ve ceviri daha uzun oluyor.</p>
-<p>   CJK&#x27;de kelime ayrimi olmadigi icin olcum de daha katı.</p>
-<ol>
-<li><strong>Gemini kiyaslamasi</strong>: test sirasinda kotasi tamamen</li>
-</ul>
-<p>   doluydu. Teslim oncesi kotasi yenilenince 4 ornekte kiyas yapildi:</p>
-<p>   Gemini belirgin kalitede, yerel model yavas (7-8 sn). Japonca dilinde</p>
-<p>   fark belirgin: yerel model &quot;Yemek hazir, masayi kurabilir misiniz?&quot;</p>
-<p>   sorusuna &quot;食事中ですか、料理できるでしょうか？&quot; diyor (anlam kaymis),</p>
-<p>   Gemini ise dogru ceviri veriyor.</p>
+<ol><li><strong>Gramer/biçim hatalari</strong>: hedef dilin eklerini 1.5B model bozuyor</li></ol>
+<p>(&quot;diesen Datei&quot;, &quot;opisz&quot;, &quot;spiegali&quot;). Anlam korunuyor, dilbilgisi degil.</p>
+<ol><li><strong>Sozel karsiliklar</strong>: &quot;wstawać&quot; / &quot;budzić się&quot; gibi es anlamli ama farkli</li></ol>
+<p>kelimeler seciliyor. Bu, gidis-donus olcumunun dogal siniridir.</p>
+<ol><li><strong>Ceviri oncesi kaynak dili hatasi</strong>: kaynak dil yanlis tespit edilirse</li></ol>
+<p>ceviri yanlis hedefe gider. Listeler genisletilerek 10 dilde tespit dogrulandi (26/26 + gunluk turkce 21/21 + capraz dil 10/10).</p>
+<ol><li><strong>Japonca en zayif dil (51.1)</strong>: model anlamli Japonca uretiyor ama nüans</li></ol>
+<p>(&quot;sevmiyorum&quot; -&gt; &quot;uyanamiyorum&quot;) kayboluyor ve ceviri daha uzun oluyor. CJK&#x27;de kelime ayrimi olmadigi icin olcum de daha katı.</p>
+<ol><li><strong>Gemini kiyaslamasi</strong>: test sirasinda kotasi tamamen</li></ol>
+<p>doluydu. Teslim oncesi kotasi yenilenince 4 ornekte kiyas yapildi: Gemini belirgin kalitede, yerel model yavas (7-8 sn). Japonca dilinde fark belirgin: yerel model &quot;Yemek hazir, masayi kurabilir misiniz?&quot; sorusuna &quot;食事中ですか、料理できるでしょうか？&quot; diyor (anlam kaymis), Gemini ise dogru ceviri veriyor.</p>
 <h3>Degisiklikler</h3>
-<table>
-<tr><th>Dosya</th><th>Icerik</th></tr>
-<tr><td><code>app/translator.py</code></td><td>Yeni yerel istem (<code>YEREL_SISTEM</code>, <code>_yerel_istek</code>), kaynak dili, echo tespiti (<code>_ayni_ceviri</code>), dongu tespiti (<code>_tekrar_kontrolu</code>), sicaklik 0, cezalar</td></tr>
-<tr><td><code>app/llm.py</code></td><td><code>complete()</code> artik <code>repeat_penalty</code> ve <code>frequency_penalty</code> gonderebiliyor</td></tr>
-<tr><td><code>app/langdata.py</code></td><td>19 dilin kelime listesi genisletildi (denge duzeltmesi)</td></tr>
-<tr><td><code>tools/test-offline-translate.py</code></td><td>Gidis-donus testi (10 dil, 30 ornek, kabul siniri 70)</td></tr>
-</table>
+<table><thead><tr><th>Dosya</th><th>Icerik</th></tr></thead><tbody><tr><td><code>app/translator.py</code></td><td>Yeni yerel istem (<code>YEREL_SISTEM</code>, <code>_yerel_istek</code>), kaynak dili, echo tespiti (<code>_ayni_ceviri</code>), dongu tespiti (<code>_tekrar_kontrolu</code>), sicaklik 0, cezalar</td></tr><tr><td><code>app/llm.py</code></td><td><code>complete()</code> artik <code>repeat_penalty</code> ve <code>frequency_penalty</code> gonderebiliyor</td></tr><tr><td><code>app/langdata.py</code></td><td>19 dilin kelime listesi genisletildi (denge duzeltmesi)</td></tr><tr><td><code>tools/test-offline-translate.py</code></td><td>Gidis-donus testi (10 dil, 30 ornek, kabul siniri 70)</td></tr></tbody></table>
 <h3>Uctan uca dogrulama (yerel model)</h3>
 <p>Ceviri katmani API ve arayuz seviyesinde ayrica dogrulandi:</p>
-<table>
-<tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr>
-<tr><td>API</td><td><code>POST /api/translate</code>, 4 dil, <code>saglayici=local</code></td><td>4/4 basarili, saglayici=local, ortalama 7.3 sn</td></tr>
-<tr><td>Sohbet akisi</td><td><code>POST /api/chat</code> ham SSE okundu</td><td><code>language</code> (tr, conf 0.895) -&gt; <code>translation_pending</code> -&gt; <code>translation</code> olaylari dogru sirayla geldi; yanit 40 sn</td></tr>
-<tr><td>Arayuz</td><td>Tarayicida Turkce mesaj gonderildi</td><td>Baloncuk Turkceye cevrildi, dil rozeti &quot;Cevrildi (local)&quot; gosteriyor</td></tr>
-<tr><td>Konsol</td><td>Tarayici konsolu</td><td>Hata yok; yalnizca three.js r150+ uyari metni</td></tr>
-</table>
-<p>Gemini kotasi teslim sirasinda yenilenmisti, bu yuzden &quot;auto&quot; saglayici</p>
-<p>Geminiye yonlendiriyordu. Cevrimdisi yolun <strong>zorunlu</strong> olarak calistigini</p>
-<p>gormek icin saglayici gecici olarak <code>local</code> yapildi; test bittikten sonra</p>
-<p><code>auto</code>ya geri alindi (kullanici onayi: &quot;Otomatik kalsin&quot;).</p>
+<table><thead><tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr></thead><tbody><tr><td>API</td><td><code>POST /api/translate</code>, 4 dil, <code>saglayici=local</code></td><td>4/4 basarili, saglayici=local, ortalama 7.3 sn</td></tr><tr><td>Sohbet akisi</td><td><code>POST /api/chat</code> ham SSE okundu</td><td><code>language</code> (tr, conf 0.895) -&gt; <code>translation_pending</code> -&gt; <code>translation</code> olaylari dogru sirayla geldi; yanit 40 sn</td></tr><tr><td>Arayuz</td><td>Tarayicida Turkce mesaj gonderildi</td><td>Baloncuk Turkceye cevrildi, dil rozeti &quot;Cevrildi (local)&quot; gosteriyor</td></tr><tr><td>Konsol</td><td>Tarayici konsolu</td><td>Hata yok; yalnizca three.js r150+ uyari metni</td></tr></tbody></table>
+<p>Gemini kotasi teslim sirasinda yenilenmisti, bu yuzden &quot;auto&quot; saglayici Geminiye yonlendiriyordu. Cevrimdisi yolun <strong>zorunlu</strong> olarak calistigini gormek icin saglayici gecici olarak <code>local</code> yapildi; test bittikten sonra <code>auto</code>ya geri alindi (kullanici onayi: &quot;Otomatik kalsin&quot;).</p>
 <hr>
 <h2>11. Yerel Veri Deposu, Arama Motoru ve Gemini Gelistirme Hatti (08.12.2026)</h2>
 <h3>Talep</h3>
 <p>Kullanici istegi dort parca idi:</p>
-<ol>
-<li>Masaustundeki <strong>Gemini API anahtarlarini</strong> proje gelistirmede kullanmak</li>
-</ul>
-<p>   (&quot;hem senin kotan rahatlasin hem de daha hizli biter&quot;).</p>
-<ol>
-<li>Internet kesintisinde &quot;guncel&quot; veriye erisebilmek icin **30-40 GB (50 GB&#x27;ye kadar)</li>
-</ul>
-<p>   arka plan indiricisi** (saglik, acil durum, hava durumu vb.).</p>
-<ol>
-<li>Internet yokken <strong>indirilen yerel veriden arastirma/cevap</strong> uretebilmek.</li>
-<li>Kelime ve <strong>bolum bazli</strong>, internetsiz bir <strong>arama motoru</strong>.</li>
-</ul>
-<p>Ek talep (onceki tur): geminden gelen dosyalari kontrol edip duzenleyip</p>
-<p>projeye eklemek icin bir <strong>gelistirme hatti</strong>.</p>
+<ol><li>Masaustundeki <strong>Gemini API anahtarlarini</strong> proje gelistirmede kullanmak</li></ol>
+<p>(&quot;hem senin kotan rahatlasin hem de daha hizli biter&quot;).</p>
+<ol><li>Internet kesintisinde &quot;guncel&quot; veriye erisebilmek icin **30-40 GB (50 GB&#x27;ye kadar)</li></ol>
+<p>arka plan indiricisi** (saglik, acil durum, hava durumu vb.).</p>
+<ol><li>Internet yokken <strong>indirilen yerel veriden arastirma/cevap</strong> uretebilmek.</li><li>Kelime ve <strong>bolum bazli</strong>, internetsiz bir <strong>arama motoru</strong>.</li></ol>
+<p>Ek talep (onceki tur): geminden gelen dosyalari kontrol edip duzenleyip projeye eklemek icin bir <strong>gelistirme hatti</strong>.</p>
 <h3>11.1 Gemini gelistirme hatti (talep 1)</h3>
-<p><code>tools/gemini-dev.py</code>: brief alir, Gemini&#x27;ye <code># FILE:</code> bloklariyla dosya</p>
-<p>onerdirir, her dosyayi <code>py_compile</code> ve sozdizimi kontrolunden gecirir ve</p>
-<p><code>--apply</code> ile projeye yazar. Kontrolden gecemeyen dosya <strong>yazilmaz</strong>.</p>
-<p>Anahtarlar <code>app/gemini.py</code> icindeki 10 anahtarlik havuzdan okunur; repoya girmez.</p>
-<p>Anahtar dosyasi adaylari (tasima sonrasi yeniden duzenlendi):</p>
-<p><code>~/Desktop/gemini.txt</code> -&gt; uygulama kokundeki <code>gemini.txt</code> -&gt; bir ust klasordeki</p>
-<p>(arsiv koku) <code>gemini.txt</code> -&gt; <code>gemini_keys.txt</code>.</p>
-<p>Dogrulama: <code>tools/test-gemini-dev.py</code> <strong>29/29 kriter gecti</strong> (tamamen cevrimdisi,</p>
-<p>sahte Gemini yaniti ile). Canli cagri: <code>gemini-3.6-flash</code>, 3006 token, derleme OK.</p>
+<p><code>tools/gemini-dev.py</code>: brief alir, Gemini&#x27;ye <code># FILE:</code> bloklariyla dosya onerdirir, her dosyayi <code>py_compile</code> ve sozdizimi kontrolunden gecirir ve <code>--apply</code> ile projeye yazar. Kontrolden gecemeyen dosya <strong>yazilmaz</strong>.</p>
+<p>Anahtarlar <code>app/gemini.py</code> icindeki 10 anahtarlik havuzdan okunur; repoya girmez. Anahtar dosyasi adaylari (tasima sonrasi yeniden duzenlendi): <code>~/Desktop/gemini.txt</code> -&gt; uygulama kokundeki <code>gemini.txt</code> -&gt; bir ust klasordeki (arsiv koku) <code>gemini.txt</code> -&gt; <code>gemini_keys.txt</code>.</p>
+<p>Dogrulama: <code>tools/test-gemini-dev.py</code> <strong>29/29 kriter gecti</strong> (tamamen cevrimdisi, sahte Gemini yaniti ile). Canli cagri: <code>gemini-3.6-flash</code>, 3006 token, derleme OK.</p>
 <h3>11.2 Arka plan veri indiricisi (talep 2)</h3>
 <p><code>tools/fetch-datasets.py</code> + <code>tools/datasets.json</code> (10 kaynak, 74 dosya).</p>
-<table>
-<tr><th>Kaynak</th><th>Bolum</th><th>Boyut</th></tr>
-<tr><td>Wikipedia (11 dil, tam metin)</td><td>dil_bilgi</td><td>15,4 GB</td></tr>
-<tr><td>OpenStreetMap kitalar (Geofabrik)</td><td>cografi</td><td>28 GB</td></tr>
-<tr><td>GeoNames</td><td>cografi</td><td>606 MB</td></tr>
-<tr><td>NOAA IBTrACS (tropikal siklon izleri)</td><td>hava_durumu</td><td>457 MB</td></tr>
-<tr><td>Open-Meteo arsivi (30 TR sehri, 1990-2025)</td><td>hava_durumu</td><td>~15 MB</td></tr>
-<tr><td>USGS deprem akisi (canli)</td><td>acil_durum</td><td>8 MB</td></tr>
-<tr><td>GDACS kuresel afet akisi</td><td>acil_durum</td><td>~2 MB</td></tr>
-<tr><td>WHO Global Health Observatory</td><td>saglik</td><td>~40 MB</td></tr>
-<tr><td>Our World in Data</td><td>saglik</td><td>~10 MB</td></tr>
-<tr><td>World Bank Turkiye gostergeleri</td><td>ekonomi</td><td>~10 MB</td></tr>
-</table>
-<p>Ozellikler: katalog tabanli; <strong>HTTP Range</strong> ile kesilebilir/ devam eden indirme</p>
-<p>(<code>.part</code> dosyasi); SHA-256 dogrulama; SQLite manifest (<code>data/dataset-manifest.db</code>)</p>
-<ul>
-<li><code>data/datasets/manifest.json</code> ozeti; sunucu basina 1,2 sn hiz limiti; 429&#x27;da</li>
-</ul>
-<p>kademeli bekleme; <code>--target-gb / --section / --id / --limit / --dry-run</code> secenekleri.</p>
+<table><thead><tr><th>Kaynak</th><th>Bolum</th><th>Boyut</th></tr></thead><tbody><tr><td>Wikipedia (11 dil, tam metin)</td><td>dil_bilgi</td><td>15,4 GB</td></tr><tr><td>OpenStreetMap kitalar (Geofabrik)</td><td>cografi</td><td>28 GB</td></tr><tr><td>GeoNames</td><td>cografi</td><td>606 MB</td></tr><tr><td>NOAA IBTrACS (tropikal siklon izleri)</td><td>hava_durumu</td><td>457 MB</td></tr><tr><td>Open-Meteo arsivi (30 TR sehri, 1990-2025)</td><td>hava_durumu</td><td>~15 MB</td></tr><tr><td>USGS deprem akisi (canli)</td><td>acil_durum</td><td>8 MB</td></tr><tr><td>GDACS kuresel afet akisi</td><td>acil_durum</td><td>~2 MB</td></tr><tr><td>WHO Global Health Observatory</td><td>saglik</td><td>~40 MB</td></tr><tr><td>Our World in Data</td><td>saglik</td><td>~10 MB</td></tr><tr><td>World Bank Turkiye gostergeleri</td><td>ekonomi</td><td>~10 MB</td></tr></tbody></table>
+<p>Ozellikler: katalog tabanli; <strong>HTTP Range</strong> ile kesilebilir/ devam eden indirme (<code>.part</code> dosyasi); SHA-256 dogrulama; SQLite manifest (<code>data/dataset-manifest.db</code>) + <code>data/datasets/manifest.json</code> ozeti; sunucu basina 1,2 sn hiz limiti; 429&#x27;da kademeli bekleme; <code>--target-gb / --section / --id / --limit / --dry-run</code> secenekleri.</p>
 <p><strong>Indirilen: 43,4 GB / 52 dosya tamam</strong> (55 GB butce ile devam ediyor).</p>
 <h3>11.3 Arama motoru (talep 3-4)</h3>
-<p><code>app/corpus.py</code>: SQLite <strong>FTS5</strong> indeksi (<code>unicode61 remove_diacritics 2</code>).</p>
-<p>Turkce karakterler arama icin ASCII&#x27;ye katlanir. Metin ~3000 karakterlik</p>
-<p>parcalara bolunur, her parca bir belgedir; <code>snippet()</code> ile alinti uretilir.</p>
-<p><strong>Turkce &lt;-&gt; Ingilizce es anlamli genisletme.</strong> Veri kaynaklarinin cogu Ingilizce</p>
-<p>(OGM, USGS, World Bank, WHO). Kullanici Turkce yazdiginda (<code>&quot;deprem&quot;</code>,</p>
-<p><code>&quot;nüfus&quot;</code>, <code>&quot;sıcaklık&quot;</code>) es anlamlari da sorguya eklenir:</p>
-<p><code>deprem -&gt; deprem, earthquake, quake, seismic</code>. Turkce Wikipedia dokumleri</p>
-<p>icin ters yon da calisir (<code>earthquake -&gt; deprem</code>). 60 kavram grubu.</p>
-<p><strong>Bolum bazli filtre:</strong> hava_durumu, saglik, acil_durum, cografi, dil_bilgi,</p>
-<p>ekonomi (her biri kendi katalog kaynagindan).</p>
-<p>Olcum (yerel API, 10 sorgu): <strong>ortalama 92 ms</strong>, en hizli 10 ms, ilk istek</p>
-<p>(ogrenme/veri onbellegi) 656 ms. Tum sorgular 10 sonuc dondurdu.</p>
+<p><code>app/corpus.py</code>: SQLite <strong>FTS5</strong> indeksi (<code>unicode61 remove_diacritics 2</code>). Turkce karakterler arama icin ASCII&#x27;ye katlanir. Metin ~3000 karakterlik parcalara bolunur, her parca bir belgedir; <code>snippet()</code> ile alinti uretilir.</p>
+<p><strong>Turkce &lt;-&gt; Ingilizce es anlamli genisletme.</strong> Veri kaynaklarinin cogu Ingilizce (OGM, USGS, World Bank, WHO). Kullanici Turkce yazdiginda (<code>&quot;deprem&quot;</code>, <code>&quot;nüfus&quot;</code>, <code>&quot;sıcaklık&quot;</code>) es anlamlari da sorguya eklenir: <code>deprem -&gt; deprem, earthquake, quake, seismic</code>. Turkce Wikipedia dokumleri icin ters yon da calisir (<code>earthquake -&gt; deprem</code>). 60 kavram grubu.</p>
+<p><strong>Bolum bazli filtre:</strong> hava_durumu, saglik, acil_durum, cografi, dil_bilgi, ekonomi (her biri kendi katalog kaynagindan).</p>
+<p>Olcum (yerel API, 10 sorgu): <strong>ortalama 92 ms</strong>, en hizli 10 ms, ilk istek (ogrenme/veri onbellegi) 656 ms. Tum sorgular 10 sonuc dondurdu.</p>
 <p>Dogrulama: <code>tools/test-corpus.py</code> <strong>56/56 kriter gecti</strong>.</p>
 <h3>11.4 Model entegrasyonu (talep 3)</h3>
-<p>Sohbet akisinda kullanici mesaji once yerel korpusta aranir. Bulunan kaynaklar</p>
-<p><code>YEREL VERI</code> blogu olarak sistem istemine eklenir:</p>
-<blockquote>YEREL VERI (indirilmis arsivden, 4 sonuc). Sadece bu veriye dayanarak cevapla,</blockquote>
-<blockquote>tarihi belirt. - [acil_durum] ... https://earthquake.usgs.gov/earthquakes/eventpage/...</blockquote>
+<p>Sohbet akisinda kullanici mesaji once yerel korpusta aranir. Bulunan kaynaklar <code>YEREL VERI</code> blogu olarak sistem istemine eklenir:</p>
+<blockquote>YEREL VERI (indirilmis arsivden, 4 sonuc). Sadece bu veriye dayanarak cevapla, tarihi belirt. - [acil_durum] ... https://earthquake.usgs.gov/earthquakes/eventpage/...</blockquote>
 <p>Yonlendirme kurallari:</p>
-<ol>
-<li>Alt ajan mesaji &quot;gorev&quot; sayiyorsa isciye gider; <strong>ama</strong> yerel korpusta sonuc</li>
-</ul>
-<p>   varsa ve mesaj acik bir islem komutu degilse **yerel veri arastirmasi tercih</p>
-<p>   edilir** (<code>research</code> olayi <code>&quot;kaynak&quot;: &quot;yerel_veri&quot;</code>).</p>
-<ol>
-<li>Gemini anahtari yoksa isci atlanir, yerel model + yerel veri kullanilir.</li>
-<li>Isci hata verirse (kota/model hatasi) sohbet yerel modele <strong>geri duser</strong>.</li>
-</ul>
-<p>Arayuzde SSE olaylari: <code>research</code> (adet + bolumler), <code>worker</code> (phase:</p>
-<p>start/skip/fallback), <code>agents</code>, <code>language</code>, <code>token</code>.</p>
+<ol><li>Alt ajan mesaji &quot;gorev&quot; sayiyorsa isciye gider; <strong>ama</strong> yerel korpusta sonuc</li></ol>
+<p>varsa ve mesaj acik bir islem komutu degilse <strong>yerel veri arastirmasi tercih edilir</strong> (<code>research</code> olayi <code>&quot;kaynak&quot;: &quot;yerel_veri&quot;</code>).</p>
+<ol><li>Gemini anahtari yoksa isci atlanir, yerel model + yerel veri kullanilir.</li><li>Isci hata verirse (kota/model hatasi) sohbet yerel modele <strong>geri duser</strong>.</li></ol>
+<p>Arayuzde SSE olaylari: <code>research</code> (adet + bolumler), <code>worker</code> (phase: start/skip/fallback), <code>agents</code>, <code>language</code>, <code>token</code>.</p>
 <h3>11.5 Arayuz</h3>
-<p><strong>Arastirma</strong> sekmesi: arama kutusu (Enter ile calisir), bolum filtresi, indeks</p>
-<p>durumu (belge sayisi, MB, bolum dagilimi) ve sonuc listesi (bolum rozeti +</p>
-<p>baslik + alinti). &quot;Indeksi yeniden kur&quot; dugmesi arka planda indeksleme yapar.</p>
+<p><strong>Arastirma</strong> sekmesi: arama kutusu (Enter ile calisir), bolum filtresi, indeks durumu (belge sayisi, MB, bolum dagilimi) ve sonuc listesi (bolum rozeti + baslik + alinti). &quot;Indeksi yeniden kur&quot; dugmesi arka planda indeksleme yapar.</p>
 <h3>11.6 Bulunan ve duzeltilen gercek hatalar</h3>
-<table>
-<tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr>
-<tr><td>14</td><td><strong>Gemini anahtari bulunamadi</strong>: masaustu arsivlemeyle <code>gemini.txt</code> yeni kokte tasindi, kod yalnizca <code>~/Desktop</code> ve <code>gemini_keys.txt</code> ariyordu</td><td>Gemini isci tamamen calismiyordu (&quot;deprem&quot; istegi hata ile bitiyordu)</td><td>Anahtar adaylarina uygulama koku ve arsiv koku eklendi; <code>gemini.txt</code> bulundu, <strong>10 anahtar</strong> yuklendi</td></tr>
-<tr><td>15</td><td><strong>Arastirme istegi isciye kacinca yerel veri kullanilmamiyordu</strong>: &quot;deprem&quot; tek kelimesi alt ajan tarafindan &quot;gorev&quot; siniflandiriliyordu</td><td>Kullanici yerel veriden arastiramiyordu</td><td>Korpus sonucu varsa ve mesaj islem komutu degilse yerel arastirma tercih ediliyor; ayrica islem komutu kalibi (<code>yaz/derle/ekle/sil...</code>) ayirt ediliyor</td></tr>
-<tr><td>16</td><td><strong>Isci hatasi sohbeti bitiriyordu</strong> (kota/model hatasi)</td><td>Kullanici hicbir cevap alamiyordu</td><td>Isci hata olayinda yerel modele geri dusuluyor (<code>worker.fallback</code>)</td></tr>
-<tr><td>17</td><td><strong>Katalog dosya adi kararsizdi</strong>: <code>dataset-catalog.json</code> harici otomasyonla silinip yeniden olusuyordu, OWID slug&#x27;lari 404 veriyordu</td><td>2 OWID dosyasi hic inmiyordu</td><td>Katalog kanonik <code>datasets.json</code> adiyla sabitlendi; okuyucu iki adi da kabul ediyor, OWID slug&#x27;lari duzeltildi (6 dosya)</td></tr>
-<tr><td>18</td><td><strong>Turkce sorgu Ingilizce veride bos donuyordu</strong>: &quot;deprem&quot; -&gt; 0 sonuc</td><td>En temel kullanim senaryosu calismiyordu</td><td>Es anlamli genisletme eklendi: &quot;deprem&quot; -&gt; 3 sonuc, &quot;nüfus&quot; -&gt; 3, &quot;sıcaklık&quot; -&gt; 2</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Hata</th><th>Etkisi</th><th>Duzeltme</th></tr></thead><tbody><tr><td>14</td><td><strong>Gemini anahtari bulunamadi</strong>: masaustu arsivlemeyle <code>gemini.txt</code> yeni kokte tasindi, kod yalnizca <code>~/Desktop</code> ve <code>gemini_keys.txt</code> ariyordu</td><td>Gemini isci tamamen calismiyordu (&quot;deprem&quot; istegi hata ile bitiyordu)</td><td>Anahtar adaylarina uygulama koku ve arsiv koku eklendi; <code>gemini.txt</code> bulundu, <strong>10 anahtar</strong> yuklendi</td></tr><tr><td>15</td><td><strong>Arastirme istegi isciye kacinca yerel veri kullanilmamiyordu</strong>: &quot;deprem&quot; tek kelimesi alt ajan tarafindan &quot;gorev&quot; siniflandiriliyordu</td><td>Kullanici yerel veriden arastiramiyordu</td><td>Korpus sonucu varsa ve mesaj islem komutu degilse yerel arastirma tercih ediliyor; ayrica islem komutu kalibi (<code>yaz/derle/ekle/sil...</code>) ayirt ediliyor</td></tr><tr><td>16</td><td><strong>Isci hatasi sohbeti bitiriyordu</strong> (kota/model hatasi)</td><td>Kullanici hicbir cevap alamiyordu</td><td>Isci hata olayinda yerel modele geri dusuluyor (<code>worker.fallback</code>)</td></tr><tr><td>17</td><td><strong>Katalog dosya adi kararsizdi</strong>: <code>dataset-catalog.json</code> harici otomasyonla silinip yeniden olusuyordu, OWID slug&#x27;lari 404 veriyordu</td><td>2 OWID dosyasi hic inmiyordu</td><td>Katalog kanonik <code>datasets.json</code> adiyla sabitlendi; okuyucu iki adi da kabul ediyor, OWID slug&#x27;lari duzeltildi (6 dosya)</td></tr><tr><td>18</td><td><strong>Turkce sorgu Ingilizce veride bos donuyordu</strong>: &quot;deprem&quot; -&gt; 0 sonuc</td><td>En temel kullanim senaryosu calismiyordu</td><td>Es anlamli genisletme eklendi: &quot;deprem&quot; -&gt; 3 sonuc, &quot;nüfus&quot; -&gt; 3, &quot;sıcaklık&quot; -&gt; 2</td></tr></tbody></table>
 <h3>11.7 Dogrulama tablosu</h3>
-<table>
-<tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr>
-<tr><td>Indirici</td><td><code>fetch-datasets.py status</code></td><td>43,4 GB / 52 dosya tamam, 44.473 MB manifest</td></tr>
-<tr><td>Katalog</td><td><code>fetch-datasets.py list</code></td><td>10 kaynak / 74 dosya</td></tr>
-<tr><td>Indeks</td><td><code>/api/corpus/status</code></td><td>5 bolum, ~22.000 belge, 61,5 MB metin</td></tr>
-<tr><td>Arama (TR)</td><td><code>/api/corpus/search?q=deprem</code></td><td>3 sonuc (acil_durum)</td></tr>
-<tr><td>Arama (EN)</td><td><code>/api/corpus/search?q=earthquake</code></td><td>2 sonuc</td></tr>
-<tr><td>Arama (bolum)</td><td><code>?q=nüfus&amp;section=ekonomi</code></td><td>3 sonuc</td></tr>
-<tr><td>Arama (hiz)</td><td>10 sorgu</td><td>ortalama 92 ms</td></tr>
-<tr><td>Baglam</td><td><code>prepare_messages(..., ek_baglam=)</code></td><td>&quot;YEREL VERI&quot; blogu sistem isteminde mevcut</td></tr>
-<tr><td>Sohbet</td><td><code>POST /api/chat</code> &quot;deprem&quot;</td><td><code>research</code> olayi (4 sonuc, acil_durum, kaynak=yerel_veri), hata yok</td></tr>
-<tr><td>Gemini</td><td><code>/api/gemini-status</code></td><td>10 anahtar, gemini-3.6-flash</td></tr>
-<tr><td>Testler</td><td><code>test-corpus.py</code> / <code>test-gemini-dev.py</code></td><td>56/56 ve 29/29</td></tr>
-</table>
+<table><thead><tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr></thead><tbody><tr><td>Indirici</td><td><code>fetch-datasets.py status</code></td><td>43,4 GB / 52 dosya tamam, 44.473 MB manifest</td></tr><tr><td>Katalog</td><td><code>fetch-datasets.py list</code></td><td>10 kaynak / 74 dosya</td></tr><tr><td>Indeks</td><td><code>/api/corpus/status</code></td><td>5 bolum, ~22.000 belge, 61,5 MB metin</td></tr><tr><td>Arama (TR)</td><td><code>/api/corpus/search?q=deprem</code></td><td>3 sonuc (acil_durum)</td></tr><tr><td>Arama (EN)</td><td><code>/api/corpus/search?q=earthquake</code></td><td>2 sonuc</td></tr><tr><td>Arama (bolum)</td><td><code>?q=nüfus&amp;section=ekonomi</code></td><td>3 sonuc</td></tr><tr><td>Arama (hiz)</td><td>10 sorgu</td><td>ortalama 92 ms</td></tr><tr><td>Baglam</td><td><code>prepare_messages(..., ek_baglam=)</code></td><td>&quot;YEREL VERI&quot; blogu sistem isteminde mevcut</td></tr><tr><td>Sohbet</td><td><code>POST /api/chat</code> &quot;deprem&quot;</td><td><code>research</code> olayi (4 sonuc, acil_durum, kaynak=yerel_veri), hata yok</td></tr><tr><td>Gemini</td><td><code>/api/gemini-status</code></td><td>10 anahtar, gemini-3.6-flash</td></tr><tr><td>Testler</td><td><code>test-corpus.py</code> / <code>test-gemini-dev.py</code></td><td>56/56 ve 29/29</td></tr></tbody></table>
 <hr>
 <h2>12. Canli Hava Durumu, Web Aramasi, Sistem Kayit Defteri ve Model Yonetimi (08.12.2026)</h2>
 <h3>12.1 Turun hedefi</h3>
 <p>Kullanici su dort istegi birlikte yapti:</p>
-<ol>
-<li>Model hava durumuna bakamiyor (2026/2027 sorulari)</li>
-<li>Internet aramasi yapamiyor</li>
-<li>Sistem promptu cok uzun / model aptal; baglam verimsiz</li>
-<li>43 GB veri cok fazla; gereksizler silinmeli</li>
-</ul>
-<p>Ayrica: bilmedigi durumda Gemini&#x27;ye sormali, mesajlar ekrana verildikten sonra</p>
-<p>anlik cevirilmeli ve duzenlenebilmeli, ucretsiz HTTP ile calisan 300 yeni</p>
-<p>sistem eklenmeli, model Q5/Q8 seviyesine cikarilmali.</p>
+<ol><li>Model hava durumuna bakamiyor (2026/2027 sorulari)</li><li>Internet aramasi yapamiyor</li><li>Sistem promptu cok uzun / model aptal; baglam verimsiz</li><li>43 GB veri cok fazla; gereksizler silinmeli</li></ol>
+<p>Ayrica: bilmedigi durumda Gemini&#x27;ye sormali, mesajlar ekrana verildikten sonra anlik cevirilmeli ve duzenlenebilmeli, ucretsiz HTTP ile calisan 300 yeni sistem eklenmeli, model Q5/Q8 seviyesine cikarilmali.</p>
 <h3>12.2 Yeni moduller</h3>
-<table>
-<tr><th>Dosya</th><th>Boyut</th><th>Ne yapar</th></tr>
-<tr><td><code>app/weather.py</code></td><td>14.468 B</td><td>30 TR sehri, Open-Meteo ile <strong>anlik durum + 16 gunluk tahmin</strong>, 1991-2020 iklim normalleri (yerel arsivden, cevrimdisi), WMO kod aciklamalari, onbellek</td></tr>
-<tr><td><code>app/websearch.py</code></td><td>11.052 B</td><td>8 ucretsiz saglayici: DuckDuckGo lite, Wikipedia (tr/en), Stack Exchange, Hacker News (Algolia), arXiv, GitHub, Open Library, Crossref</td></tr>
-<tr><td><code>app/systems.py</code></td><td>19.906 B</td><td>Sistem kayit defteri motoru + <strong>22 yerel Python sistemi</strong> (hesap, birim, tarih, base64, sha256, parola, regex, QR, yildiz, fibonacci, ...)</td></tr>
-<tr><td><code>app/systems_catalog.json</code></td><td>(isci ajan)</td><td>Yuzlerce ucretsiz HTTP sistem taniminin JSON katalogu</td></tr>
-<tr><td><code>app/modelmgr.py</code></td><td>6.094 B</td><td>Model listesi/degistirme, 8K baglam, KV <code>q8_0</code>, <code>data/model-ayar.json</code> kaliciligi</td></tr>
-<tr><td><code>tools/prune-datasets.py</code></td><td>5.841 B</td><td>Guvenli budama: onizleme -&gt; cop kutusu (geri alinabilir) -&gt; kalici temizlik</td></tr>
-<tr><td><code>tools/build-index.py</code></td><td>(düzeltildi)</td><td>Indeks araci; eski <code>_build-index.py</code> uyumluluk betigine yonlendirildi</td></tr>
-</table>
+<table><thead><tr><th>Dosya</th><th>Boyut</th><th>Ne yapar</th></tr></thead><tbody><tr><td><code>app/weather.py</code></td><td>14.468 B</td><td>30 TR sehri, Open-Meteo ile <strong>anlik durum + 16 gunluk tahmin</strong>, 1991-2020 iklim normalleri (yerel arsivden, cevrimdisi), WMO kod aciklamalari, onbellek</td></tr><tr><td><code>app/websearch.py</code></td><td>11.052 B</td><td>8 ucretsiz saglayici: DuckDuckGo lite, Wikipedia (tr/en), Stack Exchange, Hacker News (Algolia), arXiv, GitHub, Open Library, Crossref</td></tr><tr><td><code>app/systems.py</code></td><td>19.906 B</td><td>Sistem kayit defteri motoru + <strong>22 yerel Python sistemi</strong> (hesap, birim, tarih, base64, sha256, parola, regex, QR, yildiz, fibonacci, ...)</td></tr><tr><td><code>app/systems_catalog.json</code></td><td>(isci ajan)</td><td>Yuzlerce ucretsiz HTTP sistem taniminin JSON katalogu</td></tr><tr><td><code>app/modelmgr.py</code></td><td>6.094 B</td><td>Model listesi/degistirme, 8K baglam, KV <code>q8_0</code>, <code>data/model-ayar.json</code> kaliciligi</td></tr><tr><td><code>tools/prune-datasets.py</code></td><td>5.841 B</td><td>Guvenli budama: onizleme -&gt; cop kutusu (geri alinabilir) -&gt; kalici temizlik</td></tr><tr><td><code>tools/build-index.py</code></td><td>(düzeltildi)</td><td>Indeks araci; eski <code>_build-index.py</code> uyumluluk betigine yonlendirildi</td></tr></tbody></table>
 <h3>12.3 Model yonetimi ve donanim gercegi</h3>
 <p>Kullanici &quot;Q4 degil Q5/Q8, 8K baglam, beyni buyutelim&quot; istedi. Modeller hazir:</p>
-<table>
-<tr><th>Model</th><th>Boyut</th><th>Durum</th></tr>
-<tr><td>Qwen2.5-1.5B-Instruct Q4_K_M</td><td>940 MB</td><td><strong>hiz</strong> (varsayilan)</td></tr>
-<tr><td>Gemma 3 4B it Q5_K_M</td><td>2.698 MB</td><td><strong>dengeli</strong> (indirildi, ModelScope)</td></tr>
-<tr><td>Gemma 3 4B it Q8_0</td><td>3.939 MB</td><td><strong>kalite</strong> (indirildi, ModelScope)</td></tr>
-<tr><td>Qwen2.5-0.5B-Instruct Q4_K_M</td><td>469 MB</td><td>hafif</td></tr>
-</table>
-<p>HuggingFace bu makineden <strong>401</strong> dondugu icin indirme <strong>ModelScope</strong> uzerinden</p>
-<p>yapildi (<code>modelscope.cn/models/unsloth/gemma-3-4b-it-GGUF</code>).</p>
-<p><strong>Donanim gercegi:</strong> i5-2520M, <strong>2 cekirdek / 4 thread</strong>, 11,8 GB RAM. Olcum:</p>
-<p>Q8 = ~0,08 tok/sn (indeksleme varken). 4B model bu makinede pratikte</p>
-<p>kullanilabilir degil. Bu yuzden:</p>
-<ul>
-<li>Varsayilan <strong>hiz</strong> modelinde kaldi (Qwen2.5-1.5B Q4)</li>
-<li>Q5 ve Q8 model yoneticisi ile tek tikla secilebilir (<code>/api/models/activate</code>)</li>
-<li>&quot;Beyni buyutme&quot; <strong>yazilimsal</strong> olarak cozuldu: kisa prompt + arac kullanimi +</li>
-</ul>
-<p>  bilinmeyende Gemini&#x27;ye eskalasyon</p>
+<table><thead><tr><th>Model</th><th>Boyut</th><th>Durum</th></tr></thead><tbody><tr><td>Qwen2.5-1.5B-Instruct Q4_K_M</td><td>940 MB</td><td><strong>hiz</strong> (varsayilan)</td></tr><tr><td>Gemma 3 4B it Q5_K_M</td><td>2.698 MB</td><td><strong>dengeli</strong> (indirildi, ModelScope)</td></tr><tr><td>Gemma 3 4B it Q8_0</td><td>3.939 MB</td><td><strong>kalite</strong> (indirildi, ModelScope)</td></tr><tr><td>Qwen2.5-0.5B-Instruct Q4_K_M</td><td>469 MB</td><td>hafif</td></tr></tbody></table>
+<p>HuggingFace bu makineden <strong>401</strong> dondugu icin indirme <strong>ModelScope</strong> uzerinden yapildi (<code>modelscope.cn/models/unsloth/gemma-3-4b-it-GGUF</code>).</p>
+<p><strong>Donanim gercegi:</strong> i5-2520M, <strong>2 cekirdek / 4 thread</strong>, 11,8 GB RAM. Olcum: Q8 = ~0,08 tok/sn (indeksleme varken). 4B model bu makinede pratikte kullanilabilir degil. Bu yuzden:</p>
+<ul><li>Varsayilan <strong>hiz</strong> modelinde kaldi (Qwen2.5-1.5B Q4)</li><li>Q5 ve Q8 model yoneticisi ile tek tikla secilebilir (<code>/api/models/activate</code>)</li><li>&quot;Beyni buyutme&quot; <strong>yazilimsal</strong> olarak cozuldu: kisa prompt + arac kullanimi +</li></ul>
+<p>bilinmeyende Gemini&#x27;ye eskalasyon</p>
 <h3>12.4 Metne dayali arac cagirma</h3>
-<p>Kullanici &quot;model kafsina gore degil, verilen metne gore arac cagirsin&quot; istedi.</p>
-<p>Iki katman kuruldu:</p>
-<ol>
-<li><strong>Otomatik eslestirme (guvenilir katman):</strong> sunucu mesaj metnini kendisi</li>
-</ul>
-<p>   okur, katalogdaki sistem adlariyla eslestirir, uygun sistemi calistirir ve</p>
-<p>   ciktisini <code>ARAC SONUCLARI</code> blogu olarak modele baglam olarak verir. Model</p>
-<p>   zayif olsa bile dogru veri gorur.</p>
-<ol>
-<li><strong>Modelin arac cagirmasi (<code>&lt;SYS&gt;</code>):</strong> model metin icinde</li>
-</ul>
-<p>   <code>&lt;SYS id=&quot;kimlik&quot;&gt;sorgu&lt;/SYS&gt;</code> yazar; <code>ControlParser</code> etiketi ayiklar,</p>
-<p>   sunucu sistemi calistirir, cikti modele geri beslenir ve model bu veriyle</p>
-<p>   <strong>son cevabi</strong> uretir. Ekrandaki baloncuk <code>replace</code> olayiyla guncellenir.</p>
+<p>Kullanici &quot;model kafsina gore degil, verilen metne gore arac cagirsin&quot; istedi. Iki katman kuruldu:</p>
+<ol><li><strong>Otomatik eslestirme (guvenilir katman):</strong> sunucu mesaj metnini kendisi</li></ol>
+<p>okur, katalogdaki sistem adlariyla eslestirir, uygun sistemi calistirir ve ciktisini <code>ARAC SONUCLARI</code> blogu olarak modele baglam olarak verir. Model zayif olsa bile dogru veri gorur.</p>
+<ol><li><strong>Modelin arac cagirmasi (<code>&lt;SYS&gt;</code>):</strong> model metin icinde</li></ol>
+<p><code>&lt;SYS id=&quot;kimlik&quot;&gt;sorgu&lt;/SYS&gt;</code> yazar; <code>ControlParser</code> etiketi ayiklar, sunucu sistemi calistirir, cikti modele geri beslenir ve model bu veriyle <strong>son cevabi</strong> uretir. Ekrandaki baloncuk <code>replace</code> olayiyla guncellenir.</p>
 <h3>12.5 Anlik ceviri ve mesaj duzenleme</h3>
-<ul>
-<li>Cevap ekrana ciktiktan sonra <strong>cümle cümle</strong> <code>/api/translate</code> ile Turkceye</li>
-</ul>
-<p>  cevrilir (<code>liveCevirKur/liveCevirEkle/liveCevirBitir</code>); <code>canli_ceviri=true</code></p>
-<p>  isteginde sunucu son ceviri adimini atlar (model yuku dusuk, cevap aninda</p>
-<p>  Turkce gorunur)</p>
-<ul>
-<li>Baloncuk <code>contenteditable</code>; blur&#x27;da <code>POST /api/history/edit</code> -&gt;</li>
-</ul>
-<p>  <code>memory.update_message</code> ile kalici olarak guncellenir</p>
-<ul>
-<li><strong>Bu turda eklenen:</strong> <code>HistoryEditReq</code> modeli + <code>/api/history/edit</code> ucu</li>
-</ul>
-<p>  (onceki turda UI cagriyordu ama <strong>404</strong> aliyordu) ve <code>ModelActivateReq</code></p>
+<ul><li>Cevap ekrana ciktiktan sonra <strong>cümle cümle</strong> <code>/api/translate</code> ile Turkceye</li></ul>
+<p>cevrilir (<code>liveCevirKur/liveCevirEkle/liveCevirBitir</code>); <code>canli_ceviri=true</code> isteginde sunucu son ceviri adimini atlar (model yuku dusuk, cevap aninda Turkce gorunur)</p>
+<ul><li>Baloncuk <code>contenteditable</code>; blur&#x27;da <code>POST /api/history/edit</code> -&gt;</li></ul>
+<p><code>memory.update_message</code> ile kalici olarak guncellenir</p>
+<ul><li><strong>Bu turda eklenen:</strong> <code>HistoryEditReq</code> modeli + <code>/api/history/edit</code> ucu</li></ul>
+<p>(onceki turda UI cagriyordu ama <strong>404</strong> aliyordu) ve <code>ModelActivateReq</code></p>
 <h3>12.6 Veri budama: 43 GB -&gt; 734 MB</h3>
-<table>
-<tr><th>Adim</th><th>Sonuc</th></tr>
-<tr><td>Onizleme</td><td><strong>9 dosya / 27,94 GB</strong> gereksiz (OSM pbf&#x27;leri, allCountries.zip, alternateNamesV2.zip, .part dosyalari)</td></tr>
-<tr><td>Katalog degisikligi</td><td>OSM <strong>kaldirildi</strong>; Wikipedia 6 dil x <strong>40 MB</strong> (<code>range_mb</code>); GeoNames <code>cities15000</code>/<code>TR</code> <code>acik:true</code>; <code>guncelle:true</code> eklendi</td></tr>
-<tr><td>Cop kutusuna tasima</td><td>9 dosya, 27,94 GB -&gt; <code>data/cop-kutusu/20261208-120654</code> (<strong>geri alinabilir</strong>)</td></tr>
-<tr><td>eswiki duzeltme</td><td>1.467 MB -&gt; <strong>40 MB</strong> (HTTP Range 206, 41.943.040 bayt)</td></tr>
-<tr><td><strong>Son durum</strong></td><td>Aktif veri: <strong>734 MB</strong> (hava 468, dil 240, saglik 10, acil 9, cografi 7, ekonomi 0,1)</td></tr>
-</table>
-<p>Kalici silme icin (kullanici calistirir):</p>
-<p><code>python tools\prune-datasets.py --temizle</code></p>
+<table><thead><tr><th>Adim</th><th>Sonuc</th></tr></thead><tbody><tr><td>Onizleme</td><td><strong>9 dosya / 27,94 GB</strong> gereksiz (OSM pbf&#x27;leri, allCountries.zip, alternateNamesV2.zip, .part dosyalari)</td></tr><tr><td>Katalog degisikligi</td><td>OSM <strong>kaldirildi</strong>; Wikipedia 6 dil x <strong>40 MB</strong> (<code>range_mb</code>); GeoNames <code>cities15000</code>/<code>TR</code> <code>acik:true</code>; <code>guncelle:true</code> eklendi</td></tr><tr><td>Cop kutusuna tasima</td><td>9 dosya, 27,94 GB -&gt; <code>data/cop-kutusu/20261208-120654</code> (<strong>geri alinabilir</strong>)</td></tr><tr><td>eswiki duzeltme</td><td>1.467 MB -&gt; <strong>40 MB</strong> (HTTP Range 206, 41.943.040 bayt)</td></tr><tr><td><strong>Son durum</strong></td><td>Aktif veri: <strong>734 MB</strong> (hava 468, dil 240, saglik 10, acil 9, cografi 7, ekonomi 0,1)</td></tr></tbody></table>
+<p>Kalici silme icin (kullanici calistirir): <code>python tools\prune-datasets.py --temizle</code></p>
 <h3>12.7 Sistem kayit defteri</h3>
-<p><code>app/systems_catalog.json</code> tek katalog olarak butun HTTP sistemlerini tutar.</p>
-<p>Bir sistem eklemek icin <strong>tek bir JSON blogu</strong> yeterlidir. Motor `url sablonu +</p>
-<p>{q}/{p1..p5} + extract/fields/template + json/text/rss` destekler.</p>
-<p>Dogrulama: her tanim canli HTTP ile test edilir; olu taramada 404/403 donenler</p>
-<p>kataloga yazilmaz (ornegin TRT/CNN Turk/DW RSS ucleri 404 veriyordu, bunlar</p>
-<p>cikarildi; calisan TR kaynaklar: NTV, Hurriyet, Milliyet, Sabah, Haberturk,</p>
-<p>BloombergHT, A Haber, Dunya, Vatan, Yeni Safak, BBC Turkce).</p>
+<p><code>app/systems_catalog.json</code> tek katalog olarak butun HTTP sistemlerini tutar. Bir sistem eklemek icin <strong>tek bir JSON blogu</strong> yeterlidir. Motor <code>url sablonu + {q}/{p1..p5} + extract/fields/template + json/text/rss</code> destekler.</p>
+<p>Dogrulama: her tanim canli HTTP ile test edilir; olu taramada 404/403 donenler kataloga yazilmaz (ornegin TRT/CNN Turk/DW RSS ucleri 404 veriyordu, bunlar cikarildi; calisan TR kaynaklar: NTV, Hurriyet, Milliyet, Sabah, Haberturk, BloombergHT, A Haber, Dunya, Vatan, Yeni Safak, BBC Turkce).</p>
 <h3>12.8 Yeni API uclari</h3>
-<table>
-<tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr>
-<tr><td>GET</td><td><code>/api/weather?city=&amp;forecast=</code></td><td>Anlik hava durumu + 16 gunluk tahmin + normaller</td></tr>
-<tr><td>GET</td><td><code>/api/web-search?q=&amp;limit=</code></td><td>Ucretsiz HTTP web aramasi</td></tr>
-<tr><td>GET</td><td><code>/api/models</code></td><td>Model listesi + aktif model</td></tr>
-<tr><td>POST</td><td><code>/api/models/activate</code></td><td>Model degistirir (query veya JSON govde)</td></tr>
-<tr><td>GET</td><td><code>/api/systems</code></td><td>Sistem kayit defteri (kategori/arama filtresi)</td></tr>
-<tr><td>POST</td><td><code>/api/systems/run</code></td><td>Sistemi calistirir</td></tr>
-<tr><td>POST</td><td><code>/api/history/edit</code></td><td>Mesaji duzenler</td></tr>
-</table>
+<table><thead><tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/weather?city=&amp;forecast=</code></td><td>Anlik hava durumu + 16 gunluk tahmin + normaller</td></tr><tr><td>GET</td><td><code>/api/web-search?q=&amp;limit=</code></td><td>Ucretsiz HTTP web aramasi</td></tr><tr><td>GET</td><td><code>/api/models</code></td><td>Model listesi + aktif model</td></tr><tr><td>POST</td><td><code>/api/models/activate</code></td><td>Model degistirir (query veya JSON govde)</td></tr><tr><td>GET</td><td><code>/api/systems</code></td><td>Sistem kayit defteri (kategori/arama filtresi)</td></tr><tr><td>POST</td><td><code>/api/systems/run</code></td><td>Sistemi calistirir</td></tr><tr><td>POST</td><td><code>/api/history/edit</code></td><td>Mesaji duzenler</td></tr></tbody></table>
 <h3>12.9 Sistem katalogu: 462 canli dogrulanmis sistem</h3>
-<p><code>app/systems_catalog.json</code> (200.452 bayt) tek katalog olarak butun HTTP</p>
-<p>sistemlerini tutar. Uretici: <code>tools/build-systems-catalog.py</code> (115.262 bayt) -</p>
-<p>561 adayi paralel (16 is parcacigi, host basina kisitlama, 429/5xx icin tekrar)</p>
-<p>canli test eder, yalnizca gecenleri JSON&#x27;a yazar.</p>
-<p><strong>Dogrulama:</strong> 561 adaydan 456 gecti (101 elendi), duzeltmelerle <strong>462</strong> sistem.</p>
-<p>Elenenler: 39x HTTP 429 (Wikimedia hiz siniri), 24x timeout, 16x HTTP 404,</p>
-<p>7x Dunya Bankasi göstergesi (TÜR icin veri yok), 6x HTTP 400.</p>
-<table>
-<tr><th>Tur</th><th>Adet</th></tr>
-<tr><td>Katalog (HTTP)</td><td><strong>462</strong></td></tr>
-<tr><td>Yerel Python sistemi</td><td>22</td></tr>
-<tr><td><strong>Toplam</strong></td><td><strong>484</strong></td></tr>
-</table>
-<p>Tip dagilimi: json 303, rss 131, text 28. Kategoriler (19): ekonomi 106,</p>
-<p>bilim 51, bilgi 39, teknoloji 38, hava 29, arac 26, haber 26, zaman 25,</p>
-<p>kod 23, yasam 18, saglik 17, egitim 12, muzik 12, oyun 11, veri 8, spor 7,</p>
-<p>ceviri 5, cografi 5, ulasim 4.</p>
-<p><strong>Katalogda olmayan olu ucler (yanlis yazilmamasi icin):</strong> TRT Haber, CNN Turk,</p>
-<p>DW, France24, Reuters Agency, Yahoo Finance, freeCodeCamp, Sozcu, Milli Gazete,</p>
-<p>NTV, Milliyet, A Haber, Vatan (RSS akislarini kaldirmis - HTML donuyor),</p>
-<p>TCMB, ABD Hazine, AA, Borsa Gazete, CBS, MyNet, NYT moda/yemek/is, Unity,</p>
-<p>Phaser, Godot. Calisan TR kaynaklar: Hurriyet (5 kanal), Sabah (spor/ekonomi/</p>
-<p>dunya/yasam), Haberturk, BloombergHT, Haber3, Yeni Safak, ShiftDelete, Webrazzi,</p>
-<p>Technopat, BBC Turkce.</p>
-<p>Bu makineden DNS/SSL engelli: api.binance.com, api.kraken.com,</p>
-<p>api.coinbase.com, worldtimeapi.org, restcountries.com, export.arxiv.org.</p>
+<p><code>app/systems_catalog.json</code> (200.452 bayt) tek katalog olarak butun HTTP sistemlerini tutar. Uretici: <code>tools/build-systems-catalog.py</code> (115.262 bayt) - 561 adayi paralel (16 is parcacigi, host basina kisitlama, 429/5xx icin tekrar) canli test eder, yalnizca gecenleri JSON&#x27;a yazar.</p>
+<p><strong>Dogrulama:</strong> 561 adaydan 456 gecti (101 elendi), duzeltmelerle <strong>462</strong> sistem. Elenenler: 39x HTTP 429 (Wikimedia hiz siniri), 24x timeout, 16x HTTP 404, 7x Dunya Bankasi göstergesi (TÜR icin veri yok), 6x HTTP 400.</p>
+<table><thead><tr><th>Tur</th><th>Adet</th></tr></thead><tbody><tr><td>Katalog (HTTP)</td><td><strong>462</strong></td></tr><tr><td>Yerel Python sistemi</td><td>22</td></tr><tr><td><strong>Toplam</strong></td><td><strong>484</strong></td></tr></tbody></table>
+<p>Tip dagilimi: json 303, rss 131, text 28. Kategoriler (19): ekonomi 106, bilim 51, bilgi 39, teknoloji 38, hava 29, arac 26, haber 26, zaman 25, kod 23, yasam 18, saglik 17, egitim 12, muzik 12, oyun 11, veri 8, spor 7, ceviri 5, cografi 5, ulasim 4.</p>
+<p><strong>Katalogda olmayan olu ucler (yanlis yazilmamasi icin):</strong> TRT Haber, CNN Turk, DW, France24, Reuters Agency, Yahoo Finance, freeCodeCamp, Sozcu, Milli Gazete, NTV, Milliyet, A Haber, Vatan (RSS akislarini kaldirmis - HTML donuyor), TCMB, ABD Hazine, AA, Borsa Gazete, CBS, MyNet, NYT moda/yemek/is, Unity, Phaser, Godot. Calisan TR kaynaklar: Hurriyet (5 kanal), Sabah (spor/ekonomi/ dunya/yasam), Haberturk, BloombergHT, Haber3, Yeni Safak, ShiftDelete, Webrazzi, Technopat, BBC Turkce.</p>
+<p>Bu makineden DNS/SSL engelli: api.binance.com, api.kraken.com, api.coinbase.com, worldtimeapi.org, restcountries.com, export.arxiv.org.</p>
 <h3>12.10 Metne gore sistem eslestirmesi (dogrulama)</h3>
 <p>Metin tabanli arac cagirma iki katmanli:</p>
-<ol>
-<li><strong>Otomatik eslestirme (guvenilir):</strong> sunucu mesaji kendisi okur, katalogdaki</li>
-</ul>
-<p>   sistem adlariyla eslestirir, sistemi calistirir ve ciktisini modele baglam</p>
-<p>   olarak verir. Eslestirme kurallari: sehir adi +20 puan, finans kelimesi</p>
-<p>   (usd/eur/altin/bitcoin...) +12, tam ad eslesmesi +5; **sehir belirtilmemisse</p>
-<p>   sehir sistemleri atlanir** (yaniltici sonuc vermemesi icin).</p>
-<ol>
-<li><strong>Modelin <code>&lt;SYS&gt;</code> cagrisi:</strong> etiket <code>ControlParser</code> ile ayiklanir, sistem</li>
-</ul>
-<p>   calistirilir, cikti modele geri beslenir, model son cevabi uretir; ekran</p>
-<p>   <code>replace</code> olayiyle guncellenir.</p>
+<ol><li><strong>Otomatik eslestirme (guvenilir):</strong> sunucu mesaji kendisi okur, katalogdaki</li></ol>
+<p>sistem adlariyla eslestirir, sistemi calistirir ve ciktisini modele baglam olarak verir. Eslestirme kurallari: sehir adi +20 puan, finans kelimesi (usd/eur/altin/bitcoin...) +12, tam ad eslesmesi +5; <strong>sehir belirtilmemisse sehir sistemleri atlanir</strong> (yaniltici sonuc vermemesi icin).</p>
+<ol><li><strong>Modelin <code>&lt;SYS&gt;</code> cagrisi:</strong> etiket <code>ControlParser</code> ile ayiklanir, sistem</li></ol>
+<p>calistirilir, cikti modele geri beslenir, model son cevabi uretir; ekran <code>replace</code> olayiyle guncellenir.</p>
 <p>Dogrulama (canli, modul duzeyinde):</p>
-<table>
-<tr><th>Mesaj</th><th>Eslesen sistem</th><th>Canli cikti</th></tr>
-<tr><td>&quot;Istanbulda hava durumu&quot;</td><td>Istanbul Hava Durumu (wttr) + Istanbul Anlik Hava</td><td>4 C / 3,8 C, nem %72 / %68</td></tr>
-<tr><td>&quot;USD ne kadar&quot;</td><td>Doviz Kuru (USD)</td><td>1 USD = 51,021 TL (2026-12-07)</td></tr>
-<tr><td>&quot;deprem oldu mu&quot;</td><td>Deprem Kayitlari + Deprem Sayisi</td><td>Son 24 saatte <strong>10.290</strong> kayit</td></tr>
-<tr><td>&quot;altin fiyati&quot;</td><td>Altin Fiyati</td><td>canli metal kuru</td></tr>
-<tr><td>&quot;Bitcoin degeri&quot;</td><td>Bitcoin Detay + Bitcoin Fiyati</td><td>canli kripto kuru</td></tr>
-<tr><td>&quot;hava nasil&quot; (sehirsiz)</td><td>(bos - yaniltici secim yapilmaz)</td><td>-</td></tr>
-</table>
+<table><thead><tr><th>Mesaj</th><th>Eslesen sistem</th><th>Canli cikti</th></tr></thead><tbody><tr><td>&quot;Istanbulda hava durumu&quot;</td><td>Istanbul Hava Durumu (wttr) + Istanbul Anlik Hava</td><td>4 C / 3,8 C, nem %72 / %68</td></tr><tr><td>&quot;USD ne kadar&quot;</td><td>Doviz Kuru (USD)</td><td>1 USD = 51,021 TL (2026-12-07)</td></tr><tr><td>&quot;deprem oldu mu&quot;</td><td>Deprem Kayitlari + Deprem Sayisi</td><td>Son 24 saatte <strong>10.290</strong> kayit</td></tr><tr><td>&quot;altin fiyati&quot;</td><td>Altin Fiyati</td><td>canli metal kuru</td></tr><tr><td>&quot;Bitcoin degeri&quot;</td><td>Bitcoin Detay + Bitcoin Fiyati</td><td>canli kripto kuru</td></tr><tr><td>&quot;hava nasil&quot; (sehirsiz)</td><td>(bos - yaniltici secim yapilmaz)</td><td>-</td></tr></tbody></table>
 <h3>12.11 Dogrulama tablosu</h3>
-<table>
-<tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr>
-<tr><td>Derleme</td><td><code>py_compile</code> (server.py, agents.py, systems.py, ...)</td><td>Tamam</td></tr>
-<tr><td>Budama</td><td><code>prune-datasets.py</code> (onizleme)</td><td>9 dosya / 27,94 GB</td></tr>
-<tr><td>Budama</td><td><code>prune-datasets.py --onay</code></td><td>27,94 GB cop kutusuna tasindi (geri alinabilir)</td></tr>
-<tr><td>Veri</td><td><code>data/datasets</code> olcumu</td><td><strong>734 MB</strong> (43 GB&#x27;ten)</td></tr>
-<tr><td>Sistem API</td><td><code>GET /api/systems</code></td><td>200 OK, <strong>484 sistem</strong> (462 katalog + 22 yerel), 19+ kategori</td></tr>
-<tr><td>Sistem API</td><td><code>POST /api/systems/run</code> (doviz-usd-try)</td><td><strong>1 USD = 51,021 TL (2026-12-07)</strong> - canli veri</td></tr>
-<tr><td>Sistem API</td><td><code>POST /api/systems/run</code> (hesap-makinesi)</td><td><code>(12+8)*3 = 60</code></td></tr>
-<tr><td>Sistem testi</td><td><code>tools/test-systems.py</code></td><td><strong>25 gecti, 0 kaldi</strong> (30 canli ornek HTTP ile calisti)</td></tr>
-<tr><td>Katalog uretici</td><td><code>tools/build-systems-catalog.py</code></td><td>561 aday -&gt; 462 gecen sistem</td></tr>
-<tr><td>Arayuz</td><td>Araclar &gt; Sistemler sekmesi</td><td><strong>478 kart</strong> gosterildi, 24 kategori secenegi</td></tr>
-<tr><td>Arayuz</td><td>Sistemler &gt; arama &quot;doviz&quot; + calistir</td><td>15 sonuc; CHF/TRY = <strong>59,87 TL</strong> (canli)</td></tr>
-<tr><td>Mesaj duzenleme</td><td><code>POST /api/history/edit</code></td><td>Mesaj 163: &quot;deprem&quot; -&gt; &quot;deprem [DUZENLENDI]&quot; (kalici)</td></tr>
-<tr><td>Model</td><td><code>POST /api/models/activate?model=dengeli</code></td><td>Q5_K_M 8K baglam ile etkin</td></tr>
-<tr><td>Sohbet SSE</td><td><code>POST /api/chat</code> &quot;Istanbulda hava durumu&quot;</td><td><code>weather</code> (3,7 C, kapali bulutlu) + <code>system</code> (2 arac) + <code>research</code> (4 sonuc)</td></tr>
-<tr><td>Eslestirme</td><td><code>_sistem_eslestir()</code></td><td>USD-&gt;doviz, deprem-&gt;deprem, Istanbul-&gt;Istanbul hava, sehirsiz-&gt;bos</td></tr>
-<tr><td>Arama (TR)</td><td><code>/api/corpus/search?q=deprem</code></td><td>3 sonuc (acil_durum)</td></tr>
-<tr><td>Arama (EN)</td><td><code>?q=earthquake</code></td><td>3 sonuc (acil_durum)</td></tr>
-<tr><td>Arama (bolum)</td><td><code>?q=nüfus&amp;section=ekonomi</code></td><td>3 sonuc (ekonomi)</td></tr>
-<tr><td>Testler</td><td><code>test-corpus.py</code> / <code>test-gemini-dev.py</code></td><td>58/58 ve 29/29</td></tr>
-<tr><td>Hava</td><td><code>weather.guncel(&#x27;istanbul&#x27;)</code></td><td>2,7 C, kapali bulutlu, nem %78, 16 gun</td></tr>
-<tr><td>Web</td><td><code>websearch.ara(&#x27;turkiye depremi&#x27;, 6)</code></td><td>6 sonuc (AFAD, NTV, Bogazici)</td></tr>
-</table>
+<table><thead><tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr></thead><tbody><tr><td>Derleme</td><td><code>py_compile</code> (server.py, agents.py, systems.py, ...)</td><td>Tamam</td></tr><tr><td>Budama</td><td><code>prune-datasets.py</code> (onizleme)</td><td>9 dosya / 27,94 GB</td></tr><tr><td>Budama</td><td><code>prune-datasets.py --onay</code></td><td>27,94 GB cop kutusuna tasindi (geri alinabilir)</td></tr><tr><td>Veri</td><td><code>data/datasets</code> olcumu</td><td><strong>734 MB</strong> (43 GB&#x27;ten)</td></tr><tr><td>Sistem API</td><td><code>GET /api/systems</code></td><td>200 OK, <strong>484 sistem</strong> (462 katalog + 22 yerel), 19+ kategori</td></tr><tr><td>Sistem API</td><td><code>POST /api/systems/run</code> (doviz-usd-try)</td><td><strong>1 USD = 51,021 TL (2026-12-07)</strong> - canli veri</td></tr><tr><td>Sistem API</td><td><code>POST /api/systems/run</code> (hesap-makinesi)</td><td><code>(12+8)*3 = 60</code></td></tr><tr><td>Sistem testi</td><td><code>tools/test-systems.py</code></td><td><strong>25 gecti, 0 kaldi</strong> (30 canli ornek HTTP ile calisti)</td></tr><tr><td>Katalog uretici</td><td><code>tools/build-systems-catalog.py</code></td><td>561 aday -&gt; 462 gecen sistem</td></tr><tr><td>Arayuz</td><td>Araclar &gt; Sistemler sekmesi</td><td><strong>478 kart</strong> gosterildi, 24 kategori secenegi</td></tr><tr><td>Arayuz</td><td>Sistemler &gt; arama &quot;doviz&quot; + calistir</td><td>15 sonuc; CHF/TRY = <strong>59,87 TL</strong> (canli)</td></tr><tr><td>Mesaj duzenleme</td><td><code>POST /api/history/edit</code></td><td>Mesaj 163: &quot;deprem&quot; -&gt; &quot;deprem [DUZENLENDI]&quot; (kalici)</td></tr><tr><td>Model</td><td><code>POST /api/models/activate?model=dengeli</code></td><td>Q5_K_M 8K baglam ile etkin</td></tr><tr><td>Sohbet SSE</td><td><code>POST /api/chat</code> &quot;Istanbulda hava durumu&quot;</td><td><code>weather</code> (3,7 C, kapali bulutlu) + <code>system</code> (2 arac) + <code>research</code> (4 sonuc)</td></tr><tr><td>Eslestirme</td><td><code>_sistem_eslestir()</code></td><td>USD-&gt;doviz, deprem-&gt;deprem, Istanbul-&gt;Istanbul hava, sehirsiz-&gt;bos</td></tr><tr><td>Arama (TR)</td><td><code>/api/corpus/search?q=deprem</code></td><td>3 sonuc (acil_durum)</td></tr><tr><td>Arama (EN)</td><td><code>?q=earthquake</code></td><td>3 sonuc (acil_durum)</td></tr><tr><td>Arama (bolum)</td><td><code>?q=nüfus&amp;section=ekonomi</code></td><td>3 sonuc (ekonomi)</td></tr><tr><td>Testler</td><td><code>test-corpus.py</code> / <code>test-gemini-dev.py</code></td><td>58/58 ve 29/29</td></tr><tr><td>Hava</td><td><code>weather.guncel(&#x27;istanbul&#x27;)</code></td><td>2,7 C, kapali bulutlu, nem %78, 16 gun</td></tr><tr><td>Web</td><td><code>websearch.ara(&#x27;turkiye depremi&#x27;, 6)</code></td><td>6 sonuc (AFAD, NTV, Bogazici)</td></tr></tbody></table>
 <hr>
 <h2>13. Hiz Optimizasyonu, Tarayici/Terminal Araclari, Saat ve Uslup (08.12.2026)</h2>
 <h3>13.1 Talep ve sonuc</h3>
-<p>Kullanici dort konu istedi: model kasmasini/kasilmasini engellemek, modeli tamamen</p>
-<p>RAM&#x27;de tutmak, arka plandaki tum RAM yiyicileri kapatmak (oyun haric), laptopu</p>
-<p>saf guc moduna almak; tarayici ve terminal baglamak; gercek saat/tarih</p>
-<p>gostermek; kufurlu-samimi uslup ayari; 10 Gemini anahtariyla kod desteği.</p>
+<p>Kullanici dort konu istedi: model kasmasini/kasilmasini engellemek, modeli tamamen RAM&#x27;de tutmak, arka plandaki tum RAM yiyicileri kapatmak (oyun haric), laptopu saf guc moduna almak; tarayici ve terminal baglamak; gercek saat/tarih gostermek; kufurlu-samimi uslup ayari; 10 Gemini anahtariyla kod desteği.</p>
 <h3>13.2 Guc plani ve isletim sistemi temizligi</h3>
-<table>
-<tr><th>Islem</th><th>Sonuc</th></tr>
-<tr><td>Guc plani</td><td>&quot;Dengeli&quot; -&gt; <strong>&quot;Yuksek performans&quot;</strong> (Ultimate Performance GUID bu makinede yok, &quot;Not Supported&quot; verdi)</td></tr>
-<tr><td>Islemci taban hizi</td><td>AC&#x27;de <strong>%100</strong> (0x64), maksimum %100; standby/disk zaman asimi 0</td></tr>
-<tr><td>Hibernat</td><td>Kapatilamadi (yonetici yetkisi gerekiyor)</td></tr>
-<tr><td>Defender (MsMpEng)</td><td>Servis <strong>durdurulamadi</strong> (yonetici yetkisi: &quot;cannot be stopped&quot;); <code>Sense</code> durduruldu, <code>WdNisSvc</code> calisiyor</td></tr>
-<tr><td>Defender dislama</td><td><code>MpCmdRun -AddExclusion</code> reddedildi (0x80070667)</td></tr>
-<tr><td>Gameforge (gfclient + 5x WebHelper)</td><td><strong>286 MB</strong> kazanildi</td></tr>
-<tr><td>Intel SUR (esrv)</td><td><strong>141 MB</strong> kazanildi</td></tr>
-<tr><td>Antigravity (6 surec + language_server)</td><td><strong>753 MB</strong> kazanildi</td></tr>
-<tr><td>EdgeWebView2 (13 surec)</td><td><strong>597 MB</strong> kazanildi</td></tr>
-<tr><td><strong>Toplam kazanc</strong></td><td><strong>~1,4 GB</strong> (bos RAM 3,0 GB -&gt; <strong>4,01 GB</strong>)</td></tr>
-</table>
-<p>Korunanlar: <code>metin2client.bin</code> (Phebia oyunu), MiniMax Code (calisan ajan),</p>
-<p>SIYAH BAYRAK (hic dokunulmadi).</p>
+<table><thead><tr><th>Islem</th><th>Sonuc</th></tr></thead><tbody><tr><td>Guc plani</td><td>&quot;Dengeli&quot; -&gt; <strong>&quot;Yuksek performans&quot;</strong> (Ultimate Performance GUID bu makinede yok, &quot;Not Supported&quot; verdi)</td></tr><tr><td>Islemci taban hizi</td><td>AC&#x27;de <strong>%100</strong> (0x64), maksimum %100; standby/disk zaman asimi 0</td></tr><tr><td>Hibernat</td><td>Kapatilamadi (yonetici yetkisi gerekiyor)</td></tr><tr><td>Defender (MsMpEng)</td><td>Servis <strong>durdurulamadi</strong> (yonetici yetkisi: &quot;cannot be stopped&quot;); <code>Sense</code> durduruldu, <code>WdNisSvc</code> calisiyor</td></tr><tr><td>Defender dislama</td><td><code>MpCmdRun -AddExclusion</code> reddedildi (0x80070667)</td></tr><tr><td>Gameforge (gfclient + 5x WebHelper)</td><td><strong>286 MB</strong> kazanildi</td></tr><tr><td>Intel SUR (esrv)</td><td><strong>141 MB</strong> kazanildi</td></tr><tr><td>Antigravity (6 surec + language_server)</td><td><strong>753 MB</strong> kazanildi</td></tr><tr><td>EdgeWebView2 (13 surec)</td><td><strong>597 MB</strong> kazanildi</td></tr><tr><td><strong>Toplam kazanc</strong></td><td><strong>~1,4 GB</strong> (bos RAM 3,0 GB -&gt; <strong>4,01 GB</strong>)</td></tr></tbody></table>
+<p>Korunanlar: <code>metin2client.bin</code> (Phebia oyunu), MiniMax Code (calisan ajan), SIYAH BAYRAK (hic dokunulmadi).</p>
 <h3>13.3 Modeli tamamen RAM&#x27;de tutma ve hiz karsilastirmasi</h3>
-<p>Bu llama.cpp surumunde <code>--no-mmap</code> ve <code>--mlock</code> <strong>yok</strong>; dogru bayrak</p>
-<p><code>--load-mode mmap+mlock</code> (model mmap ile acilir, sonra RAM&#x27;e kilitlenir;</p>
-<p>isletim sistemi sayfa bosaltip modeli diske yazamaz).</p>
+<p>Bu llama.cpp surumunde <code>--no-mmap</code> ve <code>--mlock</code> <strong>yok</strong>; dogru bayrak <code>--load-mode mmap+mlock</code> (model mmap ile acilir, sonra RAM&#x27;e kilitlenir; isletim sistemi sayfa bosaltip modeli diske yazamaz).</p>
 <p><code>app/modelmgr.py</code> bu bayrakla guncellendi (ayrica <code>-t 4 -tb 4</code>).</p>
 <p><strong>Temiz ortam olcumu</strong> (ayni prompt, 120 token, llama-server <code>timings</code>):</p>
-<table>
-<tr><th>Model</th><th>RAM</th><th>Prompt</th><th>Uretim</th><th>Ilk token</th></tr>
-<tr><td><strong>Qwen2.5-1.5B Q4_K_M (hiz)</strong></td><td>1.144 MB</td><td><strong>4,72 tok/sn</strong></td><td><strong>2,08 tok/sn</strong></td><td>~3-5 sn</td></tr>
-<tr><td>Gemma 3 4B Q5_K_M (dengeli)</td><td>2.919 MB</td><td>1,49 tok/sn</td><td><strong>0,76 tok/sn</strong></td><td>~25-30 sn</td></tr>
-</table>
-<p><strong>Sonuc (durust):</strong> Bu makinede (i5-2520M, 2 cekirdek/4 thread) Q4 1.5B model</p>
-<p><strong>2,7 kat daha hizli</strong>. Q5 modeli donanimla degil, yazilimla hizlanir:</p>
-<ul>
-<li>Q8 modeli 0,08-0,09 tok/sn ile pratikte <strong>kullanilamaz</strong> durumdaydi</li>
-<li><code>mmap+mlock</code> + guclu profil + arka plan temizligi ile Q5 <strong>0,76 tok/sn</strong>&#x27;ye</li>
-</ul>
-<p>  cikti (8 kat artti) - yine de Q4&#x27;ten yavas</p>
-<ul>
-<li>Varsayilan <strong>hiz</strong> modelinde kaldi; Q5 <strong>dengeli</strong>, Q8 <strong>kalite</strong> olarak</li>
-</ul>
-<p>  secilebilir (<code>/api/models/activate</code>)</p>
+<table><thead><tr><th>Model</th><th>RAM</th><th>Prompt</th><th>Uretim</th><th>Ilk token</th></tr></thead><tbody><tr><td><strong>Qwen2.5-1.5B Q4_K_M (hiz)</strong></td><td>1.144 MB</td><td><strong>4,72 tok/sn</strong></td><td><strong>2,08 tok/sn</strong></td><td>~3-5 sn</td></tr><tr><td>Gemma 3 4B Q5_K_M (dengeli)</td><td>2.919 MB</td><td>1,49 tok/sn</td><td><strong>0,76 tok/sn</strong></td><td>~25-30 sn</td></tr></tbody></table>
+<p><strong>Sonuc (durust):</strong> Bu makinede (i5-2520M, 2 cekirdek/4 thread) Q4 1.5B model <strong>2,7 kat daha hizli</strong>. Q5 modeli donanimla degil, yazilimla hizlanir:</p>
+<ul><li>Q8 modeli 0,08-0,09 tok/sn ile pratikte <strong>kullanilamaz</strong> durumdaydi</li><li><code>mmap+mlock</code> + guclu profil + arka plan temizligi ile Q5 <strong>0,76 tok/sn</strong>&#x27;ye</li></ul>
+<p>cikti (8 kat artti) - yine de Q4&#x27;ten yavas</p>
+<ul><li>Varsayilan <strong>hiz</strong> modelinde kaldi; Q5 <strong>dengeli</strong>, Q8 <strong>kalite</strong> olarak</li></ul>
+<p>secilebilir (<code>/api/models/activate</code>)</p>
 <h3>13.4 Tarayici araci (<code>app/browser.py</code>, 179 satir)</h3>
-<table>
-<tr><th>Fonksiyon</th><th>Ne yapar</th></tr>
-<tr><td><code>sayfa_oku(url)</code></td><td>Sayfayi acar, HTML&#x27;den okunabilir metin cikarir (script/style atilir, basliklar korunur), ozet + metin doner</td></tr>
-<tr><td><code>indir(url, ad)</code></td><td>Dosyayi <code>data/indirmeler/</code> altina indirir (guvenli ad sanitizasyonu)</td></tr>
-<tr><td><code>komut_calistir(komut)</code></td><td>Cmd komutu: izin listesi (44 komut) + yasakli liste (silme/registry/format/shutdown...) + <code>safety.classify</code> kontrolu</td></tr>
-</table>
-<p>Dogrulama: <code>https://tr.wikipedia.org/wiki/Istanbul</code> -&gt; <strong>200.303 karakter</strong>, 2,2 sn.</p>
-<p><code>python --version</code> -&gt; Python 3.12.8. <code>del C:\x</code> ve <code>shutdown /s</code> -&gt; <strong>engellendi</strong>.</p>
+<table><thead><tr><th>Fonksiyon</th><th>Ne yapar</th></tr></thead><tbody><tr><td><code>sayfa_oku(url)</code></td><td>Sayfayi acar, HTML&#x27;den okunabilir metin cikarir (script/style atilir, basliklar korunur), ozet + metin doner</td></tr><tr><td><code>indir(url, ad)</code></td><td>Dosyayi <code>data/indirmeler/</code> altina indirir (guvenli ad sanitizasyonu)</td></tr><tr><td><code>komut_calistir(komut)</code></td><td>Cmd komutu: izin listesi (44 komut) + yasakli liste (silme/registry/format/shutdown...) + <code>safety.classify</code> kontrolu</td></tr></tbody></table>
+<p>Dogrulama: <code>https://tr.wikipedia.org/wiki/Istanbul</code> -&gt; <strong>200.303 karakter</strong>, 2,2 sn. <code>python --version</code> -&gt; Python 3.12.8. <code>del C:\x</code> ve <code>shutdown /s</code> -&gt; <strong>engellendi</strong>.</p>
 <p>API: <code>GET /api/browser?q=</code>, <code>POST /api/browser/download</code>, <code>POST /api/terminal</code>.</p>
 <h3>13.5 Sohbetten arac cagirma</h3>
 <p>Sunucu mesaji kendisi okur ve araci calistirir:</p>
-<ul>
-<li>URL varsa (veya &quot;girip bak / arayin&quot; kaliplari) -&gt; sayfa acilir, metin modele</li>
-</ul>
-<p>  <code>TARAYICI SONUCU (...)</code> blogu olarak verilir</p>
-<ul>
-<li>Backtick icinde komut + &quot;calistir/derle/terminal&quot; -&gt; komut calisir, cikti</li>
-</ul>
-<p>  <code>TERMINAL SONUCU (...)</code> blogu olarak verilir</p>
+<ul><li>URL varsa (veya &quot;girip bak / arayin&quot; kaliplari) -&gt; sayfa acilir, metin modele</li></ul>
+<p><code>TARAYICI SONUCU (...)</code> blogu olarak verilir</p>
+<ul><li>Backtick icinde komut + &quot;calistir/derle/terminal&quot; -&gt; komut calisir, cikti</li></ul>
+<p><code>TERMINAL SONUCU (...)</code> blogu olarak verilir</p>
 <p>Dogrulama:</p>
-<table>
-<tr><th>Mesaj</th><th>Sonuc</th></tr>
-<tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasina girip bak&quot;</td><td>Tarayici sonucu: &quot;Istanbul - Vikipedi...&quot; (200.303 karakter)</td></tr>
-<tr><td>&quot;terminalde <code>python --version</code> calistir&quot;</td><td>&quot;TERMINAL SONUCU: Python 3.12.8&quot;</td></tr>
-<tr><td>&quot;cmd <code>dir</code> komutunu calistir&quot;</td><td>&quot;TERMINAL SONUCU: Volume in drive C...&quot;</td></tr>
-<tr><td>&quot;bugun hava nasil&quot;</td><td>(bos - tarayici/terminal tetiklenmedi)</td></tr>
-</table>
+<table><thead><tr><th>Mesaj</th><th>Sonuc</th></tr></thead><tbody><tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasina girip bak&quot;</td><td>Tarayici sonucu: &quot;Istanbul - Vikipedi...&quot; (200.303 karakter)</td></tr><tr><td>&quot;terminalde <code>python --version</code> calistir&quot;</td><td>&quot;TERMINAL SONUCU: Python 3.12.8&quot;</td></tr><tr><td>&quot;cmd <code>dir</code> komutunu calistir&quot;</td><td>&quot;TERMINAL SONUCU: Volume in drive C...&quot;</td></tr><tr><td>&quot;bugun hava nasil&quot;</td><td>(bos - tarayici/terminal tetiklenmedi)</td></tr></tbody></table>
 <h3>13.6 Gercek saat/tarih</h3>
-<ul>
-<li><code>GET /api/saat</code> -&gt; saat, tarih, gun adi, ISO, unix, hafta numarasi</li>
-<li>Ust cubukta canli saat (1 sn aralikla), ilk token oncesi dogru zaman</li>
-<li>Sohbet baglamina <code>SISTEM SAATI: 08.12.2026 14:21:25 (yerel saat)</code> eklenir</li>
-</ul>
+<ul><li><code>GET /api/saat</code> -&gt; saat, tarih, gun adi, ISO, unix, hafta numarasi</li><li>Ust cubukta canli saat (1 sn aralikla), ilk token oncesi dogru zaman</li><li>Sohbet baglamina <code>SISTEM SAATI: 08.12.2026 14:21:25 (yerel saat)</code> eklenir</li></ul>
 <h3>13.7 Uslup ayari (kufur)</h3>
 <p><code>GET/POST /api/ustup</code> - uc seviye:</p>
-<table>
-<tr><th>Seviye</th><th>Davranis</th></tr>
-<tr><td><code>kapali</code></td><td>Resmi ve profesyonel</td></tr>
-<tr><td><code>samimi</code> (varsayilan)</td><td>Samimi, arkada gibi; teknik ve dogru kalir</td></tr>
-<tr><td><code>kufurlu</code></td><td>Kaba ve yaratici dil kullanabilir; <strong>abartmaz</strong>, dogru bilgi yine verilir</td></tr>
-</table>
-<p>Ust cubuktaki <strong>Uslup</strong> dugmesi tiklanabilir; secim <code>data/ustup.json</code></p>
-<p>a</p>
-<p>kalici olarak yazilir ve model sistem promptuna eklenir.</p>
+<table><thead><tr><th>Seviye</th><th>Davranis</th></tr></thead><tbody><tr><td><code>kapali</code></td><td>Resmi ve profesyonel</td></tr><tr><td><code>samimi</code> (varsayilan)</td><td>Samimi, arkada gibi; teknik ve dogru kalir</td></tr><tr><td><code>kufurlu</code></td><td>Kaba ve yaratici dil kullanabilir; <strong>abartmaz</strong>, dogru bilgi yine verilir</td></tr></tbody></table>
+<p>Ust cubuktaki <strong>Uslup</strong> dugmesi tiklanabilir; secim <code>data/ustup.json</code> a kalici olarak yazilir ve model sistem promptuna eklenir.</p>
 <h3>13.8 Gemini ile kod desteği</h3>
-<p>10 anahtar (<code>gemini.txt</code>) + 6 model zinciri (<code>gemini-3.6-flash</code> -&gt; <code>gemini-3.8-flash</code>)</p>
-<p>aktif. Kod istekleri <code>mode=worker</code> ile dogrudan Gemini iscine gider; anahtar</p>
-<p>rotasyonu ve hata durumunda zincirdeki sonraki modele gecis mevcut.</p>
+<p>10 anahtar (<code>gemini.txt</code>) + 6 model zinciri (<code>gemini-3.6-flash</code> -&gt; <code>gemini-3.8-flash</code>) aktif. Kod istekleri <code>mode=worker</code> ile dogrudan Gemini iscine gider; anahtar rotasyonu ve hata durumunda zincirdeki sonraki modele gecis mevcut.</p>
 <h3>13.9 Dogrulama tablosu</h3>
-<table>
-<tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr>
-<tr><td>Guc</td><td><code>powercfg /getactivescheme</code></td><td>Yuksek performans</td></tr>
-<tr><td>Islemci</td><td><code>powercfg /query SUB_PROCESSOR PROCTHROTTLEMIN</code></td><td>AC 0x64 (%100)</td></tr>
-<tr><td>RAM</td><td><code>Win32_OperatingSystem</code></td><td><strong>4,01 GB bos</strong> (11,79 GB toplam)</td></tr>
-<tr><td>Model RAM</td><td>gorev yoneticisi</td><td>Q5: 2.919 MB kilitli, Q4: 1.144 MB kilitli</td></tr>
-<tr><td>Model hiz</td><td>llama-server <code>timings</code></td><td>Q4 2,08 / Q5 0,76 tok/sn</td></tr>
-<tr><td>Tarayici</td><td><code>GET /api/browser?q=&lt;wiki&gt;</code></td><td>200.303 karakter, 2,2 sn</td></tr>
-<tr><td>Terminal</td><td><code>POST /api/terminal</code></td><td>Python 3.12.8 (kod 0)</td></tr>
-<tr><td>Guvenlik</td><td><code>POST /api/terminal</code> <code>del</code>/<code>shutdown</code></td><td><strong>engellendi</strong></td></tr>
-<tr><td>Saat</td><td><code>GET /api/saat</code></td><td>14:21:25, Sali, 08.12.2026</td></tr>
-<tr><td>Ustup</td><td><code>POST /api/ustup</code></td><td>samimi -&gt; kufurlu, <code>data/ustup.json</code> yazildi</td></tr>
-<tr><td>Arayuz</td><td>Tarayici/Terminal/Uslup/Saat</td><td>4 panelin 4u de calisti (tarayici: 4391 karakter ekranda)</td></tr>
-<tr><td>Gemini</td><td><code>GET /api/gemini-status</code></td><td>10 anahtar, 6 model, cooldown 0</td></tr>
-<tr><td>Derleme</td><td><code>py_compile</code> (server/browser/modelmgr)</td><td>Tamam</td></tr>
-</table>
+<table><thead><tr><th>Katman</th><th>Yontem</th><th>Sonuc</th></tr></thead><tbody><tr><td>Guc</td><td><code>powercfg /getactivescheme</code></td><td>Yuksek performans</td></tr><tr><td>Islemci</td><td><code>powercfg /query SUB_PROCESSOR PROCTHROTTLEMIN</code></td><td>AC 0x64 (%100)</td></tr><tr><td>RAM</td><td><code>Win32_OperatingSystem</code></td><td><strong>4,01 GB bos</strong> (11,79 GB toplam)</td></tr><tr><td>Model RAM</td><td>gorev yoneticisi</td><td>Q5: 2.919 MB kilitli, Q4: 1.144 MB kilitli</td></tr><tr><td>Model hiz</td><td>llama-server <code>timings</code></td><td>Q4 2,08 / Q5 0,76 tok/sn</td></tr><tr><td>Tarayici</td><td><code>GET /api/browser?q=&lt;wiki&gt;</code></td><td>200.303 karakter, 2,2 sn</td></tr><tr><td>Terminal</td><td><code>POST /api/terminal</code></td><td>Python 3.12.8 (kod 0)</td></tr><tr><td>Guvenlik</td><td><code>POST /api/terminal</code> <code>del</code>/<code>shutdown</code></td><td><strong>engellendi</strong></td></tr><tr><td>Saat</td><td><code>GET /api/saat</code></td><td>14:21:25, Sali, 08.12.2026</td></tr><tr><td>Ustup</td><td><code>POST /api/ustup</code></td><td>samimi -&gt; kufurlu, <code>data/ustup.json</code> yazildi</td></tr><tr><td>Arayuz</td><td>Tarayici/Terminal/Uslup/Saat</td><td>4 panelin 4u de calisti (tarayici: 4391 karakter ekranda)</td></tr><tr><td>Gemini</td><td><code>GET /api/gemini-status</code></td><td>10 anahtar, 6 model, cooldown 0</td></tr><tr><td>Derleme</td><td><code>py_compile</code> (server/browser/modelmgr)</td><td>Tamam</td></tr></tbody></table>
 <hr>
 <h2>12. Sonraki Adim</h2>
-<p>Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada <strong>Faz 4 - Guclendirme</strong> onerisi:</p>
-<p>Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9),</p>
-<p>Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20) yine acik.</p>
-<p>Detayli liste icin bolum 5&#x27;e bakin.</p>
+<p>Faz 1, Faz 2 ve Faz 3 tamamlandi. Sirada <strong>Faz 4 - Guclendirme</strong> onerisi: Yerel HTTP API Konsolu (7), Hizli Notlar + Pano (8), Sistem Tray + Global Kisayol (9), Disk / SSD Saglik Rozeti (19), Klavye Makro Kaydedici (20) yine acik. Detayli liste icin bolum 5&#x27;e bakin.</p>
 <p>Faz 3 icin iki somut oner:</p>
-<ul>
-<li>Ceviri onbellegi bellekten diske (sqlite) tasinip 300 -&gt; 5000 kayit yapilabilir.</li>
-<li>Yerel modelin Turkce ceviri kalitesi onek veri ile guclendirilip Gemini kotasina</li>
-</ul>
-<p>  bagimlilik azaltilabilir (simdilik yerel ceviri kirik cevaplar veriyor; bu yuzden</p>
-<p>  cevap cevirisinde Gemini oncelikli tutuluyor).</p>
+<ul><li>Ceviri onbellegi bellekten diske (sqlite) tasinip 300 -&gt; 5000 kayit yapilabilir.</li><li>Yerel modelin Turkce ceviri kalitesi onek veri ile guclendirilip Gemini kotasina</li></ul>
+<p>bagimlilik azaltilabilir (simdilik yerel ceviri kirik cevaplar veriyor; bu yuzden cevap cevirisinde Gemini oncelikli tutuluyor).</p>
 <h2>14. v1.12.1 - Arac Birligi ve Duzeltmeler</h2>
 <h3>14.1 Tarayici + terminal + indirme ayni mesajda</h3>
-<p><code>app/server.py</code> -&gt; <code>_tarayici_arac()</code> artik erken donus yapmiyor. Once tum</p>
-<p>bloklar toplanir, sonra birlikte modele verilir:</p>
-<table>
-<tr><th>Tetikleyici</th><th>Arac</th><th>Modele giden blok</th></tr>
-<tr><td>Backtick icinde komut + &quot;calistir/derle/terminal&quot;</td><td><code>browser.komut_calistir</code></td><td><code>TERMINAL SONUCU (...)</code></td></tr>
-<tr><td>URL / &quot;girip bak&quot; / &quot;webde ara&quot;</td><td><code>browser.sayfa_oku</code></td><td><code>TARAYICI SONUCU (...)</code></td></tr>
-<tr><td>URL + &quot;indir / kaydet&quot;</td><td><code>browser.indir</code></td><td><code>INDIRME SONUCU (...) dosya kaydedildi: &lt;yol&gt; (&lt;bayt&gt; bayt)</code></td></tr>
-</table>
+<p><code>app/server.py</code> -&gt; <code>_tarayici_arac()</code> artik erken donus yapmiyor. Once tum bloklar toplanir, sonra birlikte modele verilir:</p>
+<table><thead><tr><th>Tetikleyici</th><th>Arac</th><th>Modele giden blok</th></tr></thead><tbody><tr><td>Backtick icinde komut + &quot;calistir/derle/terminal&quot;</td><td><code>browser.komut_calistir</code></td><td><code>TERMINAL SONUCU (...)</code></td></tr><tr><td>URL / &quot;girip bak&quot; / &quot;webde ara&quot;</td><td><code>browser.sayfa_oku</code></td><td><code>TARAYICI SONUCU (...)</code></td></tr><tr><td>URL + &quot;indir / kaydet&quot;</td><td><code>browser.indir</code></td><td><code>INDIRME SONUCU (...) dosya kaydedildi: &lt;yol&gt; (&lt;bayt&gt; bayt)</code></td></tr></tbody></table>
 <p>Dogrulama (canli, <code>server._tarayici_arac</code> cagrisi):</p>
-<table>
-<tr><th>Mesaj</th><th>Sonuc</th></tr>
-<tr><td>&quot;terminalde <code>python --version</code> calistir ve https://tr.wikipedia.org/wiki/Istanbul sayfasina girip 3 cumle ozetle&quot;</td><td>1.511 karakter: once TERMINAL SONUCU (Python 3.12.8), sonra TARAYICI SONUCU (Istanbul - Vikipedi)</td></tr>
-<tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasini indir&quot;</td><td>INDIRME SONUCU: <code>data\indirmeler\Istanbul</code> (1.708.082 bayt)</td></tr>
-<tr><td>&quot;bugun hava nasil&quot;</td><td>bos (arac tetiklenmedi)</td></tr>
-</table>
+<table><thead><tr><th>Mesaj</th><th>Sonuc</th></tr></thead><tbody><tr><td>&quot;terminalde <code>python --version</code> calistir ve https://tr.wikipedia.org/wiki/Istanbul sayfasina girip 3 cumle ozetle&quot;</td><td>1.511 karakter: once TERMINAL SONUCU (Python 3.12.8), sonra TARAYICI SONUCU (Istanbul - Vikipedi)</td></tr><tr><td>&quot;https://tr.wikipedia.org/wiki/Istanbul sayfasini indir&quot;</td><td>INDIRME SONUCU: <code>data\indirmeler\Istanbul</code> (1.708.082 bayt)</td></tr><tr><td>&quot;bugun hava nasil&quot;</td><td>bos (arac tetiklenmedi)</td></tr></tbody></table>
 <h3>14.2 Arac sonucu varsa Gemini iscine gitmez</h3>
-<p>Mesaj once &quot;is gorevi&quot; sayilip Gemini iscine gonderiliyordu; oysa tarayici ve</p>
-<p>terminal aracini calistiran sunucunun kendisidir. Artik kural:</p>
-<ul>
-<li>Sunucu araci sonuc aldiysa (<code>arac_tamam</code>) mesaj Gemini iscine <strong>gonderilmez</strong>;</li>
-</ul>
-<p>  sonuc model baglamina eklenir ve yerel model cevaplar (daha hizli, dogrudan).</p>
-<ul>
-<li><code>mode=worker</code> ile gelen isteklerde bu kural uygulanmaz; isciye gider.</li>
-</ul>
+<p>Mesaj once &quot;is gorevi&quot; sayilip Gemini iscine gonderiliyordu; oysa tarayici ve terminal aracini calistiran sunucunun kendisidir. Artik kural:</p>
+<ul><li>Sunucu araci sonuc aldiysa (<code>arac_tamam</code>) mesaj Gemini iscine <strong>gonderilmez</strong>;</li></ul>
+<p>sonuc model baglamina eklenir ve yerel model cevaplar (daha hizli, dogrudan).</p>
+<ul><li><code>mode=worker</code> ile gelen isteklerde bu kural uygulanmaz; isciye gider.</li></ul>
 <h3>14.3 Canli kod surumu yeniden baslatma</h3>
-<p>Uygulama <code>app/</code> klasorunu diskten yukler (PyInstaller paketine gomulmez), bu</p>
-<p>yuzden <strong>kod degistikten sonra Jarvis yeniden baslatilmalidir</strong>. Aksi halde</p>
-<p>sunucu eski <code>server.py</code> ile calisir. Bu turde yeni uclar eklenmis, sunucu</p>
-<p>14:26:47de ayaktaydi ve 14:28:42deki degisiklik gorunmedi; yeniden baslatma</p>
-<p>ile duzeldi (piyasa/sohbet testi ancak bundan sonra duzgun calisti).</p>
+<p>Uygulama <code>app/</code> klasorunu diskten yukler (PyInstaller paketine gomulmez), bu yuzden <strong>kod degistikten sonra Jarvis yeniden baslatilmalidir</strong>. Aksi halde sunucu eski <code>server.py</code> ile calisir. Bu turde yeni uclar eklenmis, sunucu 14:26:47de ayaktaydi ve 14:28:42deki degisiklik gorunmedi; yeniden baslatma ile duzeldi (piyasa/sohbet testi ancak bundan sonra duzgun calisti).</p>
 <h3>14.4 Kaynak agacinda gecici dosya filtresi</h3>
-<p><code>tools/sync-kaynak.ps1</code> artik <code>_</code> onekiyle baslayan gecici dosyalari kaynak</p>
-<p>agacina aktarmaz; calisma agacinda kalir, depoya girmez.</p>
+<p><code>tools/sync-kaynak.ps1</code> artik <code>_</code> onekiyle baslayan gecici dosyalari kaynak agacina aktarmaz; calisma agacinda kalir, depoya girmez.</p>
 <h3>14.5 Dogrulama tablosu (v1.12.1)</h3>
-<table>
-<tr><th>Kontrol</th><th>Sonuc</th></tr>
-<tr><td><code>py_compile app/server.py</code></td><td>Tamam</td></tr>
-<tr><td><code>_tarayici_arac</code> 3 senaryo</td><td>1.511 / 168 / 0 karakter</td></tr>
-<tr><td>Sohbet -&gt; browser olayi</td><td><code>{&quot;type&quot;:&quot;browser&quot;,&quot;ok&quot;:true}</code> uretildi</td></tr>
-<tr><td>Sohbet -&gt; sistem eslesme</td><td>&quot;Istanbul Anlik Hava&quot; + &quot;Istanbul Hava Durumu (wttr)&quot;</td></tr>
-<tr><td>Sohbet -&gt; arastirma</td><td>4 sonuc (acil_durum, cografi)</td></tr>
-<tr><td>Eski kod tuzagi</td><td>Sunucu yeniden baslatildi, yeni kod dogrulandi</td></tr>
-</table>
+<table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>py_compile app/server.py</code></td><td>Tamam</td></tr><tr><td><code>_tarayici_arac</code> 3 senaryo</td><td>1.511 / 168 / 0 karakter</td></tr><tr><td>Sohbet -&gt; browser olayi</td><td><code>{&quot;type&quot;:&quot;browser&quot;,&quot;ok&quot;:true}</code> uretildi</td></tr><tr><td>Sohbet -&gt; sistem eslesme</td><td>&quot;Istanbul Anlik Hava&quot; + &quot;Istanbul Hava Durumu (wttr)&quot;</td></tr><tr><td>Sohbet -&gt; arastirma</td><td>4 sonuc (acil_durum, cografi)</td></tr><tr><td>Eski kod tuzagi</td><td>Sunucu yeniden baslatildi, yeni kod dogrulandi</td></tr></tbody></table>
 <h2>15. v1.13.0 - Konusma Ani Motoru (40 yeni ozellik)</h2>
-<p>Tek cumlede: **kullanici konusma aninda ne istiyorsa sistem onu kendisi</p>
-<p>buluyor, dogru araclari kendiliginden calistiriyor ve hepsini tek pakette</p>
-<p>modele veriyor.** Sistem uc yeni modul ile genisletildi.</p>
+<p>Tek cumlede: <strong>kullanici konusma aninda ne istiyorsa sistem onu kendisi buluyor, dogru araclari kendiliginden calistiriyor ve hepsini tek pakette modele veriyor.</strong> Sistem uc yeni modul ile genisletildi.</p>
 <h3>15.1 Yeni moduller</h3>
-<table>
-<tr><th>Modul</th><th>Rolu</th></tr>
-<tr><td><code>app/orchestrator.py</code></td><td>Konusma Ani Motoru: niyet, varlik, zaman, baglam devralma, guven, netlestirme, oneri, kaynak, sistem secimi</td></tr>
-<tr><td><code>app/uretim.py</code></td><td>Yapilacaklar, notlar, dogal dil hesap, tarih/birim hesabi, karsilastirma, plan cikarimi, kontrol listesi</td></tr>
-<tr><td><code>app/saglik.py</code></td><td>Alt sistem sagligi, devre kesici, ustel geri cekilmeli yeniden deneme, aksiyon onerileri</td></tr>
-</table>
+<table><thead><tr><th>Modul</th><th>Rolu</th></tr></thead><tbody><tr><td><code>app/orchestrator.py</code></td><td>Konusma Ani Motoru: niyet, varlik, zaman, baglam devralma, guven, netlestirme, oneri, kaynak, sistem secimi</td></tr><tr><td><code>app/uretim.py</code></td><td>Yapilacaklar, notlar, dogal dil hesap, tarih/birim hesabi, karsilastirma, plan cikarimi, kontrol listesi</td></tr><tr><td><code>app/saglik.py</code></td><td>Alt sistem sagligi, devre kesici, ustel geri cekilmeli yeniden deneme, aksiyon onerileri</td></tr></tbody></table>
 <h3>15.2 Ozellik haritasi (40 ozellik)</h3>
 <p><strong>Konusma Ani Motoru - 18 ozellik</strong></p>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
-<tr><td>N01</td><td>Niyet tespiti</td><td>18 niyet sinifi, LLM cagrisi yok, kelime agirlikli</td></tr>
-<tr><td>N02</td><td>Slot cikarimi</td><td>sehir, para, ulke, sayi, tarih, saat, dosya, url, dil</td></tr>
-<tr><td>N03</td><td>Varlik cozumleme</td><td>yazim hatalari ve kisaltmalar (izmir, TR, USD)</td></tr>
-<tr><td>N04</td><td>Zaman cozumleme</td><td>bugun/yarin/dun, N gun sonra, gecen hafta/ay, 15.01.2027, 15 ocak</td></tr>
-<tr><td>N05</td><td>Baglam devralma</td><td>&quot;peki onun fiyati?&quot; -&gt; onceki turden sehir/para</td></tr>
-<tr><td>N06</td><td>Coklu niyet</td><td>tek mesajda birden fazla istek (esik: en iyi puanin %55i)</td></tr>
-<tr><td>N07</td><td>Guven skoru</td><td>mesaj uzunlugu + varlik varligi ile tazelenir</td></tr>
-<tr><td>N08</td><td>Netlestirme istemi</td><td>guven &lt; 0.55 ise modele &quot;once netlestir&quot; talimati</td></tr>
-<tr><td>N09</td><td>Tekrar yakalama</td><td>normalize karmayla 120 sn icinde ayni istek</td></tr>
-<tr><td>N10</td><td>Baglam butcesi</td><td>oncelik sirasiyla kirpma (2200 karakter)</td></tr>
-<tr><td>N11</td><td>Takip onerisi</td><td>cevaptan sonra 3 tiklanabilir soru</td></tr>
-<tr><td>N12</td><td>Tazelik rozeti</td><td>canli / dk once / saat once / gun once</td></tr>
-<tr><td>N13</td><td>Kaynak izleme</td><td>hangi arac hangi veriyi getirdi (provenance)</td></tr>
-<tr><td>N14</td><td>Celiski kontrolu</td><td>ayni konuda farkli degerlerde uyari</td></tr>
-<tr><td>N15</td><td>Konu etiketi</td><td>konusma iceriginden kisa etiket</td></tr>
-<tr><td>N16</td><td>Sohbet ozeti</td><td>son 6 turun ozeti</td></tr>
-<tr><td>N17</td><td>Sistem secimi</td><td>niyet + varlikla katalogdan dogru sistemi secer</td></tr>
-<tr><td>N18</td><td>Hizli eylem sablonu</td><td>8 sablon (hava, doviz, deprem, haber, spor, wiki, tarayici, terminal)</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Islev</th></tr></thead><tbody><tr><td>N01</td><td>Niyet tespiti</td><td>18 niyet sinifi, LLM cagrisi yok, kelime agirlikli</td></tr><tr><td>N02</td><td>Slot cikarimi</td><td>sehir, para, ulke, sayi, tarih, saat, dosya, url, dil</td></tr><tr><td>N03</td><td>Varlik cozumleme</td><td>yazim hatalari ve kisaltmalar (izmir, TR, USD)</td></tr><tr><td>N04</td><td>Zaman cozumleme</td><td>bugun/yarin/dun, N gun sonra, gecen hafta/ay, 15.01.2027, 15 ocak</td></tr><tr><td>N05</td><td>Baglam devralma</td><td>&quot;peki onun fiyati?&quot; -&gt; onceki turden sehir/para</td></tr><tr><td>N06</td><td>Coklu niyet</td><td>tek mesajda birden fazla istek (esik: en iyi puanin %55i)</td></tr><tr><td>N07</td><td>Guven skoru</td><td>mesaj uzunlugu + varlik varligi ile tazelenir</td></tr><tr><td>N08</td><td>Netlestirme istemi</td><td>guven &lt; 0.55 ise modele &quot;once netlestir&quot; talimati</td></tr><tr><td>N09</td><td>Tekrar yakalama</td><td>normalize karmayla 120 sn icinde ayni istek</td></tr><tr><td>N10</td><td>Baglam butcesi</td><td>oncelik sirasiyla kirpma (2200 karakter)</td></tr><tr><td>N11</td><td>Takip onerisi</td><td>cevaptan sonra 3 tiklanabilir soru</td></tr><tr><td>N12</td><td>Tazelik rozeti</td><td>canli / dk once / saat once / gun once</td></tr><tr><td>N13</td><td>Kaynak izleme</td><td>hangi arac hangi veriyi getirdi (provenance)</td></tr><tr><td>N14</td><td>Celiski kontrolu</td><td>ayni konuda farkli degerlerde uyari</td></tr><tr><td>N15</td><td>Konu etiketi</td><td>konusma iceriginden kisa etiket</td></tr><tr><td>N16</td><td>Sohbet ozeti</td><td>son 6 turun ozeti</td></tr><tr><td>N17</td><td>Sistem secimi</td><td>niyet + varlikla katalogdan dogru sistemi secer</td></tr><tr><td>N18</td><td>Hizli eylem sablonu</td><td>8 sablon (hava, doviz, deprem, haber, spor, wiki, tarayici, terminal)</td></tr></tbody></table>
 <p><strong>Uretkenlik - 9 ozellik</strong></p>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
-<tr><td>U01</td><td>Yapilacak listesi</td><td>ekle / listele / tamamla / sil (kalici)</td></tr>
-<tr><td>U02</td><td>Not alma</td><td>baslik + icerik, kalici</td></tr>
-<tr><td>U03</td><td>Dogal dil hesap</td><td>&quot;yuz on bes arti otuz&quot; = 145, yuzde, kare, faktoriyel, asal</td></tr>
-<tr><td>U04</td><td>Tarih hesabi</td><td>&quot;2 gun kac saat&quot; = 48, &quot;3 gun sonra&quot; = 11.12.2026</td></tr>
-<tr><td>U05</td><td>Birim donusturme</td><td>km-mil, kg-lb, C-F, saat-dk, m3-l</td></tr>
-<tr><td>U06</td><td>Karsilastirma</td><td>iki doviz / iki sehir yan yana</td></tr>
-<tr><td>U07</td><td>Plan cikarimi</td><td>metinden eylem adimlari</td></tr>
-<tr><td>U08</td><td>Kontrol listesi</td><td>[x] / [ ] isaretlerinden tamamlanma ozeti</td></tr>
-<tr><td>U09</td><td>Hizli sablon</td><td>12 tek tiklamali istek sablonu</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Islev</th></tr></thead><tbody><tr><td>U01</td><td>Yapilacak listesi</td><td>ekle / listele / tamamla / sil (kalici)</td></tr><tr><td>U02</td><td>Not alma</td><td>baslik + icerik, kalici</td></tr><tr><td>U03</td><td>Dogal dil hesap</td><td>&quot;yuz on bes arti otuz&quot; = 145, yuzde, kare, faktoriyel, asal</td></tr><tr><td>U04</td><td>Tarih hesabi</td><td>&quot;2 gun kac saat&quot; = 48, &quot;3 gun sonra&quot; = 11.12.2026</td></tr><tr><td>U05</td><td>Birim donusturme</td><td>km-mil, kg-lb, C-F, saat-dk, m3-l</td></tr><tr><td>U06</td><td>Karsilastirma</td><td>iki doviz / iki sehir yan yana</td></tr><tr><td>U07</td><td>Plan cikarimi</td><td>metinden eylem adimlari</td></tr><tr><td>U08</td><td>Kontrol listesi</td><td>[x] / [ ] isaretlerinden tamamlanma ozeti</td></tr><tr><td>U09</td><td>Hizli sablon</td><td>12 tek tiklamali istek sablonu</td></tr></tbody></table>
 <p><strong>Saglik ve kendi kendini onarma - 8 ozellik</strong></p>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
-<tr><td>S01</td><td>Alt sistem raporu</td><td>model, korpus, gemini, sistemler, tarayici, terminal, kaynak</td></tr>
-<tr><td>S02</td><td>Devre kesici</td><td>cok hata veren servis 60 sn devre disi</td></tr>
-<tr><td>S03</td><td>Retry + backoff</td><td>ustel geri cekilmeyle 3 deneme</td></tr>
-<tr><td>S04</td><td>Model kontrolu</td><td>llama-server /v1/models canli sorgusu</td></tr>
-<tr><td>S05</td><td>Korpus kontrolu</td><td>belge sayisi ve dosya boyutu</td></tr>
-<tr><td>S06</td><td>Gemini kontrolu</td><td>anahtar havuzu ve model zinciri</td></tr>
-<tr><td>S07</td><td>Kaynak kontrolu</td><td>disk bos alan ve RAM bos alan</td></tr>
-<tr><td>S08</td><td>Aksiyon onerisi</td><td>hataya gore aksiyon metni (disk/RAM/indeks/anahtar)</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Islev</th></tr></thead><tbody><tr><td>S01</td><td>Alt sistem raporu</td><td>model, korpus, gemini, sistemler, tarayici, terminal, kaynak</td></tr><tr><td>S02</td><td>Devre kesici</td><td>cok hata veren servis 60 sn devre disi</td></tr><tr><td>S03</td><td>Retry + backoff</td><td>ustel geri cekilmeyle 3 deneme</td></tr><tr><td>S04</td><td>Model kontrolu</td><td>llama-server /v1/models canli sorgusu</td></tr><tr><td>S05</td><td>Korpus kontrolu</td><td>belge sayisi ve dosya boyutu</td></tr><tr><td>S06</td><td>Gemini kontrolu</td><td>anahtar havuzu ve model zinciri</td></tr><tr><td>S07</td><td>Kaynak kontrolu</td><td>disk bos alan ve RAM bos alan</td></tr><tr><td>S08</td><td>Aksiyon onerisi</td><td>hataya gore aksiyon metni (disk/RAM/indeks/anahtar)</td></tr></tbody></table>
 <p><strong>Sistem kayit defteri - 5 ozellik</strong></p>
-<table>
-<tr><th>#</th><th>Ozellik</th><th>Islev</th></tr>
-<tr><td>K01</td><td>Sonuc onbellegi</td><td>60 sn ayni sorgu tekrar calismaz</td></tr>
-<tr><td>K02</td><td>Toplu calistirma</td><td>en fazla 6 sistem tek turda</td></tr>
-<tr><td>K03</td><td>Bulanik arama</td><td>kimlik/ad/not/kategori skoru</td></tr>
-<tr><td>K04</td><td>Katalog sagligi</td><td>tekrar id, URL eksikleri, kategori sayisi</td></tr>
-<tr><td>K05</td><td>Motor entegrasyonu</td><td>niyet + varlikla otomatik sistem secimi</td></tr>
-</table>
+<table><thead><tr><th>#</th><th>Ozellik</th><th>Islev</th></tr></thead><tbody><tr><td>K01</td><td>Sonuc onbellegi</td><td>60 sn ayni sorgu tekrar calismaz</td></tr><tr><td>K02</td><td>Toplu calistirma</td><td>en fazla 6 sistem tek turda</td></tr><tr><td>K03</td><td>Bulanik arama</td><td>kimlik/ad/not/kategori skoru</td></tr><tr><td>K04</td><td>Katalog sagligi</td><td>tekrar id, URL eksikleri, kategori sayisi</td></tr><tr><td>K05</td><td>Motor entegrasyonu</td><td>niyet + varlikla otomatik sistem secimi</td></tr></tbody></table>
 <h3>15.3 Sunucu uclari (12 yeni)</h3>
-<table>
-<tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr>
-<tr><td>GET</td><td><code>/api/niyet</code></td><td>Mesaj analizi: niyet, guven, varliklar, secilecek sistemler, oneriler</td></tr>
-<tr><td>GET</td><td><code>/api/komut-paleti</code></td><td>Butun araclar, sistemler ve sablonlar tek listede</td></tr>
-<tr><td>GET/POST</td><td><code>/api/todos</code></td><td>Yapilacak listesi: listele / ekle</td></tr>
-<tr><td>POST</td><td><code>/api/todos/tamamla</code></td><td>Madde durumunu degistirir</td></tr>
-<tr><td>POST</td><td><code>/api/todos/sil</code></td><td>Maddeyi siler</td></tr>
-<tr><td>GET/POST</td><td><code>/api/notlar</code></td><td>Notlar: listele / ekle</td></tr>
-<tr><td>GET</td><td><code>/api/hesap</code></td><td>Dogal dil hesabi, tarih hesabi, birim donusturme</td></tr>
-<tr><td>GET</td><td><code>/api/plan</code></td><td>Metinden eylem adimlari</td></tr>
-<tr><td>GET</td><td><code>/api/kontrol</code></td><td>Kontrol listesi durumu</td></tr>
-<tr><td>GET</td><td><code>/api/saglik</code></td><td>Alt sistem raporu + aksiyon onerileri</td></tr>
-<tr><td>POST</td><td><code>/api/systems/run-batch</code></td><td>Toplu sistem calistirma</td></tr>
-<tr><td>GET</td><td><code>/api/systems/health</code></td><td>Katalog sagligi</td></tr>
-<tr><td>GET</td><td><code>/api/systems/search</code></td><td>Bulanik sistem aramasi</td></tr>
-</table>
+<table><thead><tr><th>Metot</th><th>Yol</th><th>Aciklama</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/niyet</code></td><td>Mesaj analizi: niyet, guven, varliklar, secilecek sistemler, oneriler</td></tr><tr><td>GET</td><td><code>/api/komut-paleti</code></td><td>Butun araclar, sistemler ve sablonlar tek listede</td></tr><tr><td>GET/POST</td><td><code>/api/todos</code></td><td>Yapilacak listesi: listele / ekle</td></tr><tr><td>POST</td><td><code>/api/todos/tamamla</code></td><td>Madde durumunu degistirir</td></tr><tr><td>POST</td><td><code>/api/todos/sil</code></td><td>Maddeyi siler</td></tr><tr><td>GET/POST</td><td><code>/api/notlar</code></td><td>Notlar: listele / ekle</td></tr><tr><td>GET</td><td><code>/api/hesap</code></td><td>Dogal dil hesabi, tarih hesabi, birim donusturme</td></tr><tr><td>GET</td><td><code>/api/plan</code></td><td>Metinden eylem adimlari</td></tr><tr><td>GET</td><td><code>/api/kontrol</code></td><td>Kontrol listesi durumu</td></tr><tr><td>GET</td><td><code>/api/saglik</code></td><td>Alt sistem raporu + aksiyon onerileri</td></tr><tr><td>POST</td><td><code>/api/systems/run-batch</code></td><td>Toplu sistem calistirma</td></tr><tr><td>GET</td><td><code>/api/systems/health</code></td><td>Katalog sagligi</td></tr><tr><td>GET</td><td><code>/api/systems/search</code></td><td>Bulanik sistem aramasi</td></tr></tbody></table>
 <h3>15.4 Sohbet akisina baglanma</h3>
-<ul>
-<li><strong>Niyet olayi</strong> (<code>niyet</code>): ekranda &quot;Hava durumu - istanbul (guven 72%)&quot; rozeti</li>
-<li><strong>Ilerleme olayi</strong> (<code>ilerleme</code>): &quot;canli veri toplandi&quot; satiri</li>
-<li><strong>Oneri olayi</strong> (<code>oneriler</code>): cevaptan sonra 3 tiklanabilir cip</li>
-<li><strong>Kaynak olayi</strong> (<code>kaynak</code>): hangi aracin hangi veriyi getirdigi</li>
-<li><strong>Paralel veri toplama</strong>: hava, web, sistem kayit defteri, tarayici/terminal</li>
-</ul>
-<p>  <code>asyncio.gather</code> ile ayni anda toplanir; toplam sure en yavasina esittir</p>
-<p>  (eskiden sirayli calisiyordu)</p>
-<ul>
-<li><strong>Baglam butcesi</strong>: en onemli bloklar once, toplam 2200 karakter</li>
-<li><strong>Sistem doldurma</strong>: eslesme 2 sistem bulamazsa motor kendi secimini calistirir</li>
-</ul>
+<ul><li><strong>Niyet olayi</strong> (<code>niyet</code>): ekranda &quot;Hava durumu - istanbul (guven 72%)&quot; rozeti</li><li><strong>Ilerleme olayi</strong> (<code>ilerleme</code>): &quot;canli veri toplandi&quot; satiri</li><li><strong>Oneri olayi</strong> (<code>oneriler</code>): cevaptan sonra 3 tiklanabilir cip</li><li><strong>Kaynak olayi</strong> (<code>kaynak</code>): hangi aracin hangi veriyi getirdigi</li><li><strong>Paralel veri toplama</strong>: hava, web, sistem kayit defteri, tarayici/terminal</li></ul>
+<p><code>asyncio.gather</code> ile ayni anda toplanir; toplam sure en yavasina esittir (eskiden sirayli calisiyordu)</p>
+<ul><li><strong>Baglam butcesi</strong>: en onemli bloklar once, toplam 2200 karakter</li><li><strong>Sistem doldurma</strong>: eslesme 2 sistem bulamazsa motor kendi secimini calistirir</li></ul>
 <h3>15.5 Arayuz</h3>
-<table>
-<tr><th>Bilesen</th><th>Aciklama</th></tr>
-<tr><td>Komut paleti</td><td><code>Ctrl+K</code> veya &quot;Palet&quot; dugmesi; araclar + sistemler + sablonlar; ok tuslari + Enter</td></tr>
-<tr><td>Ilerleme seridi</td><td>Canli adim gostergesi + niyet/guven rozeti</td></tr>
-<tr><td>Takip cipleri</td><td>Cevaptan sonra 3 onek sorusu (tiklanabilir)</td></tr>
-<tr><td>Gorevler sekmesi</td><td>Yapilacaklar + notlar (ekle, isaretle, sil)</td></tr>
-<tr><td>Saglik sekmesi</td><td>Alt sistem satirlari + aksiyon onerileri</td></tr>
-</table>
+<table><thead><tr><th>Bilesen</th><th>Aciklama</th></tr></thead><tbody><tr><td>Komut paleti</td><td><code>Ctrl+K</code> veya &quot;Palet&quot; dugmesi; araclar + sistemler + sablonlar; ok tuslari + Enter</td></tr><tr><td>Ilerleme seridi</td><td>Canli adim gostergesi + niyet/guven rozeti</td></tr><tr><td>Takip cipleri</td><td>Cevaptan sonra 3 onek sorusu (tiklanabilir)</td></tr><tr><td>Gorevler sekmesi</td><td>Yapilacaklar + notlar (ekle, isaretle, sil)</td></tr><tr><td>Saglik sekmesi</td><td>Alt sistem satirlari + aksiyon onerileri</td></tr></tbody></table>
 <h3>15.6 Akicilik onlemleri</h3>
-<table>
-<tr><th>Onlem</th><th>Etki</th></tr>
-<tr><td><code>asyncio.gather</code> ile paralel veri toplama</td><td>4 arac es zamanli, toplam sure en yavasina esit</td></tr>
-<tr><td>Sistem onbellegi (60 sn)</td><td>tekrar eden sorgu aninda doner</td></tr>
-<tr><td>Baglam butcesi (2200 karakter)</td><td>ilk token gecikmesi azalir</td></tr>
-<tr><td><code>llama-server</code> onceligi High</td><td>islemci rekabetinde modele oncelik</td></tr>
-<tr><td>Tasma sunucu (eski 8090) kapatildi</td><td>~%33 CPU geri kazandi</td></tr>
-</table>
+<table><thead><tr><th>Onlem</th><th>Etki</th></tr></thead><tbody><tr><td><code>asyncio.gather</code> ile paralel veri toplama</td><td>4 arac es zamanli, toplam sure en yavasina esit</td></tr><tr><td>Sistem onbellegi (60 sn)</td><td>tekrar eden sorgu aninda doner</td></tr><tr><td>Baglam butcesi (2200 karakter)</td><td>ilk token gecikmesi azalir</td></tr><tr><td><code>llama-server</code> onceligi High</td><td>islemci rekabetinde modele oncelik</td></tr><tr><td>Tasma sunucu (eski 8090) kapatildi</td><td>~%33 CPU geri kazandi</td></tr></tbody></table>
 <h3>15.7 Dogrulama</h3>
-<table>
-<tr><th>Test</th><th>Sonuc</th></tr>
-<tr><td><code>tools/test-v13.py --canli</code></td><td><strong>92 gecti, 0 kaldi</strong></td></tr>
-<tr><td><code>tools/test-systems.py</code></td><td>25/25 canli sistem, 484 kayit</td></tr>
-<tr><td><code>tools/test-corpus.py</code></td><td>58/58</td></tr>
-<tr><td><code>tools/test-gemini-dev.py</code></td><td>29/29</td></tr>
-<tr><td>Sohbet (arayuzden)</td><td>niyet rozeti + ilerleme + 3 oneri cipi</td></tr>
-<tr><td>Komut paleti (arayuzden)</td><td>12 sablon + 8 arac listelendi</td></tr>
-<tr><td>Saglik paneli (arayuzden)</td><td>7 alt sistem + oneri satiri</td></tr>
-<tr><td>Yerel indeks (v1.12den devam)</td><td><strong>82.169 belge</strong>, dil_bilgi 48.610 Wikipedia belgesi</td></tr>
-</table>
+<table><thead><tr><th>Test</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>tools/test-v13.py --canli</code></td><td><strong>92 gecti, 0 kaldi</strong></td></tr><tr><td><code>tools/test-systems.py</code></td><td>25/25 canli sistem, 484 kayit</td></tr><tr><td><code>tools/test-corpus.py</code></td><td>58/58</td></tr><tr><td><code>tools/test-gemini-dev.py</code></td><td>29/29</td></tr><tr><td>Sohbet (arayuzden)</td><td>niyet rozeti + ilerleme + 3 oneri cipi</td></tr><tr><td>Komut paleti (arayuzden)</td><td>12 sablon + 8 arac listelendi</td></tr><tr><td>Saglik paneli (arayuzden)</td><td>7 alt sistem + oneri satiri</td></tr><tr><td>Yerel indeks (v1.12den devam)</td><td><strong>82.169 belge</strong>, dil_bilgi 48.610 Wikipedia belgesi</td></tr></tbody></table>
 <hr>
-<p><em>Jarvis v1.13.0 - Gelistirme Raporu - 8 Aralik 2026</em></p></body></html>
+<p><em>Jarvis v1.13.0 - Gelistirme Raporu - 8 Aralik 2026</em></p>
+<h2>16. v1.14.0 - Donanim, Model Tarayicisi, Gorsel, Kontrol, Bakim</h2>
+<p>Tek cumlede: <strong>sistem artik kendi cihazini taniyor, kullanicinin cihazina gore model ve baglam seciyor, modelin tarayicisini gorunur sekilde aciyor, klavyeyi ve fareyi kullanip her adimi canli izletiyor, gorselleri goruyor ve bilgisayari guvenli sekilde hizlandiriyor.</strong></p>
+<h3>16.1 Yeni moduller (5 adet)</h3>
+<table><thead><tr><th>Modul</th><th>Rolu</th></tr></thead><tbody><tr><td><code>app/donanim.py</code></td><td>CPU/RAM/GPU/disk taramasi, model katalogu, otomatik indirme, donanime gore model + baglam secimi</td></tr><tr><td><code>app/tarayici_kopru.py</code></td><td>Model tarayicisi: Edge/Chrome uzaktan denetim (CDP), canli sekme listesi, pencere onizlemesi</td></tr><tr><td><code>app/gorsel.py</code></td><td>Gorsel gorme: Gemini vision + yerel multimodal (mmproj) + ekran goruntusu analizi</td></tr><tr><td><code>app/kontrol.py</code></td><td>Klavye/fare kontrolu (ctypes), canli ekran onizlemesi, eylem gunlugu, acil guvenlik anahtari</td></tr><tr><td><code>app/temizlik.py</code></td><td>Guvenli temizlik (10 guvenli hedef), hizlilik analizi, korunan klasor duvari</td></tr></tbody></table>
+<h3>16.2 Baglam duzeltmesi: 256 -&gt; 16K</h3>
+<table><thead><tr><th>Sorun</th><th>Neden</th><th>Cozum</th></tr></thead><tbody><tr><td>Arayuzde &quot;Baglam 256&quot; gorunuyordu</td><td>Arayuz <strong>kullanilan</strong> tokeni gosteriyordu, limiti degil</td><td><code>metaCtx</code> artik &quot;16K - 256 dolu&quot; bicimini gosteriyor</td></tr><tr><td>Degisken baglam butcesi 1.200 token ile kilitliydi</td><td><code>MAX_PROMPT_TOKENS = 1200</code> sabit</td><td>Dinamik: <code>min(6000, ACTIVE_CTX - 1600)</code></td></tr><tr><td>Sohbet baglami 2.200 karakter ile kirpiliyordu</td><td><code>baglam_butce(..., 2200)</code></td><td>Dinamik: <code>max(2200, min(5000, ACTIVE_CTX / 4))</code></td></tr><tr><td>llama-server 8K pencerede calisiyordu</td><td><code>-c 8192</code></td><td><code>-c 16384</code> (modelmgr + desktop_main)</td></tr></tbody></table>
+<h3>16.3 Donanim taramasi ve otomatik model secimi</h3>
+<p>Ilk acilista ekran acilir: CPU, RAM, GPU ve disk olculur; cihaz <strong>zorlanmadan</strong> en mantikli model ve baglam secilir.</p>
+<table><thead><tr><th>Donanim</th><th>Secim</th><th>Baglam</th></tr></thead><tbody><tr><td>NVIDIA GPU + 10 GB+ VRAM</td><td>Gemma-3 4B Q8</td><td>16384</td></tr><tr><td>NVIDIA GPU + 6 GB+ VRAM</td><td>Gemma-3 4B Q4</td><td>16384</td></tr><tr><td>16 GB+ RAM</td><td>Qwen2.5 1.5B Q8</td><td>16384</td></tr><tr><td>8 GB+ RAM</td><td>Qwen2.5 1.5B Q4/Q8</td><td>16384</td></tr><tr><td>4 GB+ RAM</td><td>Qwen2.5 1.5B Q4</td><td>8192</td></tr></tbody></table>
+<p>Model katalogu 6 kayit + gorsel projeksiyon: Qwen2.5 1.5B (Q4/Q8), Gemma-3 4B (Q4/Q5/Q8), Qwen2.5 0.5B Q4 ve <strong>mmproj-model-f16.gguf</strong> (812 MB, yerel gorsel gorme icin). Indirme akisli, devam ettirilebilir (HTTP Range), ilerleme yuzde olarak bildirilir.</p>
+<h3>16.4 Q8 model testi (kullanici sartina gore)</h3>
+<p>Kullanici sarti: &quot;Q8 model 5-6 token/sn verirse onu kullan, 4K baglam yeter.&quot;</p>
+<table><thead><tr><th>Model</th><th>Baglam</th><th>Olculeen</th><th>Hiz</th></tr></thead><tbody><tr><td>Qwen2.5 1.5B <strong>Q4_K_M</strong></td><td>16384</td><td>13 token / 9,0 sn</td><td><strong>3,49 tok/sn</strong></td></tr><tr><td>Qwen2.5 1.5B <strong>Q8_0</strong></td><td>16384</td><td>23 token / 19,6 sn</td><td><strong>1,96 tok/sn</strong></td></tr></tbody></table>
+<p>Sonuc: Q8 bu makinede 5-6 tok/sn esigine <strong>ulasmiyor</strong> (i5-2520M, 2 cekirdek). Kullanici kurali geregi <strong>Q4_K_M + 16K baglam</strong> aktif kaldi; Q8 indirildi ve katalogda hazir bekliyor (manuel secilebilir).</p>
+<h3>16.5 Model tarayicisi (gorunur)</h3>
+<ul><li>Edge/Chrome <strong>ozel profil klasoruyle</strong> acilir (kullanicinin normal oturumuna</li></ul>
+<p>dokunulmaz), uzaktan denetim portu 9222.</p>
+<ul><li>Model her adimda <strong>yeni sekme</strong> acar; panelde sekme basligi + adres listesi</li></ul>
+<p>gorunur (&quot;hangi sitelere girdi&quot; gorunur olur).</p>
+<ul><li>Panelde <strong>canli pencere onizlemesi</strong> (JPEG, 2 sn&#x27;de bir yenilenir).</li><li>Sohbetten &quot;tarayicida X adresine gir&quot; dogrudan model tarayicisini acar.</li></ul>
+<h3>16.6 Gorsel gorme</h3>
+<table><thead><tr><th>Yol</th><th>Durum</th></tr></thead><tbody><tr><td>Gemini vision (10 anahtar)</td><td>Aktif - dosya yolu, adres veya base64</td></tr><tr><td>Anlik ekran analizi</td><td>Aktif - &quot;ekranda ne goruyorsun&quot;</td></tr><tr><td>Yerel multimodal (gemma-3 + mmproj)</td><td>mmproj indirildi (811 MB), model secilince aktif</td></tr></tbody></table>
+<h3>16.7 Klavy / fare kontrolu + canli izleme</h3>
+<ul><li>Klavye ve fare kontrolu <strong>ctypes</strong> ile yapilir (harici paket yok).</li><li>Acil guvenlik anahtari: kontrol kapaliyken hicbir eylem calismaz.</li><li>Her tus/tiklama zaman damgali <strong>gunluge</strong> yazilir; panelde canli akar.</li><li>Panelde ayrica <strong>canli ekran onizlemesi</strong> (1,5 sn&#x27;de bir) gorunur.</li><li>Sohbetten &quot;klavyeye su metni yaz&quot; dogrudan yazilir.</li></ul>
+<h3>16.8 Guvenli bakim ve hizlandirma</h3>
+<p>Yalnizca <strong>guvenli sayilan 10 sistem klasoru</strong> taranir ve temizlenir: kullanici TEMP, Windows TEMP, Windows gunlukleri, guncelleme onbellegi, kucuk resim onbellegi, Edge/Chrome onbellegi (cerezler/gezinti silinmez), pip onbellegi, Jarvis gunlukleri, Jarvis gecici cikti klasoru.</p>
+<p><strong>Dokunulmayanlar (kod duvari):</strong> Belgeler, Masaustu, Indirilenler, Resimler, Videolar, Muzik, OneDrive, kurulu programlar, kayit defteri.</p>
+<table><thead><tr><th>Koruma</th><th>Uygulama</th></tr></thead><tbody><tr><td>Onaysiz silme yok</td><td><code>temizle(..., onay=False)</code> reddedilir</td></tr><tr><td>Yol kontrolu</td><td>Her dosya icin <code>_guvenli_mi()</code> kontrolu</td></tr><tr><td>Rapor once</td><td><code>tara()</code> boyut raporu verir, silmez</td></tr><tr><td>Otomatik uygulama yok</td><td>Hizlilik onerileri sadece oneridir (<code>otomatik: false</code>)</td></tr></tbody></table>
+<p>Bu makinede tara: <strong>2.778 MB</strong> guvenli alan bulundu (11 hedef).</p>
+<h3>16.9 Ilk acilis: sistem taramasi ekrani</h3>
+<p>Ilk acilista tam ekran &quot;Sistem Taramasi&quot; karti gelir: CPU/RAM/GPU/disk cubuklari, onerilen model + baglam, &quot;Modeli Indir&quot; butonu ve canli indirme ilerlemesi. &quot;Kurulumu Tamamla&quot; ile kapatilir (bir kez gosterilir). Header&#x27;daki <strong>Sistem</strong> butonu ile istendigi zaman tekrar acilabilir.</p>
+<h3>16.10 Yeni API uclari (23 adet)</h3>
+<table><thead><tr><th>Uc</th><th>Islev</th></tr></thead><tbody><tr><td>GET <code>/api/donanim</code></td><td>CPU/RAM/GPU/disk + model onerisi + baglam</td></tr><tr><td>GET <code>/api/model-katalog</code></td><td>Indirilebilir model listesi + disk durumu</td></tr><tr><td>GET <code>/api/ilk-acilis</code></td><td>Ilk kurulum akisi (4 adim)</td></tr><tr><td>POST <code>/api/model-indir</code></td><td>Model indirmesini baslatir</td></tr><tr><td>GET <code>/api/model-indir/durum</code></td><td>Indirme ilerlemesi</td></tr><tr><td>GET <code>/api/tarayici/durum</code></td><td>Model tarayicisi durumu + sekmeler</td></tr><tr><td>POST <code>/api/tarayici/ac</code></td><td>Model tarayicisini acar / sekme acar</td></tr><tr><td>POST <code>/api/tarayici/kapat</code></td><td>Model tarayicisini kapatir</td></tr><tr><td>GET <code>/api/tarayici/ekran</code></td><td>Canli pencere onizlemesi (JPEG)</td></tr><tr><td>GET <code>/api/gorsel/durum</code></td><td>Gorsel yetenek durumu</td></tr><tr><td>POST <code>/api/gorsel/acikla</code></td><td>Gorsel analizi (dosya/adres/base64)</td></tr><tr><td>POST <code>/api/gorsel/ekran</code></td><td>Anlik ekran analizi</td></tr><tr><td>GET <code>/api/kontrol/durum</code></td><td>Kontrol durumu</td></tr><tr><td>POST <code>/api/kontrol/aktif</code></td><td>Kontrolu ac / kapat</td></tr><tr><td>POST <code>/api/kontrol/yaz</code></td><td>Klavyeyle yaz</td></tr><tr><td>POST <code>/api/kontrol/tik</code></td><td>Fare tiklamasi</td></tr><tr><td>POST <code>/api/kontrol/tus</code></td><td>Ozel tus (enter, ctrl+s...)</td></tr><tr><td>POST <code>/api/kontrol/kaydir</code></td><td>Tekerlek kaydirma</td></tr><tr><td>GET <code>/api/kontrol/ekran</code></td><td>Canli ekran goruntusu</td></tr><tr><td>GET <code>/api/kontrol/akis</code></td><td>Eylem gunlugu</td></tr><tr><td>GET <code>/api/temizlik/tara</code></td><td>Guvenli hedef boyut raporu</td></tr><tr><td>POST <code>/api/temizlik/temizle</code></td><td>Secili guvenli hedefleri temizler (onayli)</td></tr><tr><td>GET <code>/api/temizlik/rapor</code></td><td>Son temizlik raporu</td></tr><tr><td>GET <code>/api/hizlilik</code></td><td>Hizlilik analizi + oneriler</td></tr></tbody></table>
+<h3>16.11 Sohbet entegrasyonu (yeni niyetler)</h3>
+<table><thead><tr><th>Niyet</th><th>Tetikleyici</th><th>Davranis</th></tr></thead><tbody><tr><td><code>tarayici</code></td><td>&quot;tarayicida ac&quot;, &quot;goruntule&quot;</td><td>Model tarayicisi gorunur sekilde acilir</td></tr><tr><td><code>gorsel</code></td><td>&quot;bu resmi incele&quot;, &quot;ekran&quot;</td><td>Gorsel/ekran analizi yapilir</td></tr><tr><td><code>kontrol</code></td><td>&quot;klavyeye yaz&quot;, &quot;fare ile tikla&quot;</td><td>Masaustu kontrolu (aktifse)</td></tr><tr><td><code>sistem_bakim</code></td><td>&quot;bilgisayarimi hizlandir&quot;</td><td>Bakim raporu + temizlenebilecek alan</td></tr></tbody></table>
+<p>Yeni SSE olaylari: <code>browser_open</code>, <code>gorsel</code>, <code>kontrol</code>, <code>bakim</code>.</p>
+<h3>16.12 Arayuz degisiklikleri</h3>
+<ul><li>Baglam rozeti: &quot;16K - 256 dolu&quot; (limit + kullanilan).</li><li>Header: <strong>Sistem</strong> ve <strong>Kontrol</strong> butonlari eklendi.</li><li>Tarayici paneli: model tarayicisi bolumu (ac/yenile/kapat, canli onizleme,</li></ul>
+<p>sekme listesi, son gezilen siteler).</p>
+<ul><li>Kontrol paneli: canli ekran, eylem gunlugu, yaz/enter butonlari, acil durdurma.</li><li>Ilk acilis: tam ekran sistem taramasi overlay&#x27;i.</li></ul>
+<h3>16.13 Dogrulama (v1.14.0)</h3>
+<table><thead><tr><th>Kontrol</th><th>Sonuc</th></tr></thead><tbody><tr><td><code>tools/test-v14.py</code> (cevrimdisi)</td><td>44 gecti, 0 kaldi</td></tr><tr><td><code>tools/test-v14.py --canli</code></td><td>canli API + sohbet dogrulandi</td></tr><tr><td>Yeni uclar (24 adet)</td><td>tamami HTTP 200 dondu</td></tr><tr><td>Donanim taramasi (exe icinde)</td><td>CPU i5-2520M, RAM 11,8 GB, GPU Intel HD 3000</td></tr><tr><td>Baglam</td><td>ACTIVE_CTX 16384, llama-server n_ctx 16384</td></tr><tr><td>Q4 vs Q8 olcumu</td><td>3,49 vs 1,96 tok/sn (Q4 secildi)</td></tr><tr><td>Tarayici canli onizleme</td><td>Edge penceresi acildi, sekme listesi doldu</td></tr><tr><td>Kontrol guvenlik anahtari</td><td>kapaliyken yazma reddedildi</td></tr><tr><td>Temizlik onayi</td><td>onaysiz temizlik reddedildi</td></tr></tbody></table>
+<h3>16.14 Tasinabilir paket ve GitHub</h3>
+<ul><li><code>tools/paket-portable.ps1</code> -&gt; <code>Jarvis-Tasinar</code> klasoru (exe + app + runtime +</li></ul>
+<p>model + ILK-ACILIS.txt + BASLAT.cmd). Arkadas modeli kendi cihazinda otomatik indirir.</p>
+<ul><li>Depoya <strong>Jarvis.exe</strong> ve <strong>runtime/</strong> (llama-server + dll) eklendi; modeller</li></ul>
+<p>(<code>models/</code>) depoya girmez (indirilebilir).</p></div></body></html>

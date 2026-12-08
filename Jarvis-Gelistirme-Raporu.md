@@ -1575,3 +1575,182 @@ modele veriyor.** Sistem uc yeni modul ile genisletildi.
 ---
 
 *Jarvis v1.13.0 - Gelistirme Raporu - 8 Aralik 2026*
+## 16. v1.14.0 - Donanim, Model Tarayicisi, Gorsel, Kontrol, Bakim
+
+Tek cumlede: **sistem artik kendi cihazini taniyor, kullanicinin cihazina
+gore model ve baglam seciyor, modelin tarayicisini gorunur sekilde aciyor,
+klavyeyi ve fareyi kullanip her adimi canli izletiyor, gorselleri goruyor
+ve bilgisayari guvenli sekilde hizlandiriyor.**
+
+### 16.1 Yeni moduller (5 adet)
+
+| Modul | Rolu |
+|---|---|
+| `app/donanim.py` | CPU/RAM/GPU/disk taramasi, model katalogu, otomatik indirme, donanime gore model + baglam secimi |
+| `app/tarayici_kopru.py` | Model tarayicisi: Edge/Chrome uzaktan denetim (CDP), canli sekme listesi, pencere onizlemesi |
+| `app/gorsel.py` | Gorsel gorme: Gemini vision + yerel multimodal (mmproj) + ekran goruntusu analizi |
+| `app/kontrol.py` | Klavye/fare kontrolu (ctypes), canli ekran onizlemesi, eylem gunlugu, acil guvenlik anahtari |
+| `app/temizlik.py` | Guvenli temizlik (10 guvenli hedef), hizlilik analizi, korunan klasor duvari |
+
+### 16.2 Baglam duzeltmesi: 256 -> 16K
+
+| Sorun | Neden | Cozum |
+|---|---|---|
+| Arayuzde "Baglam 256" gorunuyordu | Arayuz **kullanilan** tokeni gosteriyordu, limiti degil | `metaCtx` artik "16K - 256 dolu" bicimini gosteriyor |
+| Degisken baglam butcesi 1.200 token ile kilitliydi | `MAX_PROMPT_TOKENS = 1200` sabit | Dinamik: `min(6000, ACTIVE_CTX - 1600)` |
+| Sohbet baglami 2.200 karakter ile kirpiliyordu | `baglam_butce(..., 2200)` | Dinamik: `max(2200, min(5000, ACTIVE_CTX / 4))` |
+| llama-server 8K pencerede calisiyordu | `-c 8192` | `-c 16384` (modelmgr + desktop_main) |
+
+### 16.3 Donanim taramasi ve otomatik model secimi
+
+Ilk acilista ekran acilir: CPU, RAM, GPU ve disk olculur; cihaz **zorlanmadan**
+en mantikli model ve baglam secilir.
+
+| Donanim | Secim | Baglam |
+|---|---|---|
+| NVIDIA GPU + 10 GB+ VRAM | Gemma-3 4B Q8 | 16384 |
+| NVIDIA GPU + 6 GB+ VRAM | Gemma-3 4B Q4 | 16384 |
+| 16 GB+ RAM | Qwen2.5 1.5B Q8 | 16384 |
+| 8 GB+ RAM | Qwen2.5 1.5B Q4/Q8 | 16384 |
+| 4 GB+ RAM | Qwen2.5 1.5B Q4 | 8192 |
+
+Model katalogu 6 kayit + gorsel projeksiyon: Qwen2.5 1.5B (Q4/Q8), Gemma-3 4B
+(Q4/Q5/Q8), Qwen2.5 0.5B Q4 ve **mmproj-model-f16.gguf** (812 MB, yerel gorsel
+gorme icin). Indirme akisli, devam ettirilebilir (HTTP Range), ilerleme
+yuzde olarak bildirilir.
+
+### 16.4 Q8 model testi (kullanici sartina gore)
+
+Kullanici sarti: "Q8 model 5-6 token/sn verirse onu kullan, 4K baglam yeter."
+
+| Model | Baglam | Olculeen | Hiz |
+|---|---|---|---|
+| Qwen2.5 1.5B **Q4_K_M** | 16384 | 13 token / 9,0 sn | **3,49 tok/sn** |
+| Qwen2.5 1.5B **Q8_0** | 16384 | 23 token / 19,6 sn | **1,96 tok/sn** |
+
+Sonuc: Q8 bu makinede 5-6 tok/sn esigine **ulasmiyor** (i5-2520M, 2 cekirdek).
+Kullanici kurali geregi **Q4_K_M + 16K baglam** aktif kaldi; Q8 indirildi ve
+katalogda hazir bekliyor (manuel secilebilir).
+
+### 16.5 Model tarayicisi (gorunur)
+
+- Edge/Chrome **ozel profil klasoruyle** acilir (kullanicinin normal oturumuna
+  dokunulmaz), uzaktan denetim portu 9222.
+- Model her adimda **yeni sekme** acar; panelde sekme basligi + adres listesi
+  gorunur ("hangi sitelere girdi" gorunur olur).
+- Panelde **canli pencere onizlemesi** (JPEG, 2 sn'de bir yenilenir).
+- Sohbetten "tarayicida X adresine gir" dogrudan model tarayicisini acar.
+
+### 16.6 Gorsel gorme
+
+| Yol | Durum |
+|---|---|
+| Gemini vision (10 anahtar) | Aktif - dosya yolu, adres veya base64 |
+| Anlik ekran analizi | Aktif - "ekranda ne goruyorsun" |
+| Yerel multimodal (gemma-3 + mmproj) | mmproj indirildi (811 MB), model secilince aktif |
+### 16.7 Klavy / fare kontrolu + canli izleme
+
+- Klavye ve fare kontrolu **ctypes** ile yapilir (harici paket yok).
+- Acil guvenlik anahtari: kontrol kapaliyken hicbir eylem calismaz.
+- Her tus/tiklama zaman damgali **gunluge** yazilir; panelde canli akar.
+- Panelde ayrica **canli ekran onizlemesi** (1,5 sn'de bir) gorunur.
+- Sohbetten "klavyeye su metni yaz" dogrudan yazilir.
+
+### 16.8 Guvenli bakim ve hizlandirma
+
+Yalnizca **guvenli sayilan 10 sistem klasoru** taranir ve temizlenir:
+kullanici TEMP, Windows TEMP, Windows gunlukleri, guncelleme onbellegi,
+kucuk resim onbellegi, Edge/Chrome onbellegi (cerezler/gezinti silinmez),
+pip onbellegi, Jarvis gunlukleri, Jarvis gecici cikti klasoru.
+
+**Dokunulmayanlar (kod duvari):** Belgeler, Masaustu, Indirilenler, Resimler,
+Videolar, Muzik, OneDrive, kurulu programlar, kayit defteri.
+
+| Koruma | Uygulama |
+|---|---|
+| Onaysiz silme yok | `temizle(..., onay=False)` reddedilir |
+| Yol kontrolu | Her dosya icin `_guvenli_mi()` kontrolu |
+| Rapor once | `tara()` boyut raporu verir, silmez |
+| Otomatik uygulama yok | Hizlilik onerileri sadece oneridir (`otomatik: false`) |
+
+Bu makinede tara: **2.778 MB** guvenli alan bulundu (11 hedef).
+
+### 16.9 Ilk acilis: sistem taramasi ekrani
+
+Ilk acilista tam ekran "Sistem Taramasi" karti gelir: CPU/RAM/GPU/disk
+cubuklari, onerilen model + baglam, "Modeli Indir" butonu ve canli indirme
+ilerlemesi. "Kurulumu Tamamla" ile kapatilir (bir kez gosterilir).
+Header'daki **Sistem** butonu ile istendigi zaman tekrar acilabilir.
+
+### 16.10 Yeni API uclari (23 adet)
+
+| Uc | Islev |
+|---|---|
+| GET `/api/donanim` | CPU/RAM/GPU/disk + model onerisi + baglam |
+| GET `/api/model-katalog` | Indirilebilir model listesi + disk durumu |
+| GET `/api/ilk-acilis` | Ilk kurulum akisi (4 adim) |
+| POST `/api/model-indir` | Model indirmesini baslatir |
+| GET `/api/model-indir/durum` | Indirme ilerlemesi |
+| GET `/api/tarayici/durum` | Model tarayicisi durumu + sekmeler |
+| POST `/api/tarayici/ac` | Model tarayicisini acar / sekme acar |
+| POST `/api/tarayici/kapat` | Model tarayicisini kapatir |
+| GET `/api/tarayici/ekran` | Canli pencere onizlemesi (JPEG) |
+| GET `/api/gorsel/durum` | Gorsel yetenek durumu |
+| POST `/api/gorsel/acikla` | Gorsel analizi (dosya/adres/base64) |
+| POST `/api/gorsel/ekran` | Anlik ekran analizi |
+| GET `/api/kontrol/durum` | Kontrol durumu |
+| POST `/api/kontrol/aktif` | Kontrolu ac / kapat |
+| POST `/api/kontrol/yaz` | Klavyeyle yaz |
+| POST `/api/kontrol/tik` | Fare tiklamasi |
+| POST `/api/kontrol/tus` | Ozel tus (enter, ctrl+s...) |
+| POST `/api/kontrol/kaydir` | Tekerlek kaydirma |
+| GET `/api/kontrol/ekran` | Canli ekran goruntusu |
+| GET `/api/kontrol/akis` | Eylem gunlugu |
+| GET `/api/temizlik/tara` | Guvenli hedef boyut raporu |
+| POST `/api/temizlik/temizle` | Secili guvenli hedefleri temizler (onayli) |
+| GET `/api/temizlik/rapor` | Son temizlik raporu |
+| GET `/api/hizlilik` | Hizlilik analizi + oneriler |
+
+### 16.11 Sohbet entegrasyonu (yeni niyetler)
+
+| Niyet | Tetikleyici | Davranis |
+|---|---|---|
+| `tarayici` | "tarayicida ac", "goruntule" | Model tarayicisi gorunur sekilde acilir |
+| `gorsel` | "bu resmi incele", "ekran" | Gorsel/ekran analizi yapilir |
+| `kontrol` | "klavyeye yaz", "fare ile tikla" | Masaustu kontrolu (aktifse) |
+| `sistem_bakim` | "bilgisayarimi hizlandir" | Bakim raporu + temizlenebilecek alan |
+
+Yeni SSE olaylari: `browser_open`, `gorsel`, `kontrol`, `bakim`.
+
+### 16.12 Arayuz degisiklikleri
+
+- Baglam rozeti: "16K - 256 dolu" (limit + kullanilan).
+- Header: **Sistem** ve **Kontrol** butonlari eklendi.
+- Tarayici paneli: model tarayicisi bolumu (ac/yenile/kapat, canli onizleme,
+  sekme listesi, son gezilen siteler).
+- Kontrol paneli: canli ekran, eylem gunlugu, yaz/enter butonlari, acil durdurma.
+- Ilk acilis: tam ekran sistem taramasi overlay'i.
+
+### 16.13 Dogrulama (v1.14.0)
+
+| Kontrol | Sonuc |
+|---|---|
+| `tools/test-v14.py` (cevrimdisi) | 44 gecti, 0 kaldi |
+| `tools/test-v14.py --canli` | canli API + sohbet dogrulandi |
+| Yeni uclar (24 adet) | tamami HTTP 200 dondu |
+| Donanim taramasi (exe icinde) | CPU i5-2520M, RAM 11,8 GB, GPU Intel HD 3000 |
+| Baglam | ACTIVE_CTX 16384, llama-server n_ctx 16384 |
+| Q4 vs Q8 olcumu | 3,49 vs 1,96 tok/sn (Q4 secildi) |
+| Tarayici canli onizleme | Edge penceresi acildi, sekme listesi doldu |
+| Kontrol guvenlik anahtari | kapaliyken yazma reddedildi |
+| Temizlik onayi | onaysiz temizlik reddedildi |
+
+### 16.14 Tasinabilir paket ve GitHub
+
+- `tools/paket-portable.ps1` -> `Jarvis-Tasinar` klasoru (exe + app + runtime +
+  model + ILK-ACILIS.txt + BASLAT.cmd). Arkadas modeli kendi cihazinda
+  otomatik indirir.
+- Depoya **Jarvis.exe** ve **runtime/** (llama-server + dll) eklendi; modeller
+  (`models/`) depoya girmez (indirilebilir).
+
+

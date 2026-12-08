@@ -27,7 +27,7 @@ AYAR_YOLU = os.path.join(KOK, "data", "model-ayar.json")
 HOST = "127.0.0.1"
 PORT = 8080
 VARSAYILAN = "hiz"
-CTX = 8192
+CTX = int(os.environ.get("JARVIS_CTX", "16384"))
 
 MODELLER: List[Dict[str, Any]] = [
     {"id": "hiz", "ad": "Hiz - Qwen2.5 1.5B Q4_K_M",
@@ -42,14 +42,22 @@ MODELLER: List[Dict[str, Any]] = [
     {"id": "hafif", "ad": "Hafif - Qwen2.5 0.5B Q4_K_M",
      "dosya": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
      "not": "En hafif; pil modu icin."},
+    {"id": "hiz-q8", "ad": "Hiz+Kalite - Qwen2.5 1.5B Q8_0",
+     "dosya": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
+     "not": "1.5B Q8: yogun ve kaliteli; Q4 kadar hizli ise tercih edilir.",
+     "ctx": 16384},
+    {"id": "gorsel", "ad": "Gorsel - Gemma 3 4B Q4_K_M (+ mmproj)",
+     "dosya": "gemma-3-4b-it-Q4_K_M.gguf",
+     "not": "Yerel gorsel gorme: resim ve ekrani modelin kendisi gorur.",
+     "ctx": 8192, "mmproj": "mmproj-model-f16.gguf"},
 ]
 
 
-def _ayar_yaz(aktif: str) -> None:
+def _ayar_yaz(aktif: str, ctx: int = CTX) -> None:
     try:
         os.makedirs(os.path.dirname(AYAR_YOLU), exist_ok=True)
         with open(AYAR_YOLU, "w", encoding="utf-8") as fh:
-            json.dump({"aktif": aktif, "ctx": CTX}, fh, ensure_ascii=False)
+            json.dump({"aktif": aktif, "ctx": ctx}, fh, ensure_ascii=False)
     except Exception:
         pass
 
@@ -85,7 +93,8 @@ def listele() -> List[Dict[str, Any]]:
             "dosya": m["dosya"], "mevcut": var,
             "mb": int(boyut / (1024 * 1024)) if var else 0,
             "aktif": m["id"] == str(ayar.get("aktif") or VARSAYILAN),
-            "ctx": CTX,
+            "ctx": int(m.get("ctx") or CTX),
+            "mmproj": m.get("mmproj", ""),
         })
     return cikti
 
@@ -112,7 +121,7 @@ def sunucu_ayakta() -> bool:
         return False
 
 
-def _sunucu_baslat(model_yol: str, ctx: int = CTX) -> bool:
+def _sunucu_baslat(model_yol: str, ctx: int = CTX, mmproj: str = "") -> bool:
     """llama-server'i verilen modelle baslatir.
 
     Bellek: "--load-mode mmap+mlock" modeli tamamen RAM'e kilitler; boylece
@@ -129,6 +138,11 @@ def _sunucu_baslat(model_yol: str, ctx: int = CTX) -> bool:
             "--load-mode", "mmap+mlock",
             "--parallel", "1", "--host", HOST, "--port", str(PORT),
             "--flash-attn", "auto", "--cont-batching"]
+    # Yerel gorsel gorme: mmproj varsa modele baglanir
+    if mmproj:
+        projeksiyon = os.path.join(MODEL_KLASORU, mmproj)
+        if os.path.isfile(projeksiyon):
+            args += ["--mmproj", projeksiyon]
     log_klasor = os.path.join(KOK, "logs")
     try:
         os.makedirs(log_klasor, exist_ok=True)
@@ -159,11 +173,12 @@ def degistir(model_id: str) -> Dict[str, Any]:
     except Exception:
         pass
     time.sleep(2)
-    if not _sunucu_baslat(yol):
+    ctx = int(m.get("ctx") or CTX)
+    if not _sunucu_baslat(yol, ctx, str(m.get("mmproj") or "")):
         return {"ok": False, "not": "llama-server baslatilamadi."}
-    _ayar_yaz(m["id"])
+    _ayar_yaz(m["id"], ctx)
     return {"ok": True, "aktif": m["id"], "ad": m["ad"],
-            "yol": yol, "ctx": CTX}
+            "yol": yol, "ctx": ctx}
 
 
 def aktif_bilgi() -> Dict[str, Any]:

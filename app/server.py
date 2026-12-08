@@ -74,13 +74,33 @@ try:
     import saglik as saglikmod
 except Exception:
     saglikmod = None
+try:
+    import donanim as donanimmod
+except Exception:
+    donanimmod = None
+try:
+    import tarayici_kopru as tarayicipenk
+except Exception:
+    tarayicipenk = None
+try:
+    import gorsel as gorselmod
+except Exception:
+    gorselmod = None
+try:
+    import kontrol as kontrolmod
+except Exception:
+    kontrolmod = None
+try:
+    import temizlik as temizlikmod
+except Exception:
+    temizlikmod = None
 from llm import LlamaClient
 from memory import Memory
 
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 CONTEXT_TOKENS = int(os.environ.get("JARVIS_CTX", "16384"))
 RESERVED_TOKENS = 1600
-MAX_PROMPT_TOKENS = 1200  # degisken baglam butcesi (ozet + bellek + arsiv + hava + web)
+MAX_PROMPT_TOKENS = int(os.environ.get("JARVIS_MAX_PROMPT", "6000"))  # degisken baglam butcesi (16K pencere icinde genis)
 CHARS_PER_TOKEN = 2.8
 LLM_URL = os.environ.get("JARVIS_LLM_URL", "http://127.0.0.1:8080")
 
@@ -939,6 +959,104 @@ def _niyet_hazirla(mesaj: str) -> Dict[str, Any]:
         return bos
 
 
+def _url_bul(mesaj: str) -> str:
+    """Mesajdan ilk http(s) adresi."""
+    m = re.search(r"https?://[^\s`'\"]+", mesaj or "")
+    if m:
+        return m.group(0).rstrip(".,)")
+    return ""
+
+
+def _gorsel_kaynak(mesaj: str) -> str:
+    """Mesajdan gorsel kaynagi (adres veya dosya yolu)."""
+    m = re.search(r"https?://[^\s`'\"]+\.(?:png|jpe?g|webp|bmp|gif)",
+                  mesaj or "", re.I)
+    if m:
+        return m.group(0)
+    m2 = re.search(r"([A-Za-z]:\\[^\s`'\"]+\.(?:png|jpe?g|webp|bmp|gif))",
+                   mesaj or "", re.I)
+    if m2:
+        return m2.group(1)
+    return ""
+
+
+def _yeni_blok(mesaj: str, ork: Dict[str, Any]) -> Any:
+    """v1.14: model tarayicisi, gorsel, masaustu kontrolu ve sistem bakimi.
+
+    Doner: (baglam_metni, veri_sozlugu)
+    """
+    niyet = (ork or {}).get("ana", "")
+    m = (mesaj or "").lower()
+    blok = ""
+    veri: Dict[str, Any] = {}
+    try:
+        if niyet == "tarayici" and tarayicipenk is not None:
+            url = _url_bul(mesaj)
+            if url:
+                ac = tarayicipenk.ac(url)
+                icerik = ""
+                try:
+                    if browsermod is not None:
+                        sayfa = browsermod.sayfa_oku(url, max_karakter=2500)
+                        icerik = str(sayfa.get("icerik", ""))[:1200]
+                except Exception:
+                    icerik = ""
+                blok = ("MODEL TARAYICISI ACILDI (gorunur): " + url + chr(10)
+                        + "SEKME SAYISI: " + str(ac.get("sekme", 0)) + chr(10)
+                        + "Sayfa icerigi asagida.") + chr(10) + icerik
+                veri["tarayici"] = {"url": url, "acildi": bool(ac.get("ok")),
+                                    "icerik": icerik}
+        elif niyet == "gorsel" and gorselmod is not None:
+            kaynak = _gorsel_kaynak(mesaj)
+            soru = "Bu gorselde ne goruyorsun? Turkce, ozet ama ayrintili anlat."
+            sonuc = (gorselmod.gorunum(kaynak, soru) if kaynak
+                     else gorselmod.ekran_acikla(soru))
+            if sonuc.get("ok"):
+                blok = "GORSEL ANALIZI:" + chr(10) + str(sonuc.get("metin", ""))[:1500]
+            else:
+                blok = "GORSEL ANALIZI YAPILAMADI: " + str(sonuc.get("not", ""))
+            veri["gorsel"] = sonuc
+        elif niyet == "kontrol" and kontrolmod is not None:
+            durum = kontrolmod.durum()
+            if not durum.get("aktif"):
+                blok = ("MASAUSTU KONTROLU KAPALI. Kullanici panelden "
+                        "'Kontrolu Ac' dediginde yazma ve tiklama yapilabilir.")
+            else:
+                sonuc: Dict[str, Any] = {"ok": False, "not": "komut bulunamadi"}
+                komut = re.search(r"`([^`]{1,200})`", mesaj or "")
+                if komut:
+                    sonuc = kontrolmod.yaz(komut.group(1))
+                else:
+                    koord = re.search(r"(\d{2,4})\s*[,x]\s*(\d{2,4})", mesaj or "")
+                    if koord:
+                        sonuc = kontrolmod.tik(int(koord.group(1)),
+                                               int(koord.group(2)))
+                    elif "enter" in m:
+                        sonuc = kontrolmod.tus("enter")
+                    elif "tab" in m:
+                        sonuc = kontrolmod.tus("tab")
+                    elif "esc" in m or "escape" in m:
+                        sonuc = kontrolmod.tus("esc")
+                blok = "MASAUSTU KONTROL SONUCU: " + str(sonuc)
+                veri["kontrol"] = sonuc
+        elif niyet == "sistem_bakim" and temizlikmod is not None:
+            analiz = temizlikmod.hizlilik_analizi()
+            tarama = temizlikmod.tara()
+            satirlar = []
+            for o in analiz.get("oneriler", []):
+                satirlar.append("- " + str(o.get("ad", "")) + ": "
+                                + str(o.get("eylem", "")))
+            blok = ("SISTEM BAKIM RAPORU:" + chr(10) + chr(10).join(satirlar)
+                    + chr(10) + "Guvenli temizlenebilecek alan: "
+                    + str(tarama.get("toplam_mb", 0)) + " MB"
+                    + chr(10) + "Kullanici dosyalarina, uygulamalara ve "
+                      "kayit defterine dokunulmaz.")
+            veri["bakim"] = analiz
+    except Exception as exc:
+        blok = "v1.14 blogu hatasi: " + str(exc)
+    return blok, veri
+
+
 def _oneriler(mesaj: str, niyet: Dict[str, Any] = None,
               slot: Dict[str, Any] = None) -> List[str]:
     """Cevaptan sonra gosterilecek takip sorulari."""
@@ -1555,20 +1673,35 @@ async def chat(req: ChatReq) -> StreamingResponse:
         # --- PARALEL VERI TOPLAMA (akisilik): hava, web, sistem kayit defteri
         # ve tarayici/terminal ayni anda calisir. Toplam sure en yavasina
         # esittir; eskiden sirayli calisiyordu.
-        _hava, _web, _sistem, _tarayici = await asyncio.gather(
+        _hava, _web, _sistem, _tarayici, _yeni = await asyncio.gather(
             asyncio.to_thread(_hava_bloku, user_msg),
             asyncio.to_thread(_web_bloku, user_msg, arama_sonuc),
             asyncio.to_thread(_sistem_bloku, user_msg),
-            asyncio.to_thread(_tarayici_arac, user_msg))
+            asyncio.to_thread(_tarayici_arac, user_msg),
+            asyncio.to_thread(_yeni_blok, user_msg, ork))
         hava_blok, hava_veri = _hava
         web_blok, web_veri = _web
         sistem_blok, sistem_veri = _sistem
         tarayici_blok = _tarayici
+        yeni_blok, yeni_veri = _yeni
         yield sse({"type": "ilerleme", "adim": "veri", "durum": "tamam",
                    "metin": "canli veri toplandi"})
         if tarayici_blok:
             yield sse({"type": "browser", "ok": True,
                        "adet": len(tarayici_blok)})
+        if yeni_veri.get("tarayici"):
+            yield sse({"type": "browser_open",
+                       "url": yeni_veri["tarayici"].get("url", "")})
+        if yeni_veri.get("gorsel"):
+            yield sse({"type": "gorsel", "ok": bool(yeni_veri["gorsel"].get("ok")),
+                       "kaynak": yeni_veri["gorsel"].get("kaynak", "")})
+        if yeni_veri.get("kontrol"):
+            yield sse({"type": "kontrol",
+                       "ok": bool(yeni_veri["kontrol"].get("ok")),
+                       "detay": str(yeni_veri["kontrol"].get("not", ""))[:120]})
+        if yeni_veri.get("bakim"):
+            yield sse({"type": "bakim", "oneriler":
+                       yeni_veri["bakim"].get("oneriler", [])[:4]})
         # Arac sonucu alindiyse mesaji Gemini iscine gonderme: sonucu
         # modele baglam olarak verip yerel modelde cevaplatmak daha hizli
         # ve dogrudur (isci tarayici aracini bilmez).
@@ -1598,10 +1731,11 @@ async def chat(req: ChatReq) -> StreamingResponse:
                                + chr(10) + chr(10).join(ek)).strip()
 
         ek_bloklar = [b for b in (arama_baglam, hava_blok, web_blok, sistem_blok,
-                               tarayici_blok, _saat_blok) if b]
+                               tarayici_blok, yeni_blok, _saat_blok) if b]
         # Baglam butcesi: en onemli bloklar once, toplam uzunluk sinirli.
         if orchestrator is not None:
-            ek_bloklar = orchestrator.baglam_butce(ek_bloklar, 2200)
+            ek_bloklar = orchestrator.baglam_butce(
+                ek_bloklar, max(2200, min(5000, ACTIVE_CTX // 4)))
         toplam_baglam = "\n\n".join(ek_bloklar)
         if ork.get("netlestir"):
             toplam_baglam = (toplam_baglam + "\n\n" + ork["netlestir"]).strip()
@@ -2668,6 +2802,284 @@ async def sistem_arama(q: str = "") -> Dict[str, Any]:
         return {"ok": False, "hata": "Sistem modulu yuklu degil."}
     liste = await asyncio.to_thread(systems.ara_sistem, q, 25)
     return {"ok": True, "adet": len(liste), "liste": liste}
+
+
+# =====================================================================
+# v1.14  DONANIM + OTOMATIK MODEL + MODEL TARAYICISI
+# =====================================================================
+
+class IndirReq(BaseModel):
+    model: str = ""
+
+
+class TarayiciReq(BaseModel):
+    url: str = ""
+
+
+class GorselReq(BaseModel):
+    kaynak: str = ""
+    soru: str = ""
+
+
+class KontrolYazReq(BaseModel):
+    metin: str = ""
+
+
+class KontrolTikReq(BaseModel):
+    x: int = 0
+    y: int = 0
+    tus: str = "sol"
+
+
+class KontrolTusReq(BaseModel):
+    tus: str = ""
+
+
+class TemizlikReq(BaseModel):
+    secim: List[str] = []
+    onay: bool = False
+
+
+INDIRME: Dict[str, Any] = {"calisiyor": False, "yuzde": 0, "mb": 0,
+                            "toplam_mb": 0, "model": "", "bitti": False,
+                            "hata": "", "dosya": ""}
+
+
+@app.get("/api/donanim")
+async def donanim_tara_uc() -> Dict[str, Any]:
+    """CPU / RAM / GPU / disk taramasi ve model onerisi."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    rapor = await asyncio.to_thread(donanimmod.donanim_tara)
+    oneri = await asyncio.to_thread(donanimmod.model_onerisi, rapor)
+    return {"ok": True, "donanim": rapor, "oneri": oneri,
+            "baglam": oneri.get("baglam", 8192),
+            "durum": await asyncio.to_thread(donanimmod.model_durumu)}
+
+
+@app.get("/api/model-katalog")
+async def model_katalog_uc() -> Dict[str, Any]:
+    """Indirilebilir model listesi + disk durumu."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    katalog = await asyncio.to_thread(donanimmod.model_katalog)
+    return {"ok": True, "liste": katalog,
+            "durum": await asyncio.to_thread(donanimmod.model_durumu)}
+
+
+@app.get("/api/ilk-acilis")
+async def ilk_acilis_uc() -> Dict[str, Any]:
+    """Ilk kurulum akisi: tarama, onerilen model, adimlar."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    return await asyncio.to_thread(donanimmod.ilk_acilis)
+
+
+@app.post("/api/model-indir")
+async def model_indir_uc(req: IndirReq) -> Dict[str, Any]:
+    """Model indirmesini arka planda baslatir (ilerleme /api/model-indir/durum)."""
+    if donanimmod is None:
+        return {"ok": False, "hata": "Donanim modulu yuklu degil."}
+    if INDIRME.get("calisiyor"):
+        return {"ok": False, "hata": "zaten bir indirme calisiyor"}
+    INDIRME.update({"calisiyor": True, "yuzde": 0, "mb": 0, "toplam_mb": 0,
+                    "model": req.model, "bitti": False, "hata": "", "dosya": ""})
+
+    def ilerleme(bilgi: Dict[str, Any]) -> None:
+        INDIRME.update({"yuzde": bilgi.get("yuzde", 0),
+                        "mb": bilgi.get("mb", 0),
+                        "toplam_mb": bilgi.get("toplam_mb", 0),
+                        "model": bilgi.get("model", req.model)})
+
+    def is_parcacigi() -> None:
+        try:
+            sonuc = donanimmod.model_indir(req.model, ilerleme)
+            INDIRME["bitti"] = True
+            INDIRME["dosya"] = sonuc.get("dosya", "")
+            if not sonuc.get("ok"):
+                INDIRME["hata"] = sonuc.get("hata", "")
+            else:
+                INDIRME["yuzde"] = 100
+        except Exception as exc:
+            INDIRME["hata"] = str(exc)
+        finally:
+            INDIRME["calisiyor"] = False
+
+    threading.Thread(target=is_parcacigi, daemon=True).start()
+    return {"ok": True, "not": "indirme basladi"}
+
+
+@app.get("/api/model-indir/durum")
+async def model_indir_durum() -> Dict[str, Any]:
+    """Indirme ilerlemesi."""
+    return dict(INDIRME)
+
+
+@app.get("/api/tarayici/durum")
+async def tarayici_durum_uc() -> Dict[str, Any]:
+    """Model tarayicisinin durumu + acik sekmeler."""
+    if tarayicipenk is None:
+        return {"ok": False, "hata": "Tarayici kopru modulu yuklu degil."}
+    return await asyncio.to_thread(tarayicipenk.durum)
+
+
+@app.post("/api/tarayici/ac")
+async def tarayici_ac_uc(req: TarayiciReq) -> Dict[str, Any]:
+    """Model tarayicisini acar / gorunur sekme acar."""
+    if tarayicipenk is None:
+        return {"ok": False, "hata": "Tarayici kopru modulu yuklu degil."}
+    if req.url:
+        return await asyncio.to_thread(tarayicipenk.ac, req.url)
+    return await asyncio.to_thread(tarayicipenk.baslat, "about:blank")
+
+
+@app.post("/api/tarayici/kapat")
+async def tarayici_kapat_uc() -> Dict[str, Any]:
+    """Model tarayicisini kapatir."""
+    if tarayicipenk is None:
+        return {"ok": False, "hata": "Tarayici kopru modulu yuklu degil."}
+    return await asyncio.to_thread(tarayicipenk.kapat)
+
+
+@app.get("/api/tarayici/ekran")
+async def tarayici_ekran_uc() -> Dict[str, Any]:
+    """Model tarayici penceresinin canli goruntusu."""
+    if tarayicipenk is None:
+        return {"ok": False, "hata": "Tarayici kopru modulu yuklu degil."}
+    return await asyncio.to_thread(tarayicipenk.ekran_goruntusu)
+
+
+
+# =====================================================================
+# v1.14  GORSEL + MASAUSTU KONTROLU + GUVENLI TEMIZLIK
+# =====================================================================
+
+@app.get("/api/gorsel/durum")
+async def gorsel_durum_uc() -> Dict[str, Any]:
+    """Gorsel yetenek durumu (Gemini anahtari / yerel mmproj)."""
+    if gorselmod is None:
+        return {"ok": False, "hata": "Gorsel modulu yuklu degil."}
+    return await asyncio.to_thread(gorselmod.gorsel_durum)
+
+
+@app.post("/api/gorsel/acikla")
+async def gorsel_acikla_uc(req: GorselReq) -> Dict[str, Any]:
+    """Gorseli analiz eder (dosya yolu / adres / base64)."""
+    if gorselmod is None:
+        return {"ok": False, "hata": "Gorsel modulu yuklu degil."}
+    soru = req.soru or gorselmod.VARSAYILAN_SORU
+    if req.kaynak:
+        return await asyncio.to_thread(gorselmod.gorunum, req.kaynak, soru)
+    return await asyncio.to_thread(gorselmod.ekran_acikla, soru)
+
+
+@app.post("/api/gorsel/ekran")
+async def gorsel_ekran_uc(req: GorselReq) -> Dict[str, Any]:
+    """Anlik ekrani analiz eder."""
+    if gorselmod is None:
+        return {"ok": False, "hata": "Gorsel modulu yuklu degil."}
+    soru = req.soru or "Bu ekranda ne goruyorsun? Turkce anlat."
+    return await asyncio.to_thread(gorselmod.ekran_acikla, soru)
+
+
+@app.get("/api/kontrol/durum")
+async def kontrol_durum_uc() -> Dict[str, Any]:
+    """Masaustu kontrolu durumu."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.durum)
+
+
+@app.post("/api/kontrol/aktif")
+async def kontrol_aktif_uc(req: KontrolTusReq) -> Dict[str, Any]:
+    """Kontrolu acar veya kapatir (acil guvenlik anahtari)."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    if str(req.tus).lower() in ("kapat", "off", "kapali", "stop"):
+        return await asyncio.to_thread(kontrolmod.durdur)
+    return await asyncio.to_thread(kontrolmod.aktif_ac)
+
+
+@app.post("/api/kontrol/yaz")
+async def kontrol_yaz_uc(req: KontrolYazReq) -> Dict[str, Any]:
+    """Klavyeyle metin yazar."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.yaz, req.metin)
+
+
+@app.post("/api/kontrol/tik")
+async def kontrol_tik_uc(req: KontrolTikReq) -> Dict[str, Any]:
+    """Ekranda tiklar."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.tik, req.x, req.y, req.tus)
+
+
+@app.post("/api/kontrol/tus")
+async def kontrol_tus_uc(req: KontrolTusReq) -> Dict[str, Any]:
+    """Ozel tusa basar (enter, ctrl+s, f5...)."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.tus, req.tus)
+
+
+@app.post("/api/kontrol/kaydir")
+async def kontrol_kaydir_uc(req: KontrolTikReq) -> Dict[str, Any]:
+    """Tekerlegi kaydirir."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.kaydir, req.x)
+
+
+@app.get("/api/kontrol/ekran")
+async def kontrol_ekran_uc() -> Dict[str, Any]:
+    """Canli ekran goruntusu (base64 JPEG)."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.ekran_goruntusu)
+
+
+@app.get("/api/kontrol/akis")
+async def kontrol_akis_uc() -> Dict[str, Any]:
+    """Canli eylem gunlugu."""
+    if kontrolmod is None:
+        return {"ok": False, "hata": "Kontrol modulu yuklu degil."}
+    return await asyncio.to_thread(kontrolmod.akis)
+
+
+@app.get("/api/temizlik/tara")
+async def temizlik_tara_uc() -> Dict[str, Any]:
+    """Guvenli temizlik hedeflerinin boyut raporu (silme yapmaz)."""
+    if temizlikmod is None:
+        return {"ok": False, "hata": "Temizlik modulu yuklu degil."}
+    return await asyncio.to_thread(temizlikmod.tara)
+
+
+@app.post("/api/temizlik/temizle")
+async def temizlik_temizle_uc(req: TemizlikReq) -> Dict[str, Any]:
+    """Secili guvenli hedefleri temizler (onay zorunlu)."""
+    if temizlikmod is None:
+        return {"ok": False, "hata": "Temizlik modulu yuklu degil."}
+    return await asyncio.to_thread(temizlikmod.temizle,
+                                  req.secim or [], req.onay)
+
+
+@app.get("/api/temizlik/rapor")
+async def temizlik_rapor_uc() -> Dict[str, Any]:
+    """Son temizlik raporu."""
+    if temizlikmod is None:
+        return {"ok": False, "hata": "Temizlik modulu yuklu degil."}
+    return await asyncio.to_thread(temizlikmod.rapor)
+
+
+@app.get("/api/hizlilik")
+async def hizlilik_uc() -> Dict[str, Any]:
+    """Bilgisayar yavaslik analizi ve hizlandirma onerileri."""
+    if temizlikmod is None:
+        return {"ok": False, "hata": "Temizlik modulu yuklu degil."}
+    return await asyncio.to_thread(temizlikmod.hizlilik_analizi)
+
 
 @app.get("/{full_path:path}")
 async def static_files(full_path: str) -> Response:

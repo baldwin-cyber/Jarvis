@@ -37,7 +37,13 @@ Internet'e cikmaz, API anahtari istemez, veritabani kendi makinende kalir.
 | **Saglik paneli** | Model, korpus, Gemini, sistemler, tarayici, terminal ve kaynak durumu + aksiyon onerileri. |
 | **Dogal dil hesap** | "yuz on bes arti otuz" = 145, "2 gun kac saat" = 48, "5 km kac mil" = 3,11. |
 | **Akicilik** | Hava/web/sistem/tarayici verileri ayni anda toplanir; sistem sonuclari 60 sn onbelleklenir. |
-| **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. |
+| **Donanim taramasi** | Ilk acilista CPU, RAM, GPU ve disk olculur; cihazini **zorlamadan** en mantikli model (1.5B-4B) ve baglam (4K/8K/16K) secilir. |
+| **Otomatik model indirme** | Secilen model Hugging Face'ten akisli indirilir (devam ettirilebilir), ilerleme yuzde olarak gosterilir. |
+| **Model tarayicisi** | Edge/Chrome ozel profil ile **gorunur** acilir; model gezdigi siteler panelde sekme + adres olarak listelenir, pencere canli onizlenir. |
+| **Gorsel gorme** | Resim (dosya/adres/base64) ve anlik ekran Gemini vision ile analiz edilir; gemma-3 + mmproj ile **yerel** gorsel de mumkun. |
+| **Klavy / fare kontrolu** | Model klavyeyle yazar, fareyle tiklar; her eylem gunluge yazilir ve **canli ekran** panelden izlenir. Acil guvenlik anahtari var. |
+| **Guvenli bakim** | 10 guvenli sistem klasoru taranir/temizlenir; Belgeler, Masaustu, Indirilenler ve uygulamalara **dokunulmaz**. |
+| **Masaustu .exe** | Tek tikla acilan yerel pencere (pywebview), gerekirse tarayiciya duser. psutil + Pillow gomuludur. |
 
 ---
 
@@ -87,13 +93,19 @@ powershell -ExecutionPolicy Bypass -File scripts\download-model.ps1 -Repo ggml-o
 > (`/api/models/activate`). Guclu modelin yerini alan cozum yazilimsaldir:
 > kisa prompt, arac kullanimi ve bilinmeyende Gemini'ye eskalasyon.
 >
-> Baglam **8K (8192)**, KV onbellegi `q8_0` ile bellek tasarrufu saglar.
+> Baglam **16K (16384)**, KV onbellegi `q8_0` ile bellek tasarrufu saglar.
+> Profil degisimi de baglami degistirir (pil 4K / balanced 16K / max 16K).
 > Model secimi `data/model-ayar.json` dosyasinda saklanir.
 >
 > **Olculen hiz (temiz ortam, `mmap+mlock` ile RAM'e kilitli):**
-> Qwen2.5-1.5B Q4_K_M = **2,08 tok/sn** | Gemma 3 4B Q5_K_M = **0,76 tok/sn**
-> (Q4 bu makinede 2,7 kat daha hizli). Guclu modelin yerini alan cozum
+> Qwen2.5-1.5B Q4_K_M = **3,49 tok/sn** (16K pencere) |
+> Qwen2.5-1.5B Q8_0 = **1,96 tok/sn** (16K pencere) |
+> Gemma 3 4B Q5_K_M = **0,76 tok/sn**
+> (Q4 bu makinede Q8'den 1,8 kat daha hizli). Guclu modelin yerini alan cozum
 > yazilimsaldir: kisa prompt, arac kullanimi, bilinmeyende Gemini'ye eskalasyon.
+>
+> **Otomatik secim:** donanim taramasi cihaza gore model + baglam onerir
+> (`GET /api/donanim`, `GET /api/ilk-acilis`).
 >
 > **Hiz icin yapilanlar:** model `--load-mode mmap+mlock` ile RAM'e kilitlenir
 > (isletim sistemi modeli diske yazmaz), guc plani "Yuksek performans",
@@ -429,6 +441,30 @@ kesildi" durumunda bile elindeki veriye dayanarak cevap verir.
 | POST | `/api/systems/run-batch` | Birden fazla sistemi tek turda calistirir |
 | GET | `/api/systems/health` | Sistem katalogunun saglik durumu |
 | GET | `/api/systems/search` | Bulanik sistem aramasi |
+| GET | `/api/donanim` | CPU/RAM/GPU/disk taramasi + model ve baglam onerisi |
+| GET | `/api/model-katalog` | Indirilebilir model listesi + disk durumu |
+| GET | `/api/ilk-acilis` | Ilk kurulum akisi (4 adim) |
+| POST | `/api/model-indir` | Model indirmesini baslatir |
+| GET | `/api/model-indir/durum` | Indirme ilerlemesi |
+| GET | `/api/tarayici/durum` | Model tarayicisi durumu + acik sekmeler |
+| POST | `/api/tarayici/ac` | Model tarayicisini acar / gorunur sekme acar |
+| POST | `/api/tarayici/kapat` | Model tarayicisini kapatir |
+| GET | `/api/tarayici/ekran` | Model tarayici penceresinin canli onizlemesi |
+| GET | `/api/gorsel/durum` | Gorsel yetenek durumu (Gemini / yerel mmproj) |
+| POST | `/api/gorsel/acikla` | Gorseli analiz eder (dosya / adres / base64) |
+| POST | `/api/gorsel/ekran` | Anlik ekrani analiz eder |
+| GET | `/api/kontrol/durum` | Masaustu kontrolu durumu |
+| POST | `/api/kontrol/aktif` | Kontrolu ac / kapat (acil guvenlik anahtari) |
+| POST | `/api/kontrol/yaz` | Klavyeyle metin yazar |
+| POST | `/api/kontrol/tik` | Ekranda fare tiklamasi |
+| POST | `/api/kontrol/tus` | Ozel tusa basar (enter, ctrl+s, f5...) |
+| POST | `/api/kontrol/kaydir` | Tekerlegi kaydirir |
+| GET | `/api/kontrol/ekran` | Canli ekran goruntusu |
+| GET | `/api/kontrol/akis` | Yapilan islemlerin canli gunlugu |
+| GET | `/api/temizlik/tara` | Guvenli temizlik hedeflerinin boyut raporu |
+| POST | `/api/temizlik/temizle` | Secili guvenli hedefleri temizler (onay zorunlu) |
+| GET | `/api/temizlik/rapor` | Son temizlik raporu |
+| GET | `/api/hizlilik` | Bilgisayar yavaslik analizi + hizlandirma onerileri |
 
 LLM motoru ayrica OpenAI uyumlu API sunar: `http://127.0.0.1:8080/v1/chat/completions`.
 
@@ -640,6 +676,14 @@ Jarvis/
     translator.py  dil tespiti + ceviri katmani (TR<->EN ve 157 dil)
     corpus.py      yerel veri korpusu (SQLite FTS5) + kelime/bolum aramasi
     langdata.py    157 dil imza tablosu + 52 yazi sistemi araligi
+    orchestrator.py Konusma Ani Motoru (niyet, slot, varlik, zaman, devralma)
+    uretim.py      yapilacak, not, dogal dil hesap, tarih, birim, plan
+    saglik.py      alt sistem sagligi, devre kesici, retry
+    donanim.py     CPU/RAM/GPU taramasi, model katalogu, otomatik indirme
+    tarayici_kopru.py  model tarayicisi (Edge CDP) + canli onizleme
+    gorsel.py      gorsel gorme (Gemini vision + yerel mmproj + ekran)
+    kontrol.py     klavye/fare kontrolu + canli ekran + eylem gunlugu
+    temizlik.py    guvenli temizlik + hizlilik analizi
     static/        arayuz (index.html, app.js, orb.js, orb2d.js, styles.css, phase1.css, phase2.css)
   templates/      proje sablonlari (pygame-platformer, threejs-scene, fastapi-service, cli-tool)
   assets/          logo + ikon
@@ -676,7 +720,26 @@ python tools\verify-db.py     # veritabani butunlugu (10 kabul kriteri)
 python tools\test-corpus.py   # yerel veri korpusu + arama motoru (56 kabul kriteri)
 python tools\test-gemini-dev.py # Gemini gelistirme hatti (29 kabul kriteri, cevrimdisi)
 python tools\test-offline-translate.py # cevrimdisi ceviri gidis-donus (30 ornek, esik 70)
+python tools\test-v13.py         # Konusma Ani Motoru (92 kabul kriteri)
+python tools\test-v14.py         # donanim / tarayici / gorsel / kontrol / bakim
+python tools\paket-portable.ps1 # arkadaslara gonderilebilir tasinabilir paket
 ```
+
+---
+
+## Tasinabilir paket (arkadaslara gondermek)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\paket-portable.ps1
+```
+
+Olusan `Jarvis-Tasinar` klasoru: exe + `app/` + `runtime/` + model +
+`ILK-ACILIS.txt` + `BASLAT.cmd`. Arkadas cift tiklar; **ilk acilista sistem
+taramasi** ekrani cikar, cihazina uygun model otomatik indirilir
+(1.5B-4B, 1-4 GB) ve baglam otomatik ayarlanir.
+
+> Depoda `Jarvis.exe` ve `runtime/` **gonderilir**; `models/` girmez
+> (cagiran indirir). Bu sayede depo agir model dosyalarini tasimaz.
 
 ---
 

@@ -12,7 +12,7 @@
   <script defer src="vendor/three.min.js"></script>
   <script defer src="orb2d.js"></script>
   <script defer src="orb.js"></script>
-  <script defer src="app.js?v=1113"></script>
+  <script defer src="app.js?v=1140"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -94,6 +94,10 @@
         <button type="button" class="chip-btn" id="btn-term" title="Terminal: cmd komutları (derleme, arama, indirme)">Terminal</button>
 
         <button type="button" class="chip-btn" id="btn-palette" title="Komut paleti (Ctrl+K): araçlar, sistemler, şablonlar">Palet</button>
+
+        <button type="button" class="chip-btn" id="btn-sistem" title="Sistem: donanım taraması, model seçimi, bakım">Sistem</button>
+
+        <button type="button" class="chip-btn" id="btn-kontrol" title="Masaüstü kontrolü: klavye ve fare, canlı ekran">Kontrol</button>
 
         <button type="button" class="icon-btn" id="btn-mic" aria-label="Mikrofonu aç" aria-pressed="false" title="Mikrofonu aç">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M18 11a6 6 0 0 1-12 0"/><path d="M12 17v4"/><path d="M8.5 21h7"/></svg>
@@ -477,6 +481,18 @@
         </div>
         <div class="tool-note" id="web-note">Sayfa adresini yaz ve Aç'a bas.</div>
         <div class="web-out" id="web-out"></div>
+        <div class="panel-block">
+          <h3 class="panel-h">Model tarayıcısı</h3>
+          <div class="tool-row">
+            <button type="button" class="ghost-btn small" id="btn-br-ac">Tarayıcıyı Aç</button>
+            <button type="button" class="ghost-btn small" id="btn-br-yenile">Yenile</button>
+            <button type="button" class="ghost-btn small" id="btn-br-kapat">Kapat</button>
+          </div>
+          <div class="tool-note" id="br-note">Modelin gezdiği siteler burada canlı görünür.</div>
+          <img id="br-live" class="live-img" alt="Model tarayıcısı canlı görüntü" hidden />
+          <div class="br-tabs" id="br-tabs"></div>
+          <div class="tool-note" id="br-history"></div>
+        </div>
       </div>
       <footer class="drawer-foot fs-foot">
         <span class="fs-note">Sayfa sunucuda okunur — ucretsiz HTTP.</span>
@@ -484,6 +500,33 @@
     </section>
 
     <!-- ============ TERMINAL PANELI ============ -->
+    <!-- ============ MASAUSTU KONTROLU PANELI ============ -->
+    <section class="drawer drawer-term" id="ctl-drawer" hidden aria-label="Masaüstü kontrolü">
+      <header class="drawer-head">
+        <h2 class="drawer-title">Masaüstü Kontrolü</h2>
+        <button type="button" class="icon-btn small" id="btn-ctl-close" aria-label="Kontrol panelini kapat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="drawer-body">
+        <div class="tool-row">
+          <button type="button" class="ghost-btn small" id="btn-ctl-toggle">Kontrolü Aç</button>
+          <button type="button" class="ghost-btn small danger" id="btn-ctl-stop">ACİL DURDUR</button>
+        </div>
+        <div class="tool-note" id="ctl-note">Kontrol kapalı. Açınca model klavyeyi ve fareyi kullanır; her eylem canlı kaydedilir.</div>
+        <img id="ctl-live" class="live-img" alt="Canlı ekran" />
+        <div class="tool-row">
+          <input type="text" id="ctl-text" class="field" placeholder="yazılacak metin" autocomplete="off" />
+          <button type="button" class="ghost-btn small" id="btn-ctl-yaz">Yaz</button>
+          <button type="button" class="ghost-btn small" id="btn-ctl-enter">Enter</button>
+        </div>
+        <div class="ctl-log" id="ctl-log"></div>
+      </div>
+      <footer class="drawer-foot fs-foot">
+        <span class="fs-note">Her tuş ve tıklama kayıt altındadır.</span>
+      </footer>
+    </section>
+
     <section class="drawer drawer-term" id="term-drawer" hidden aria-label="Terminal">
       <header class="drawer-head">
         <h2 class="drawer-title">Terminal</h2>
@@ -513,6 +556,24 @@
         <input type="search" id="palette-q" class="palette-input" placeholder="Komut, sistem veya araç ara…" autocomplete="off" />
         <div class="palette-list" id="palette-list" role="listbox"></div>
         <div class="palette-foot"><span>↑↓ gez</span><span>Enter çalıştır</span><span>Esc kapat</span></div>
+      </div>
+    </div>
+    <!-- ============ ILK ACILIS: SISTEM TARAMASI ============ -->
+    <div class="setup-overlay" id="setup-overlay" hidden aria-label="Sistem taraması">
+      <div class="setup-card">
+        <h2 class="setup-title">Sistem Taraması</h2>
+        <p class="setup-sub" id="setup-sub">Cihazın kapasitesi ölçülüyor…</p>
+        <div class="setup-bars" id="setup-bars"></div>
+        <div class="setup-model" id="setup-model"></div>
+        <div class="setup-progress" id="setup-progress" hidden>
+          <div class="bar"><span id="setup-bar-fill"></span></div>
+          <div class="tool-note" id="setup-progress-note"></div>
+        </div>
+        <div class="tool-row">
+          <button type="button" class="ghost-btn" id="btn-setup-indir">Modeli İndir</button>
+          <button type="button" class="ghost-btn" id="btn-setup-basar">Kurulumu Tamamla</button>
+        </div>
+        <div class="tool-note" id="setup-note"></div>
       </div>
     </div>
 </body>

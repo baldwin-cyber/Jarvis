@@ -128,7 +128,8 @@ NIYET_SOZLUK: Dict[str, Dict[str, Any]] = {
     "tarayici": {
         "ad": "Tarayici",
         "kelimeler": ["girip bak", "sayfaya gir", "sayfayi ac", "incele", "ac ve oku",
-                      "siteye gir", "web sitesi"],
+                      "siteye gir", "web sitesi", "tarayici", "tarayicida ac",
+                      "goruntule", "sitede ne var", "modelin tarayicisi"],
     },
     "terminal": {
         "ad": "Terminal",
@@ -144,6 +145,23 @@ NIYET_SOZLUK: Dict[str, Dict[str, Any]] = {
         "ad": "Sohbet",
         "kelimeler": ["nasilsin", "selam", "merhaba", "tesekkur", "sen kimsin",
                       "komik", "fikra", "sohbet", "tanis"],
+    },
+    "gorsel": {
+        "ad": "Gorsel / ekran",
+        "kelimeler": ["gorsel", "resim", "foto", "fotograf", "ekran", "ekrani gor",
+                      "ne goruyorsun", "gorseli", "resmine bak", "gorsel analiz"],
+    },
+    "kontrol": {
+        "ad": "Masaustu kontrolu",
+        "kelimeler": ["klavye", "fare", "mouse", "tikla", "yazsin", "yazdir",
+                      "ekrana yaz", "bana yaz", "kontrol et", "imleci", "fareyi",
+                      "fare ile tikla"],
+    },
+    "sistem_bakim": {
+        "ad": "Sistem bakimi",
+        "kelimeler": ["bilgisayarim yavas", "bilgisayarimi hizlandir", "hizlandir",
+                      "temizle", "temizlik", "disk dolu", "ram dolu", "bakim yap",
+                      "sistemi hizlandir", "performans", "kullanilabilir alan"],
     },
 }
 

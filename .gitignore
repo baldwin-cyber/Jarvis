@@ -1,6 +1,5 @@
-# Modeller ve runtime binary'leri (lodos)
+# Modeller (lodos) - indirilebilir, depoya girmiyor
 models/
-runtime/
 logs/
 
 # Python onbellek
@@ -36,3 +35,10 @@ workspace/*-test-projesi/
 .idea/
 Thumbs.db
 desktop.ini
+
+# --- EN SONDA: depoya girmesi istenen dosyalar (onceki kurallari gecersiz kilar)
+# Tasinabilir paket icin ana exe ve runtime suruculeri depoda tutulur.
+!Jarvis.exe
+!runtime/
+!runtime/*.exe
+!runtime/*.dll

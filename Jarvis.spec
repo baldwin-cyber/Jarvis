@@ -57,7 +57,11 @@ other_mods = [
     # gemini.py urllib kullaniyor (excluded oldugu icin elle eklenir)
     'urllib.request', 'urllib.error', 'urllib.parse', 'http.client',
     'email', 'email.parser', 'ssl', 'socket', 'base64', 'ipaddress',
-]
+    # v1.14: donanim taramasi, ekran goruntusu, model indirme
+    'psutil', 'requests', 'urllib3', 'charset_normalizer', 'idna',
+    'PIL', 'PIL.Image', 'PIL.ImageGrab', 'PIL.ImageFile', 'PIL.JpegImagePlugin',
+    'PIL.ImageDraw', 'PIL._imaging',
+] 
 
 hidden = fastapi_mods + starlette_mods + uvicorn_mods + webview_mods + other_mods
 

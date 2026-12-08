@@ -218,7 +218,11 @@
     return apiGet('/api/metrics').then(function (m) {
       if (el.metaTps) el.metaTps.textContent = (m.tps != null ? m.tps.toFixed(2) : '—');
       if (el.metaUptime) el.metaUptime.textContent = fmtDuration(m.uptime_s);
-      if (m.ctx_used != null && el.metaCtx) el.metaCtx.textContent = fmtCtx(m.ctx_used);
+      if (el.metaCtx) {
+        var lim = state.context ? fmtCtx(state.context) : '';
+        var used = (m.ctx_used != null) ? fmtCtx(m.ctx_used) : '0';
+        el.metaCtx.textContent = lim ? (lim + ' · ' + used + ' dolu') : used;
+      }
       if (m.model && el.metaModel) el.metaModel.textContent = m.model;
       if ($('meta-cpu')) $('meta-cpu').textContent = (m.cpu_pct != null ? m.cpu_pct + '%' : '—');
       if ($('meta-ram')) $('meta-ram').textContent = (m.ram_used_mb != null ? Math.round(m.ram_used_mb) + ' MB' : '—');
@@ -1506,13 +1510,254 @@
     if ($('sys-arg')) $('sys-arg').addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') { ev.preventDefault(); sysCalistir(sysSecili); }
     });
+
+    // =========================================================
+    // v1.14  MODEL TARAYICISI + MASAUSTU KONTROLU
+    // =========================================================
+    function escBr(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function brDurum() {
+      return apiGet('/api/tarayici/durum').then(function (d) {
+        if (!d) return null;
+        var not = $('br-note');
+        if (not) {
+          not.textContent = d.acik
+            ? ('Tarayıcı açık · ' + (d.sekme || []).length + ' sekme · port ' + d.port)
+            : 'Tarayıcı kapalı. "Tarayıcıyı Aç" ile model tarayıcısını aç.';
+        }
+        var kutu = $('br-tabs');
+        if (kutu) {
+          var s = '';
+          (d.sekme || []).forEach(function (t) {
+            s += '<div class="br-tab"><b>' + escBr(t.baslik || '(başlıksız)')
+              + '</b><span>' + escBr(t.url || '') + '</span></div>';
+          });
+          kutu.innerHTML = s || '<div class="tool-note">Açık sekme yok.</div>';
+        }
+        var g = $('br-history');
+        if (g) {
+          var h = (d.gezilen || []).slice(-12).reverse().map(function (u) {
+            return '• ' + escBr(u);
+          }).join('<br>');
+          g.innerHTML = h ? ('Son gezilen:<br>' + h) : 'Henüz gezinti yok.';
+        }
+        if (!d.acik) return null;
+        return apiGet('/api/tarayici/ekran').then(function (e) {
+          var img = $('br-live');
+          if (img && e && e.ok && e.resim) {
+            img.src = 'data:image/jpeg;base64,' + e.resim;
+            img.hidden = false;
+          }
+          return d;
+        }).catch(function () { return d; });
+      }).catch(function () { return null; });
+    }
+
+    function brAc() {
+      var url = ($('web-url') && $('web-url').value) || '';
+      return apiPost('/api/tarayici/ac', { url: url }).then(function (d) {
+        if (!d || !d.ok) toast((d && d.not) || 'Tarayıcı açılamadı');
+        else toast('Model tarayıcısı açıldı');
+        return brDurum();
+      }).catch(function (e) { toast('Tarayıcı hatası: ' + e.message); });
+    }
+
+    function brKapat() {
+      return apiPost('/api/tarayici/kapat', {}).then(function () {
+        toast('Tarayıcı kapatıldı');
+        return brDurum();
+      }).catch(function () {});
+    }
+
+    function ctlDurum() {
+      return apiGet('/api/kontrol/durum').then(function (d) {
+        var b = $('btn-ctl-toggle');
+        if (b) b.textContent = (d && d.aktif) ? 'Kontrolü Kapat' : 'Kontrolü Aç';
+        var n = $('ctl-note');
+        if (n && d) {
+          n.textContent = d.aktif
+            ? 'Kontrol AÇIK — model klavyeyi ve fareyi kullanıyor.'
+            : 'Kontrol kapalı. Açınca model klavyeyi ve fareyi kullanır.';
+        }
+        return apiGet('/api/kontrol/akis').then(function (a) {
+          var k = $('ctl-log');
+          if (k && a) {
+            var s = '';
+            (a.gunluk || []).slice().reverse().forEach(function (g) {
+              s += '<div class="ctl-row"><b>' + escBr(g.zaman) + '</b> '
+                + escBr(g.eylem) + ' <span>' + escBr(g.detay || '') + '</span></div>';
+            });
+            k.innerHTML = s || '<div class="tool-note">Henüz eylem yok.</div>';
+          }
+          return apiGet('/api/kontrol/ekran').then(function (e) {
+            var img = $('ctl-live');
+            if (img && e && e.ok && e.resim) {
+              img.src = 'data:image/jpeg;base64,' + e.resim;
+              img.hidden = false;
+            }
+            return a;
+          }).catch(function () { return a; });
+        });
+      }).catch(function () {});
+    }
+
+
+    // =========================================================
+    // v1.14  ILK ACILIS: SISTEM TARAMASI + OTOMATIK MODEL
+    // =========================================================
+    function setupSatir(ad, yuzde, not) {
+      var w = Math.max(2, Math.min(100, Math.round(yuzde || 0)));
+      return '<div class="bar-row"><span class="bar-k">' + escBr(ad)
+        + '</span><div class="bar"><span style="width:' + w + '%"></span></div>'
+        + '<span class="bar-v">' + escBr(not) + '</span></div>';
+    }
+
+    function setupTara() {
+      return apiGet('/api/donanim').then(function (d) {
+        if (!d || !d.donanim) return null;
+        var don = d.donanim;
+        var ram = don.ram || {};
+        var gpu = don.gpu || {};
+        var disk = don.disk || {};
+        var b = $('setup-bars');
+        if (b) {
+          var s = '';
+          s += setupSatir('İşlemci', don.cpu.kullanim_yuzde || 0,
+            (don.cpu.ad || 'CPU') + ' · ' + (don.cpu.mantik || 0) + ' iş parçacığı');
+          s += setupSatir('Bellek', ram.yuzde || 0,
+            (don.ram_gb || 0) + ' GB · boş '
+            + Math.round((ram.bos_mb || 0) / 1024) + ' GB');
+          if (gpu.var) {
+            s += setupSatir('GPU', gpu.tip === 'nvidia' ? 55 : 20,
+              (gpu.ad || 'GPU') + ' · ' + (don.vram_gb || 0) + ' GB VRAM');
+          }
+          s += setupSatir('Disk', 100 - (disk.yuzde || 0),
+            'boş ' + (disk.bos_gb || 0) + ' GB / ' + (disk.toplam_gb || 0) + ' GB');
+          b.innerHTML = s;
+        }
+        var o = d.oneri || {};
+        var m = $('setup-model');
+        if (m) {
+          m.innerHTML = '<div class="setup-model-ad">' + escBr(o.ad || '')
+            + '</div><div class="setup-model-note">Bağlam: '
+            + (d.baglam || o.baglam || 8192) + ' token · ' + escBr(o.gerekce || '')
+            + '</div><div class="setup-model-note">Boyut: ' + (o.boyut_mb || 0)
+            + ' MB</div>';
+          window.__setupModel = o.model_id || '';
+        }
+        var sub = $('setup-sub');
+        if (sub) sub.textContent = 'Donanım tarandı. Sana uygun model ve bağlam seçildi.';
+        var nt = $('setup-note');
+        if (nt) nt.textContent = 'Cihazı zorlamadan en mantıklı seçim yapıldı.';
+        return d;
+      }).catch(function () { return null; });
+    }
+
+    function setupAc() {
+      var ov = $('setup-overlay');
+      if (!ov) return;
+      ov.hidden = false;
+      setupTara();
+      if (window.__setupTimer) clearInterval(window.__setupTimer);
+      window.__setupTimer = setInterval(setupTara, 5000);
+    }
+
+    function setupKapat() {
+      var ov = $('setup-overlay');
+      if (ov) ov.hidden = true;
+      if (window.__setupTimer) {
+        clearInterval(window.__setupTimer);
+        window.__setupTimer = 0;
+      }
+    }
+
+    function setupIndir() {
+      var mid = window.__setupModel;
+      if (!mid) { toast('Önce tarama yapılmalı'); return; }
+      var p = $('setup-progress');
+      if (p) p.hidden = false;
+      apiPost('/api/model-indir', { model: mid }).then(function (d) {
+        if (!d || !d.ok) {
+          toast((d && d.hata) || 'İndirme başlatılamadı');
+          return;
+        }
+        toast('İndirme başladı');
+        var timer = setInterval(function () {
+          apiGet('/api/model-indir/durum').then(function (s) {
+            var fill = $('setup-bar-fill');
+            if (fill && s) fill.style.width = (s.yuzde || 0) + '%';
+            var not = $('setup-progress-note');
+            if (not && s) {
+              not.textContent = (s.model || mid) + ' · %' + (s.yuzde || 0)
+                + ' (' + (s.mb || 0) + '/' + (s.toplam_mb || 0) + ' MB)'
+                + (s.hata ? (' · HATA: ' + s.hata) : '');
+            }
+            if (s && (s.bitti || s.hata)) {
+              clearInterval(timer);
+              if (s.bitti) toast('Model indirildi');
+            }
+          }).catch(function () { clearInterval(timer); });
+        }, 1200);
+      }).catch(function (e) { toast('İndirme hatası: ' + e.message); });
+    }
+
     if ($('btn-ustup')) $('btn-ustup').addEventListener('click', ustupDegistir);
+    if ($('btn-sistem')) $('btn-sistem').addEventListener('click', setupAc);
+    if ($('btn-setup-indir')) $('btn-setup-indir').addEventListener('click', setupIndir);
+    if ($('btn-setup-basar')) $('btn-setup-basar').addEventListener('click', function () {
+      try { localStorage.setItem('jarvis_setup_done', '1'); } catch (e) {}
+      setupKapat();
+    });
+    // Ilk acilis: sistem taramasi ekrani bir kez gosterilir
+    try {
+      if (!localStorage.getItem('jarvis_setup_done')) setupAc();
+    } catch (e) { setupAc(); }
     if ($('btn-web')) $('btn-web').addEventListener('click', function () {
       toggleDrawer($('web-drawer'), $('btn-web'));
+      brDurum();
+      if (window.__brTimer) clearInterval(window.__brTimer);
+      window.__brTimer = setInterval(brDurum, 2000);
     });
     if ($('btn-web-close')) $('btn-web-close').addEventListener('click', function () {
       $('web-drawer').hidden = true;
       $('btn-web').setAttribute('aria-expanded', 'false');
+      if (window.__brTimer) { clearInterval(window.__brTimer); window.__brTimer = 0; }
+    });
+    if ($('btn-br-ac')) $('btn-br-ac').addEventListener('click', brAc);
+    if ($('btn-br-yenile')) $('btn-br-yenile').addEventListener('click', brDurum);
+    if ($('btn-br-kapat')) $('btn-br-kapat').addEventListener('click', brKapat);
+    if ($('btn-kontrol')) $('btn-kontrol').addEventListener('click', function () {
+      toggleDrawer($('ctl-drawer'), $('btn-kontrol'));
+      ctlDurum();
+      if (window.__ctlTimer) clearInterval(window.__ctlTimer);
+      window.__ctlTimer = setInterval(ctlDurum, 1500);
+    });
+    if ($('btn-ctl-close')) $('btn-ctl-close').addEventListener('click', function () {
+      $('ctl-drawer').hidden = true;
+      $('btn-kontrol').setAttribute('aria-expanded', 'false');
+      if (window.__ctlTimer) { clearInterval(window.__ctlTimer); window.__ctlTimer = 0; }
+    });
+    if ($('btn-ctl-toggle')) $('btn-ctl-toggle').addEventListener('click', function () {
+      apiPost('/api/kontrol/aktif', { tus: 'ac' }).then(function () { return ctlDurum(); });
+    });
+    if ($('btn-ctl-stop')) $('btn-ctl-stop').addEventListener('click', function () {
+      apiPost('/api/kontrol/aktif', { tus: 'kapat' }).then(function () {
+        toast('Kontrol kapatıldı');
+        return ctlDurum();
+      });
+    });
+    if ($('btn-ctl-yaz')) $('btn-ctl-yaz').addEventListener('click', function () {
+      var yazi = ($('ctl-text') && $('ctl-text').value) || '';
+      apiPost('/api/kontrol/yaz', { metin: yazi }).then(function (d) {
+        if (!d || !d.ok) toast((d && d.not) || 'Yazılamadı');
+        return ctlDurum();
+      }).catch(function (e) { toast('Hata: ' + e.message); });
+    });
+    if ($('btn-ctl-enter')) $('btn-ctl-enter').addEventListener('click', function () {
+      apiPost('/api/kontrol/tus', { tus: 'enter' }).then(function () { return ctlDurum(); });
     });
     if ($('btn-web-go')) $('btn-web-go').addEventListener('click', webAra);
     if ($('btn-web-dl')) $('btn-web-dl').addEventListener('click', webIndir);

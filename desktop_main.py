@@ -74,8 +74,10 @@ def pick_model():
         tercih = ""
     eslesme = {
         "hiz": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+        "hiz-q8": "Qwen2.5-1.5B-Instruct-Q8_0.gguf",
         "dengeli": "gemma-3-4b-it-Q5_K_M.gguf",
         "kalite": "gemma-3-4b-it-Q8_0.gguf",
+        "gorsel": "gemma-3-4b-it-Q4_K_M.gguf",
         "hafif": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
     }
     sira = []
@@ -106,7 +108,7 @@ def ensure_llm():
     if not model:
         log("HATA: models klasorunda model yok")
         return None
-    args = [exe, "-m", model, "-t", "4", "-c", "8192",
+    args = [exe, "-m", model, "-t", "4", "-c", "16384",
             "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
             "--parallel", "1", "--host", HOST, "--port", str(LLM_PORT),
             "--flash-attn", "auto",

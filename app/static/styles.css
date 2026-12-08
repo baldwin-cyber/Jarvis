@@ -1080,3 +1080,77 @@ body {
   border: 1px dashed var(--stroke-strong); border-radius: 9px;
 }
 .h-oneri b { color: var(--warn); }
+
+/* =========================================================
+   v1.14  MODEL TARAYICISI / MASAUSTU KONTROLU / ILK ACILIS
+   ========================================================= */
+.panel-block {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.panel-h {
+  margin: 0 0 8px; font-size: 12px; letter-spacing: 0.05em;
+  text-transform: uppercase; opacity: 0.7;
+}
+.live-img {
+  display: block; width: 100%; margin-top: 8px;
+  border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #000; min-height: 90px;
+}
+.br-tabs {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+  max-height: 220px; overflow-y: auto;
+}
+.br-tab {
+  display: flex; flex-direction: column; padding: 6px 9px;
+  border-radius: 8px; background: rgba(255, 255, 255, 0.05); font-size: 12px;
+}
+.br-tab b { font-weight: 600; }
+.br-tab span { opacity: 0.62; font-size: 11px; word-break: break-all; }
+.ctl-log {
+  margin-top: 10px; max-height: 240px; overflow-y: auto; font-size: 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.ctl-row { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.ctl-row b { opacity: 0.5; margin-right: 6px; }
+.ctl-row span { opacity: 0.7; }
+.ghost-btn.danger { border-color: rgba(255, 95, 109, 0.45); color: #ff8a92; }
+.ghost-btn.danger:hover { background: rgba(255, 95, 109, 0.16); }
+
+.setup-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(6, 10, 18, 0.93); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.setup-card {
+  width: min(700px, 100%); padding: 26px 28px; border-radius: 18px;
+  background: rgba(16, 22, 34, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+.setup-title { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.02em; }
+.setup-sub { margin: 0 0 16px; opacity: 0.7; font-size: 13px; }
+.setup-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.bar-row {
+  display: grid; grid-template-columns: 76px 1fr auto; gap: 10px;
+  align-items: center; font-size: 12px;
+}
+.bar-k { opacity: 0.75; }
+.bar {
+  height: 8px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.10); overflow: hidden;
+}
+.bar > span {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #35d0ba, #4aa8ff);
+}
+.bar-v { opacity: 0.6; font-size: 11px; text-align: right; }
+.setup-model {
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05); margin-bottom: 14px;
+}
+.setup-model-ad { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.setup-model-note { font-size: 12px; opacity: 0.64; }
+.setup-progress { margin-bottom: 14px; }
+.setup-progress .bar { height: 10px; }
+
